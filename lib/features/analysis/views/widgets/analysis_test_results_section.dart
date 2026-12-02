@@ -22,7 +22,7 @@ class AnalysisTestResultsSection extends StatelessWidget {
     }
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         const AnalysisSectionHeading(title: 'Test Results'),
         SizedBox(height: 8.h),
@@ -36,6 +36,31 @@ class AnalysisTestResultsSection extends StatelessWidget {
     final valueDisplay = result.unit != null && result.unit!.isNotEmpty
         ? '${result.value} ${result.unit}'
         : result.value;
+    final detailRows =
+        <({String label, String value, Color labelColor, Color valueColor})>[
+          if (result.referenceRange != null &&
+              result.referenceRange!.isNotEmpty)
+            (
+              label: 'Reference',
+              value: result.referenceRange!,
+              labelColor: AppColors.textPrimary,
+              valueColor: AppColors.textSecondary,
+            ),
+          if (result.status != null && result.status!.isNotEmpty)
+            (
+              label: 'Status',
+              value: result.status!,
+              labelColor: isAbnormal ? AppColors.error : AppColors.textPrimary,
+              valueColor: isAbnormal ? AppColors.error : AppColors.secondary,
+            ),
+          if (result.notes != null && result.notes!.isNotEmpty)
+            (
+              label: 'Notes',
+              value: result.notes!,
+              labelColor: AppColors.textPrimary,
+              valueColor: AppColors.textSecondary,
+            ),
+        ];
 
     return CommonCard(
       margin: EdgeInsets.only(bottom: 10.h),
@@ -65,26 +90,19 @@ class AnalysisTestResultsSection extends StatelessWidget {
               ),
             ],
           ),
-          if (result.referenceRange != null &&
-              result.referenceRange!.isNotEmpty) ...<Widget>[
+          if (detailRows.isNotEmpty) ...<Widget>[
             SizedBox(height: 6.h),
-            AnalysisDetailRow(
-              label: 'Reference',
-              value: result.referenceRange!,
-            ),
+            ...List<Widget>.generate(detailRows.length, (index) {
+              final row = detailRows[index];
+              return AnalysisDetailRow(
+                label: row.label,
+                value: row.value,
+                labelColor: row.labelColor,
+                valueColor: row.valueColor,
+                isLast: index == detailRows.length - 1,
+              );
+            }),
           ],
-          if (result.status != null && result.status!.isNotEmpty)
-            AnalysisDetailRow(
-              label: 'Status',
-              value: result.status!,
-              labelColor: isAbnormal ? AppColors.error : AppColors.textPrimary,
-              valueColor: isAbnormal ? AppColors.error : AppColors.secondary,
-            ),
-          if (result.notes != null && result.notes!.isNotEmpty)
-            AnalysisDetailRow(
-              label: 'Notes',
-              value: result.notes!,
-            ),
         ],
       ),
     );

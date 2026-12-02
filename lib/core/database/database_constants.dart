@@ -1,7 +1,7 @@
 /// Centralized SQLite database metadata, table names, and column identifiers.
 abstract final class DatabaseConstants {
   static const String databaseName = 'mediscan_ai.db';
-  static const int databaseVersion = 4;
+  static const int databaseVersion = 6;
 
   static const String medicalReportsTable = 'medical_reports';
   static const String reportMedicinesTable = 'report_medicines';
@@ -21,6 +21,7 @@ abstract final class ReportColumns {
   static const String contentFingerprint = 'content_fingerprint';
   static const String outputLanguage = 'output_language';
   static const String documentType = 'document_type';
+  static const String reportTitle = 'report_title';
   static const String documentSummary = 'document_summary';
   static const String patientName = 'patient_name';
   static const String patientAge = 'patient_age';
@@ -28,6 +29,8 @@ abstract final class ReportColumns {
   static const String visitDate = 'visit_date';
   static const String doctorName = 'doctor_name';
   static const String facility = 'facility';
+  static const String nextCheckupDate = 'next_checkup_date';
+  static const String contactNumber = 'contact_number';
   static const String medicalFindingsJson = 'medical_findings_json';
   static const String precautionsJson = 'precautions_json';
   static const String unclearInformationJson = 'unclear_information_json';

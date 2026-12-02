@@ -107,18 +107,21 @@ class AnalysisMedicinesSection extends StatelessWidget {
               value: medicine.harmWarning!,
               labelColor: AppColors.error,
               valueColor: AppColors.error,
+              isLast: details.isEmpty,
             ),
           ],
           if (details.isNotEmpty) ...<Widget>[
             SizedBox(height: 8.h),
-            ...details.map(
-              (entry) => AnalysisDetailRow(
+            ...List<Widget>.generate(details.length, (index) {
+              final entry = details[index];
+              return AnalysisDetailRow(
                 label: entry.$1,
                 value: entry.$2,
                 labelColor: _labelColor(entry.$1, isHarmful),
                 valueColor: _valueColor(entry.$1, isHarmful),
-              ),
-            ),
+                isLast: index == details.length - 1,
+              );
+            }),
           ],
         ],
       ),

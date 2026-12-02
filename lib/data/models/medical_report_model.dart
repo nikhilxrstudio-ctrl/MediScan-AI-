@@ -55,18 +55,83 @@ class MedicalReportModel {
   String get riskIndicatorLabel =>
       totalRiskCount == 1 ? '1 Risk Alert' : '$totalRiskCount Risk Alerts';
 
-  /// Clean user-facing title that hides auto-generated camera/picker UUID names.
+  /// Meaningful report title prioritizing AI title, then extracted clinical
+  /// content (medicines, test results, findings, facility), then user filename.
   String get displayTitle {
-    final trimmed = fileName.trim();
-    final isGeneratedTempName =
-        trimmed.startsWith('scaled_') ||
-        trimmed.startsWith('image_picker') ||
-        RegExp(r'^[a-f0-9-]{20,}', caseSensitive: false).hasMatch(trimmed);
-
-    if (trimmed.isEmpty || isGeneratedTempName) {
-      return '${documentType.label} Report';
+    final aiTitle = analysis.reportTitle?.trim() ?? '';
+    if (aiTitle.isNotEmpty) {
+      return aiTitle;
     }
-    return trimmed;
+
+    final medicineNames = analysis.medicines
+        .map((m) => m.name.trim())
+        .where((name) => name.isNotEmpty)
+        .toList(growable: false);
+    if (medicineNames.isNotEmpty) {
+      if (medicineNames.length == 1) {
+        return '${medicineNames.first} Prescription';
+      }
+      if (medicineNames.length == 2) {
+        return '${medicineNames[0]}, ${medicineNames[1]}';
+      }
+      return '${medicineNames[0]}, ${medicineNames[1]} +${medicineNames.length - 2}';
+    }
+
+    final testNames = analysis.testResults
+        .map((t) => t.testName.trim())
+        .where((name) => name.isNotEmpty)
+        .toList(growable: false);
+    if (testNames.isNotEmpty) {
+      return testNames.length == 1
+          ? '${testNames.first} Report'
+          : '${testNames[0]}, ${testNames[1]}';
+    }
+
+    final firstFinding = analysis.medicalFindings
+        .map((f) => f.trim())
+        .firstWhere((f) => f.isNotEmpty, orElse: () => '');
+    if (firstFinding.isNotEmpty) {
+      return _shortenTitlePhrase(firstFinding);
+    }
+
+    final facility = analysis.patientInformation?.facility?.trim() ?? '';
+    if (facility.isNotEmpty) {
+      return '$facility ${documentType.label}';
+    }
+
+    final doctor = analysis.patientInformation?.doctorName?.trim() ?? '';
+    if (doctor.isNotEmpty) {
+      return '$doctor ${documentType.label}';
+    }
+
+    final summaryText = summary.trim();
+    if (summaryText.isNotEmpty) {
+      return _shortenTitlePhrase(summaryText);
+    }
+
+    final trimmedFile = fileName.trim();
+    final isGeneratedTempName =
+        trimmedFile.startsWith('scaled_') ||
+        trimmedFile.startsWith('image_picker') ||
+        RegExp(
+          r'^(img|pxl|screenshot)[_-]|^\d{8,}|^[a-f0-9-]{20,}',
+          caseSensitive: false,
+        ).hasMatch(trimmedFile);
+
+    if (trimmedFile.isNotEmpty && !isGeneratedTempName) {
+      return trimmedFile;
+    }
+
+    return '${documentType.label} Report';
+  }
+
+  static String _shortenTitlePhrase(String raw, {int maxLength = 38}) {
+    final firstSentence = raw.split(RegExp(r'[.\n]')).first.trim();
+    final source = firstSentence.isNotEmpty ? firstSentence : raw.trim();
+    if (source.length <= maxLength) return source;
+    final clipped = source.substring(0, maxLength);
+    final lastSpace = clipped.lastIndexOf(' ');
+    return lastSpace > 12 ? '${clipped.substring(0, lastSpace)}...' : '$clipped...';
   }
 
   String get formattedCreatedAt =>

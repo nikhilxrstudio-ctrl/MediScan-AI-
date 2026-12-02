@@ -31,7 +31,7 @@ class AnalysisListSection extends StatelessWidget {
     }
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         AnalysisSectionHeading(title: title),
         SizedBox(height: 8.h),
@@ -45,35 +45,40 @@ class AnalysisListSection extends StatelessWidget {
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: items
-                      .map(
-                        (item) => Padding(
-                          padding: EdgeInsets.only(bottom: 8.h),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Container(
-                                margin: EdgeInsets.only(top: 6.h, right: 10.w),
-                                width: 6.w,
-                                height: 6.w,
-                                decoration: BoxDecoration(
-                                  color: accentColor,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              Expanded(
-                                child: CommonText(
-                                  item,
-                                  fontSize: 12.5.sp,
-                                  color: AppColors.textPrimary,
-                                  height: 1.45,
-                                ),
-                              ),
-                            ],
+                  children: List<Widget>.generate(items.length, (index) {
+                    final isLast = index == items.length - 1;
+                    return Padding(
+                      padding: isLast
+                          ? EdgeInsets.zero
+                          : EdgeInsets.only(bottom: 8.h),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Container(
+                            margin: EdgeInsets.only(top: 6.h, right: 10.w),
+                            width: 6.w,
+                            height: 6.w,
+                            decoration: BoxDecoration(
+                              color: accentColor,
+                              shape: BoxShape.circle,
+                            ),
                           ),
-                        ),
-                      )
-                      .toList(growable: false),
+                          Expanded(
+                            child: CommonText(
+                              items[index],
+                              fontSize: 12.5.sp,
+                              color: AppColors.textPrimary,
+                              height: 1.45,
+                              style: const TextStyle(
+                                leadingDistribution:
+                                    TextLeadingDistribution.even,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
                 ),
         ),
       ],

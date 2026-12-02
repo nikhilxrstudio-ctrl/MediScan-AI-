@@ -12,6 +12,7 @@ import '../../../common/widgets/common_loader.dart';
 import '../../../common/widgets/common_top_backdrop.dart';
 import '../../../core/constants/asset_constants.dart';
 import '../controllers/analysis_controller.dart';
+import 'widgets/analysis_bottom_action_bar.dart';
 import 'widgets/analysis_list_section.dart';
 import 'widgets/analysis_medicines_section.dart';
 import 'widgets/analysis_patient_info_card.dart';
@@ -86,7 +87,10 @@ class AnalysisScreen extends GetView<AnalysisController> {
                     if (patientInfo != null &&
                         !patientInfo.isEmpty) ...<Widget>[
                       SizedBox(height: 18.h),
-                      AnalysisPatientInfoCard(patientInformation: patientInfo),
+                      AnalysisPatientInfoCard(
+                        patientInformation: patientInfo,
+                        referenceDate: report.createdAt,
+                      ),
                     ],
                     SizedBox(height: 18.h),
                     AnalysisMedicinesSection(medicines: controller.medicines),
@@ -132,7 +136,48 @@ class AnalysisScreen extends GetView<AnalysisController> {
             }
           }),
         ),
+        bottomNavigationBar: Obx(() {
+          if (!controller.status.value.isSuccess ||
+              !controller.hasBottomActions) {
+            return const SizedBox.shrink();
+          }
+
+          return AnalysisBottomActionBar(
+            nextCheckupLabel: controller.formattedNextCheckupDate.isNotEmpty
+                ? controller.formattedNextCheckupDate
+                : controller.rawNextCheckupDate,
+            contactNumber: controller.contactNumber,
+            onSetReminder: controller.hasNextCheckupReminder
+                ? () => _handleReminderTap(context)
+                : null,
+            onCall: controller.hasContactCallAction
+                ? () => _handleCallTap(context)
+                : null,
+          );
+        }),
       ),
     );
+  }
+
+  Future<void> _handleReminderTap(BuildContext context) async {
+    final opened = await controller.openCheckupReminder();
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(
+          content: Text('No calendar app was found to add this reminder.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleCallTap(BuildContext context) async {
+    final opened = await controller.callContactNumber();
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(
+          content: Text('Unable to open the phone dialer on this device.'),
+        ),
+      );
+    }
   }
 }

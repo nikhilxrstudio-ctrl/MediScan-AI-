@@ -14,6 +14,8 @@ abstract final class DatabaseMigrations {
     2: _v2Statements,
     3: _v3Statements,
     4: _v4Statements,
+    5: _v5Statements,
+    6: _v6Statements,
   };
 
   static final List<String> _v1Statements = <String>[
@@ -124,6 +126,24 @@ abstract final class DatabaseMigrations {
     '''
     CREATE INDEX IF NOT EXISTS idx_medical_reports_fingerprint_lang
     ON ${DatabaseConstants.medicalReportsTable} (${ReportColumns.contentFingerprint}, ${ReportColumns.outputLanguage})
+    ''',
+  ];
+
+  static final List<String> _v5Statements = <String>[
+    '''
+    ALTER TABLE ${DatabaseConstants.medicalReportsTable}
+    ADD COLUMN ${ReportColumns.nextCheckupDate} TEXT
+    ''',
+    '''
+    ALTER TABLE ${DatabaseConstants.medicalReportsTable}
+    ADD COLUMN ${ReportColumns.contactNumber} TEXT
+    ''',
+  ];
+
+  static final List<String> _v6Statements = <String>[
+    '''
+    ALTER TABLE ${DatabaseConstants.medicalReportsTable}
+    ADD COLUMN ${ReportColumns.reportTitle} TEXT
     ''',
   ];
 

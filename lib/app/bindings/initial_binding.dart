@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 
 import '../../core/database/app_database.dart';
 import '../../core/network/api_client.dart';
+import '../../core/services/device_action_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/storage_service.dart';
 import '../../data/repositories/medical_report_repository.dart';
@@ -16,6 +17,11 @@ class InitialBinding extends Bindings {
   void dependencies() {
     Get.lazyPut<ApiClient>(
       () => ApiClient(),
+      fenix: true,
+    );
+
+    Get.lazyPut<DeviceActionService>(
+      () => DeviceActionService(),
       fenix: true,
     );
 

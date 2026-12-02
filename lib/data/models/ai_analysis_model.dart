@@ -12,6 +12,7 @@ part 'ai_analysis_model.g.dart';
 class AiAnalysisModel {
   const AiAnalysisModel({
     this.documentType = DocumentType.other,
+    this.reportTitle,
     this.documentSummary = '',
     this.patientInformation,
     this.medicines = const <MedicineModel>[],
@@ -24,6 +25,9 @@ class AiAnalysisModel {
 
   @JsonKey(name: 'document_type', unknownEnumValue: DocumentType.other)
   final DocumentType documentType;
+
+  @JsonKey(name: 'report_title')
+  final String? reportTitle;
 
   @JsonKey(name: 'document_summary')
   final String documentSummary;
@@ -49,6 +53,7 @@ class AiAnalysisModel {
 
   /// Returns true when Gemini returned no meaningful clinical output.
   bool get isEmptyAnalysis =>
+      (reportTitle == null || reportTitle!.trim().isEmpty) &&
       documentSummary.trim().isEmpty &&
       (patientInformation == null || patientInformation!.isEmpty) &&
       medicines.isEmpty &&

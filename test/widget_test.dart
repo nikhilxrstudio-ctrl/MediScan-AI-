@@ -1,8 +1,8 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart' hide Response;
@@ -20,15 +20,20 @@ import 'package:mediscan_ai/core/database/database_constants.dart';
 import 'package:mediscan_ai/core/database/database_migrations.dart';
 import 'package:mediscan_ai/core/network/api_client.dart';
 import 'package:mediscan_ai/core/network/api_exceptions.dart';
+import 'package:mediscan_ai/core/services/device_action_service.dart';
+import 'package:mediscan_ai/core/utils/checkup_date_utils.dart';
 import 'package:mediscan_ai/core/utils/duplicate_matcher.dart';
 import 'package:mediscan_ai/core/utils/file_utils.dart';
 import 'package:mediscan_ai/core/utils/image_hash_utils.dart';
 import 'package:mediscan_ai/core/utils/recipe_fingerprint_utils.dart';
 import 'package:mediscan_ai/data/models/ai_analysis_model.dart';
 import 'package:mediscan_ai/data/models/medical_report_model.dart';
+import 'package:mediscan_ai/data/models/patient_information_model.dart';
 import 'package:mediscan_ai/data/repositories/medical_report_repository.dart';
 import 'package:mediscan_ai/data/services/ai_service.dart';
 import 'package:mediscan_ai/data/services/document_extraction_service.dart';
+import 'package:mediscan_ai/features/analysis/controllers/analysis_controller.dart';
+import 'package:mediscan_ai/features/analysis/views/widgets/analysis_bottom_action_bar.dart';
 import 'package:mediscan_ai/features/home/controllers/home_controller.dart';
 import 'package:mediscan_ai/features/home/views/widgets/home_recent_reports_section.dart';
 import 'package:mediscan_ai/features/notification_permission/controllers/notification_permission_controller.dart';
@@ -121,10 +126,32 @@ void main() {
       createdAt: DateTime(2026, 12, 2),
       analysis: parsed,
     );
-    expect(report.displayTitle, 'Prescription Report');
+    expect(report.displayTitle, 'Amoxicillin Prescription');
     expect(report.hasRiskAlerts, isTrue);
     expect(report.totalRiskCount, 1);
     expect(report.riskIndicatorLabel, '1 Risk Alert');
+
+    final titledReport = MedicalReportModel(
+      id: 'id-2',
+      fileName: 'scaled_6b955db8.jpg',
+      mimeType: 'image/jpeg',
+      createdAt: DateTime(2026, 12, 2),
+      analysis: const AiAnalysisModel(
+        documentType: DocumentType.prescription,
+        reportTitle: 'Throat Infection Rx',
+        documentSummary: 'Antibiotic treatment.',
+      ),
+    );
+    expect(titledReport.displayTitle, 'Throat Infection Rx');
+
+    final fallbackReport = MedicalReportModel(
+      id: 'id-3',
+      fileName: 'scaled_6b955db8-e725-46d4-a38f-4dfd8b13b781.jpg',
+      mimeType: 'image/jpeg',
+      createdAt: DateTime(2026, 12, 2),
+      analysis: const AiAnalysisModel(documentType: DocumentType.prescription),
+    );
+    expect(fallbackReport.displayTitle, 'Prescription Report');
   });
 
   test('ApiException maps Gemini 429 rate limit responses to QuotaExceededException', () {
@@ -148,12 +175,14 @@ void main() {
     expect(mapped, isA<QuotaExceededException>());
   });
 
-  test('SQLite schema constants and v1..v4 migrations are configured', () {
-    expect(DatabaseConstants.databaseVersion, 4);
+  test('SQLite schema constants and v1..v6 migrations are configured', () {
+    expect(DatabaseConstants.databaseVersion, 6);
     final v1 = DatabaseMigrations.migrations[1];
     final v2 = DatabaseMigrations.migrations[2];
     final v3 = DatabaseMigrations.migrations[3];
     final v4 = DatabaseMigrations.migrations[4];
+    final v5 = DatabaseMigrations.migrations[5];
+    final v6 = DatabaseMigrations.migrations[6];
     expect(v1, isNotNull);
     expect(v1!.length, 6);
     expect(
@@ -185,6 +214,20 @@ void main() {
     );
     expect(
       v4.any((sql) => sql.contains(ReportColumns.regionImageHash)),
+      isTrue,
+    );
+    expect(v5, isNotNull);
+    expect(
+      v5!.any((sql) => sql.contains(ReportColumns.nextCheckupDate)),
+      isTrue,
+    );
+    expect(
+      v5.any((sql) => sql.contains(ReportColumns.contactNumber)),
+      isTrue,
+    );
+    expect(v6, isNotNull);
+    expect(
+      v6!.any((sql) => sql.contains(ReportColumns.reportTitle)),
       isTrue,
     );
   });
@@ -747,4 +790,174 @@ void main() {
 
     homeController.onClose();
   });
+
+  test('CheckupDateUtils and PatientInformationModel parse checkup dates and phone numbers', () {
+    expect(
+      MedicalAnalysisPrompt.analyzeDocumentPrompt,
+      contains('next_checkup_date'),
+    );
+    expect(
+      MedicalAnalysisPrompt.analyzeDocumentPrompt,
+      contains('contact_number'),
+    );
+
+    final isoDate = CheckupDateUtils.parseCheckupDate('2026-12-15');
+    expect(isoDate, DateTime(2026, 12, 15));
+    expect(CheckupDateUtils.formatCheckupDate('2026-12-15'), 'Dec 15, 2026');
+
+    final slashDate = CheckupDateUtils.parseCheckupDate('18/12/2026');
+    expect(slashDate, DateTime(2026, 12, 18));
+
+    final relativeDate = CheckupDateUtils.parseCheckupDate(
+      'After 5 days',
+      referenceDate: DateTime(2026, 12, 2),
+    );
+    expect(relativeDate, DateTime(2026, 12, 7));
+
+    expect(
+      CheckupDateUtils.sanitizePhoneNumber('+91 98765-43210'),
+      '+919876543210',
+    );
+    expect(CheckupDateUtils.sanitizePhoneNumber('N/A'), isEmpty);
+
+    const checkupOnly = PatientInformationModel(nextCheckupDate: '2026-12-20');
+    expect(checkupOnly.isEmpty, isFalse);
+
+    const contactOnly = PatientInformationModel(contactNumber: '9876543210');
+    expect(contactOnly.isEmpty, isFalse);
+  });
+
+  testWidgets(
+    'AnalysisBottomActionBar uses 60/40 ratio when both exist, 100% when single, and dispatches native calendar/dialer',
+    (tester) async {
+      final calls = <MethodCall>[];
+      const testChannel = MethodChannel('com.example.mediscan_ai/device_actions');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        testChannel,
+        (MethodCall methodCall) async {
+          calls.add(methodCall);
+          return true;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          testChannel,
+          null,
+        ),
+      );
+
+      final report = MedicalReportModel(
+        id: 'rep-checkup-1',
+        fileName: 'rx.jpg',
+        mimeType: 'image/jpeg',
+        createdAt: DateTime(2026, 12, 2, 10),
+        analysis: const AiAnalysisModel(
+          documentType: DocumentType.prescription,
+          documentSummary: 'Follow-up after antibiotics.',
+          patientInformation: PatientInformationModel(
+            doctorName: 'Dr. Mehta',
+            facility: 'City Care Clinic',
+            nextCheckupDate: '2026-12-10',
+            contactNumber: '+91 98765 43210',
+          ),
+        ),
+      );
+
+      final analysisController = AnalysisController(
+        deviceActionService: DeviceActionService(channel: testChannel),
+      );
+      analysisController.report.value = report;
+      analysisController.status.value = AppStatus.success;
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(375, 812),
+          minTextAdapt: true,
+          builder: (context, child) => GetMaterialApp(
+            theme: AppTheme.lightTheme,
+            home: Scaffold(
+              body: const SizedBox.shrink(),
+              bottomNavigationBar: AnalysisBottomActionBar(
+                nextCheckupLabel: analysisController.formattedNextCheckupDate,
+                contactNumber: analysisController.contactNumber,
+                onSetReminder: analysisController.openCheckupReminder,
+                onCall: analysisController.callContactNumber,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Next Checkup: Dec 10, 2026'), findsOneWidget);
+      expect(find.text('+91 98765 43210'), findsOneWidget);
+      expect(find.text('Set Reminder'), findsOneWidget);
+      expect(find.text('Call'), findsOneWidget);
+
+      final buttonRowFinder = find.ancestor(
+        of: find.byType(CommonButton),
+        matching: find.byType(Row),
+      );
+      final expandeds = tester
+          .widgetList<Expanded>(
+            find.descendant(
+              of: buttonRowFinder.first,
+              matching: find.byType(Expanded),
+            ),
+          )
+          .toList();
+      expect(expandeds.length, 2);
+      expect(expandeds[0].flex, 6);
+      expect(expandeds[1].flex, 4);
+
+      // Contact number chip is aligned to the right edge of the bottom bar.
+      final checkupBox = tester.getRect(
+        find.text('Next Checkup: Dec 10, 2026'),
+      );
+      final phoneBox = tester.getRect(find.text('+91 98765 43210'));
+      final callButtonBox = tester.getRect(find.text('Call'));
+      expect(phoneBox.left, greaterThan(checkupBox.right));
+      expect(phoneBox.right, greaterThanOrEqualTo(callButtonBox.right));
+
+      await tester.tap(find.text('Set Reminder'));
+      await tester.pump();
+      await tester.tap(find.text('Call'));
+      await tester.pump();
+
+      expect(calls.length, 2);
+      expect(calls[0].method, 'openCalendarReminder');
+      final calendarArgs = Map<String, dynamic>.from(calls[0].arguments as Map);
+      expect(calendarArgs['title'], 'Follow-up with Dr. Mehta');
+      expect(calendarArgs['location'], 'City Care Clinic');
+
+      expect(calls[1].method, 'dialPhoneNumber');
+      final dialArgs = Map<String, dynamic>.from(calls[1].arguments as Map);
+      expect(dialArgs['phoneNumber'], '+919876543210');
+
+      // Single button mode (only contact number -> full-width Call button).
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(375, 812),
+          minTextAdapt: true,
+          builder: (context, child) => GetMaterialApp(
+            theme: AppTheme.lightTheme,
+            home: Scaffold(
+              body: const SizedBox.shrink(),
+              bottomNavigationBar: AnalysisBottomActionBar(
+                contactNumber: '+91 98765 43210',
+                onCall: analysisController.callContactNumber,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Call'), findsOneWidget);
+      expect(find.text('Set Reminder'), findsNothing);
+      expect(find.byType(Expanded), findsNothing);
+
+      analysisController.onClose();
+    },
+  );
 }

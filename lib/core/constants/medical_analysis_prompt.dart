@@ -9,15 +9,27 @@ abstract final class MedicalAnalysisPrompt {
   /// explanations and report details in [outputLanguage], regardless of the
   /// source language written on the uploaded medical document.
   static String buildAnalyzePrompt(
-    ReportLanguage outputLanguage,
-  ) {
+    ReportLanguage outputLanguage, {
+    DateTime? referenceDate,
+  }) {
+    final anchor = (referenceDate ?? DateTime.now()).toLocal();
+    final currentDateIso =
+        '${anchor.year.toString().padLeft(4, '0')}-'
+        '${anchor.month.toString().padLeft(2, '0')}-'
+        '${anchor.day.toString().padLeft(2, '0')}';
+
     return '''
 $_basePromptBody
+
+REFERENCE DATE & CONTACT EXTRACTION:
+- Current device date is $currentDateIso.
+- If the document states a next checkup, review, or follow-up date (e.g. "Follow up on 15/12/2026" or "Review after 5 days"), set `patient_information.next_checkup_date` as an ISO date `YYYY-MM-DD` (or `YYYY-MM-DD HH:mm` when a specific time is written), calculating relative durations from `visit_date` if clearly stated or otherwise from $currentDateIso. Set `null` when no next checkup/follow-up is mentioned.
+- If the document lists a doctor, clinic, hospital, or helpline phone number, extract it cleanly into `patient_information.contact_number` (or `null` if absent). Keep `next_checkup_date` and `contact_number` in standard numeric/ISO form (do not localize numerals).
 
 OUTPUT LANGUAGE REQUIREMENT:
 - The uploaded medical document may be written in ANY language (e.g., English, Bengali, Hindi, Gujarati, etc.).
 - You MUST translate and write ALL descriptive output in ${outputLanguage.englishName} (${outputLanguage.nativeName}), including:
-  - `document_summary`
+  - `report_title` and `document_summary`
   - `medicines[].frequency`, `medicines[].duration`, `medicines[].general_usage`, `medicines[].common_side_effects`, `medicines[].precautions`, `medicines[].instructions`, and `medicines[].harm_warning`
   - `medical_findings`, `test_results[].notes`, `precautions`, `unclear_information`, and `doctor_consultation_questions`.
 - Keep medicine brand/generic names (`medicines[].name`) and numeric dosage values (`medicines[].dosage`, `test_results[].value`, `test_results[].unit`, `test_results[].reference_range`) accurate so they match the prescription/report safely.
@@ -43,6 +55,7 @@ Rules you MUST follow strictly:
 Return ONLY valid JSON matching this exact schema (no markdown fences, no commentary):
 {
   "document_type": "prescription | lab_report | discharge_summary | radiology_report | other",
+  "report_title": "Short 2-5 word title describing what this report/prescription is for (e.g., 'Fever & Throat Infection Rx', 'Complete Blood Count Lab', 'Dental Checkup Prescription') or null",
   "document_summary": "Concise plain-language overview of the document.",
   "patient_information": {
     "name": "string or null",
@@ -50,7 +63,9 @@ Return ONLY valid JSON matching this exact schema (no markdown fences, no commen
     "gender": "string or null",
     "visit_date": "string or null",
     "doctor_name": "string or null",
-    "facility": "string or null"
+    "facility": "string or null",
+    "next_checkup_date": "YYYY-MM-DD (or YYYY-MM-DD HH:mm) follow-up date if stated, or null",
+    "contact_number": "doctor or clinic phone number if stated, or null"
   },
   "medicines": [
     {

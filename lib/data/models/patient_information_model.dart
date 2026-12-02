@@ -12,6 +12,8 @@ class PatientInformationModel {
     this.visitDate,
     this.doctorName,
     this.facility,
+    this.nextCheckupDate,
+    this.contactNumber,
   });
 
   final String? name;
@@ -26,13 +28,21 @@ class PatientInformationModel {
 
   final String? facility;
 
+  @JsonKey(name: 'next_checkup_date')
+  final String? nextCheckupDate;
+
+  @JsonKey(name: 'contact_number')
+  final String? contactNumber;
+
   bool get isEmpty =>
       _isBlank(name) &&
       _isBlank(age) &&
       _isBlank(gender) &&
       _isBlank(visitDate) &&
       _isBlank(doctorName) &&
-      _isBlank(facility);
+      _isBlank(facility) &&
+      _isBlank(nextCheckupDate) &&
+      _isBlank(contactNumber);
 
   static bool _isBlank(String? value) => value == null || value.trim().isEmpty;
 

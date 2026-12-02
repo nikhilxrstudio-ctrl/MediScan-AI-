@@ -399,6 +399,7 @@ class LocalReportService {
       ReportColumns.contentFingerprint: contentFingerprint,
       ReportColumns.outputLanguage: outputLanguage.code,
       ReportColumns.documentType: report.analysis.documentType.value,
+      ReportColumns.reportTitle: report.analysis.reportTitle,
       ReportColumns.documentSummary: report.analysis.documentSummary,
       ReportColumns.patientName: patient?.name,
       ReportColumns.patientAge: patient?.age,
@@ -406,6 +407,8 @@ class LocalReportService {
       ReportColumns.visitDate: patient?.visitDate,
       ReportColumns.doctorName: patient?.doctorName,
       ReportColumns.facility: patient?.facility,
+      ReportColumns.nextCheckupDate: patient?.nextCheckupDate,
+      ReportColumns.contactNumber: patient?.contactNumber,
       ReportColumns.medicalFindingsJson: jsonEncode(
         report.analysis.medicalFindings,
       ),
@@ -470,6 +473,8 @@ class LocalReportService {
       visitDate: row[ReportColumns.visitDate] as String?,
       doctorName: row[ReportColumns.doctorName] as String?,
       facility: row[ReportColumns.facility] as String?,
+      nextCheckupDate: row[ReportColumns.nextCheckupDate] as String?,
+      contactNumber: row[ReportColumns.contactNumber] as String?,
     );
 
     final createdAtMs = row[ReportColumns.createdAt] as int? ?? 0;
@@ -488,6 +493,7 @@ class LocalReportService {
         documentType: DocumentType.fromValue(
           row[ReportColumns.documentType] as String?,
         ),
+        reportTitle: row[ReportColumns.reportTitle] as String?,
         documentSummary: row[ReportColumns.documentSummary] as String? ?? '',
         patientInformation: patient.isEmpty ? null : patient,
         medicines: medicines,

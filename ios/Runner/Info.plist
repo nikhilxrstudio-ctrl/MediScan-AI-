@@ -12,6 +12,15 @@
 	<string>MediScan AI needs camera access to capture photos of medical prescriptions and lab reports for analysis.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>MediScan AI needs photo library access to select medical prescriptions and lab reports for analysis.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>MediScan AI uses calendar access to pre-fill next checkup reminders on your chosen calendar.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>MediScan AI uses calendar access to save next checkup reminders on your chosen calendar.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>tel</string>
+		<string>calshow</string>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

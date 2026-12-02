@@ -13,17 +13,19 @@ class AnalysisDetailRow extends StatelessWidget {
     required this.value,
     this.labelColor = AppColors.textPrimary,
     this.valueColor = AppColors.textSecondary,
+    this.isLast = false,
   });
 
   final String label;
   final String value;
   final Color labelColor;
   final Color valueColor;
+  final bool isLast;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 6.h),
+      padding: isLast ? EdgeInsets.zero : EdgeInsets.only(bottom: 6.h),
       child: Text.rich(
         TextSpan(
           children: <InlineSpan>[
