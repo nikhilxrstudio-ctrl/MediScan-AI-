@@ -1,0 +1,138 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+
+import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_dimensions.dart';
+import '../../../common/enums/app_status.dart';
+import '../../../common/widgets/common_app_bar.dart';
+import '../../../common/widgets/common_empty_widget.dart';
+import '../../../common/widgets/common_error_widget.dart';
+import '../../../common/widgets/common_loader.dart';
+import '../../../common/widgets/common_top_backdrop.dart';
+import '../controllers/analysis_controller.dart';
+import 'widgets/analysis_list_section.dart';
+import 'widgets/analysis_medicines_section.dart';
+import 'widgets/analysis_patient_info_card.dart';
+import 'widgets/analysis_summary_card.dart';
+import 'widgets/analysis_test_results_section.dart';
+
+class AnalysisScreen extends GetView<AnalysisController> {
+  const AnalysisScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return CommonTopBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(kToolbarHeight),
+          child: Obx(
+            () => CommonCollapsibleAppBar(
+              title: 'Analysis Result',
+              showBackButton: true,
+              isCollapsed:
+                  controller.showCollapsedTitle.value ||
+                  !controller.status.value.isSuccess,
+            ),
+          ),
+        ),
+        body: SafeArea(
+          top: false,
+          child: Obx(() {
+            switch (controller.status.value) {
+              case AppStatus.initial:
+              case AppStatus.loading:
+                return const CommonLoader(message: 'Loading analysis...');
+              case AppStatus.error:
+                return CommonErrorWidget(
+                  message: controller.errorMessage.value,
+                  onRetry: Get.back<void>,
+                  retryLabel: 'Go Back',
+                );
+              case AppStatus.empty:
+                return CommonEmptyWidget(
+                  title: 'No Analysis Data',
+                  message:
+                      'No readable analysis details were found for this report.',
+                  icon: CupertinoIcons.doc_chart,
+                  actionTitle: 'Go Back',
+                  onAction: Get.back<void>,
+                );
+              case AppStatus.success:
+                final report = controller.report.value;
+                if (report == null) {
+                  return const SizedBox.shrink();
+                }
+                final patientInfo = controller.patientInformation;
+                return ListView(
+                  controller: controller.scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    AppDimensions.lg,
+                    4.h,
+                    AppDimensions.lg,
+                    AppDimensions.lg,
+                  ),
+                  children: <Widget>[
+                    CommonPageTitleHeader(
+                      title: 'Analysis Result',
+                      subtitle: 'AI-extracted medicines, findings & precautions',
+                      isCollapsed: controller.showCollapsedTitle.value,
+                    ),
+                    SizedBox(height: 18.h),
+                    AnalysisSummaryCard(report: report),
+                    if (patientInfo != null &&
+                        !patientInfo.isEmpty) ...<Widget>[
+                      SizedBox(height: 18.h),
+                      AnalysisPatientInfoCard(patientInformation: patientInfo),
+                    ],
+                    SizedBox(height: 18.h),
+                    AnalysisMedicinesSection(medicines: controller.medicines),
+                    SizedBox(height: 18.h),
+                    AnalysisTestResultsSection(
+                      testResults: controller.testResults,
+                    ),
+                    if (controller.testResults.isNotEmpty)
+                      SizedBox(height: 18.h),
+                    AnalysisListSection(
+                      title: 'Medical Findings',
+                      items: controller.medicalFindings,
+                      accentColor: AppColors.primary,
+                    ),
+                    if (controller.medicalFindings.isNotEmpty)
+                      SizedBox(height: 18.h),
+                    AnalysisListSection(
+                      title: 'Precautions',
+                      items: controller.precautions,
+                      emptyMessage: 'No specific precautions listed.',
+                      accentColor: AppColors.warning,
+                    ),
+                    SizedBox(height: 18.h),
+                    AnalysisListSection(
+                      title: 'Unclear Information',
+                      items: controller.unclearInformation,
+                      emptyMessage: 'No unclear sections flagged.',
+                      accentColor: AppColors.error,
+                      backgroundColor: controller.unclearInformation.isNotEmpty
+                          ? AppColors.warningTint
+                          : AppColors.surface,
+                    ),
+                    if (controller.consultationQuestions.isNotEmpty) ...<Widget>[
+                      SizedBox(height: 18.h),
+                      AnalysisListSection(
+                        title: 'Questions for Your Doctor',
+                        items: controller.consultationQuestions,
+                        accentColor: AppColors.secondary,
+                      ),
+                    ],
+                  ],
+                );
+            }
+          }),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,97 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+
+import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_dimensions.dart';
+import '../../../common/enums/app_status.dart';
+import '../../../common/widgets/common_app_bar.dart';
+import '../../../common/widgets/common_empty_widget.dart';
+import '../../../common/widgets/common_error_widget.dart';
+import '../../../common/widgets/common_loader.dart';
+import '../../../common/widgets/common_top_backdrop.dart';
+import '../controllers/history_controller.dart';
+import 'widgets/history_report_tile.dart';
+
+class HistoryScreen extends GetView<HistoryController> {
+  const HistoryScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return CommonTopBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(kToolbarHeight),
+          child: Obx(
+            () => CommonCollapsibleAppBar(
+              title: 'Report History',
+              showBackButton: true,
+              isCollapsed:
+                  controller.showCollapsedTitle.value ||
+                  !controller.status.value.isSuccess,
+            ),
+          ),
+        ),
+        body: SafeArea(
+          top: false,
+          child: Obx(() {
+            switch (controller.status.value) {
+              case AppStatus.initial:
+              case AppStatus.loading:
+                return const CommonLoader(message: 'Loading report history...');
+              case AppStatus.error:
+                return CommonErrorWidget(
+                  message: controller.errorMessage.value,
+                  onRetry: controller.loadReports,
+                );
+              case AppStatus.empty:
+                return CommonEmptyWidget(
+                  title: 'No Reports Yet',
+                  message:
+                      'Your previously analyzed prescriptions and lab reports will appear here.',
+                  icon: CupertinoIcons.clock,
+                  actionTitle: 'Upload Report',
+                  onAction: controller.goToUpload,
+                );
+              case AppStatus.success:
+                return RefreshIndicator(
+                  color: AppColors.primary,
+                  onRefresh: controller.loadReports,
+                  child: ListView(
+                    controller: controller.scrollController,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(
+                      AppDimensions.lg,
+                      4.h,
+                      AppDimensions.lg,
+                      AppDimensions.lg,
+                    ),
+                    children: <Widget>[
+                      CommonPageTitleHeader(
+                        title: 'Report History',
+                        subtitle: 'Saved medical reports on this device',
+                        isCollapsed: controller.showCollapsedTitle.value,
+                      ),
+                      SizedBox(height: 18.h),
+                      ...controller.reports.map(
+                        (report) => Padding(
+                          padding: EdgeInsets.only(bottom: 10.h),
+                          child: HistoryReportTile(
+                            report: report,
+                            onTap: () => controller.openReport(report),
+                            onDelete: () => controller.deleteReport(report.id),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+            }
+          }),
+        ),
+      ),
+    );
+  }
+}

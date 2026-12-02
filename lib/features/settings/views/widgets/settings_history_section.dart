@@ -1,0 +1,92 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../../../app/theme/app_colors.dart';
+import '../../../../common/enums/app_status.dart';
+import '../../../../common/widgets/common_card.dart';
+import '../../../../common/widgets/common_empty_widget.dart';
+import '../../../../common/widgets/common_loader.dart';
+import '../../../../common/widgets/common_text.dart';
+import '../../../../data/models/medical_report_model.dart';
+import '../../../history/views/widgets/history_report_tile.dart';
+
+class SettingsHistorySection extends StatelessWidget {
+  const SettingsHistorySection({
+    super.key,
+    required this.status,
+    required this.reports,
+    required this.onViewAll,
+    required this.onReportTap,
+    required this.onDeleteReport,
+  });
+
+  final AppStatus status;
+  final List<MedicalReportModel> reports;
+  final VoidCallback onViewAll;
+  final ValueChanged<MedicalReportModel> onReportTap;
+  final ValueChanged<String> onDeleteReport;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            CommonText(
+              'Analyzed Reports (History)',
+              fontSize: 14.5.sp,
+              fontWeight: FontWeight.w600,
+            ),
+            TextButton(
+              onPressed: onViewAll,
+              child: CommonText(
+                'Open History',
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 8.h),
+        _buildBody(),
+      ],
+    );
+  }
+
+  Widget _buildBody() {
+    if (status.isLoading || status.isInitial) {
+      return const CommonCard(
+        child: CommonLoader(message: 'Loading reports...'),
+      );
+    }
+
+    if (reports.isEmpty) {
+      return const CommonCard(
+        child: CommonEmptyWidget(
+          title: 'No Analyzed Reports',
+          message: 'Reports you analyze will be listed here.',
+          icon: CupertinoIcons.clock,
+        ),
+      );
+    }
+
+    return Column(
+      children: reports
+          .map(
+            (report) => Padding(
+              padding: EdgeInsets.only(bottom: 10.h),
+              child: HistoryReportTile(
+                report: report,
+                onTap: () => onReportTap(report),
+                onDelete: () => onDeleteReport(report.id),
+              ),
+            ),
+          )
+          .toList(growable: false),
+    );
+  }
+}

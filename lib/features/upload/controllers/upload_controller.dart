@@ -1,0 +1,213 @@
+import 'package:flutter/foundation.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+import '../../../app/routes/app_routes.dart';
+import '../../../common/enums/app_status.dart';
+import '../../../core/constants/app_constants.dart';
+import '../../../core/network/api_exceptions.dart';
+import '../../../core/services/notification_service.dart';
+import '../../../core/utils/file_utils.dart';
+import '../../../core/utils/scroll_collapse_mixin.dart';
+import '../../../core/utils/validators.dart';
+import '../../../data/models/medical_report_model.dart';
+import '../../../data/repositories/medical_report_repository.dart';
+
+/// Manages document/image selection, validation, and AI analysis submission.
+class UploadController extends GetxController with ScrollCollapseMixin {
+  UploadController({
+    required MedicalReportRepository repository,
+    required NotificationService notificationService,
+    ImagePicker? imagePicker,
+  }) : _repository = repository,
+       _notificationService = notificationService,
+       _imagePicker = imagePicker ?? ImagePicker();
+
+  final MedicalReportRepository _repository;
+  final NotificationService _notificationService;
+  final ImagePicker _imagePicker;
+
+  final Rx<AppStatus> status = AppStatus.initial.obs;
+  final RxnString selectedFilePath = RxnString();
+  final RxnString selectedFileName = RxnString();
+  final RxnString selectedFileSize = RxnString();
+  final RxBool isSelectedImage = false.obs;
+  final RxnString errorMessage = RxnString();
+  final RxDouble uploadProgress = 0.0.obs;
+  final Rxn<MedicalReportModel> duplicateReport = Rxn<MedicalReportModel>();
+
+  String get selectedLanguageLabel =>
+      _repository.getSelectedReportLanguage().displayLabel;
+
+  @override
+  void onInit() {
+    super.onInit();
+    initScrollCollapse();
+  }
+
+  @override
+  void onClose() {
+    disposeScrollCollapse();
+    super.onClose();
+  }
+
+  bool get hasSelectedFile =>
+      selectedFilePath.value != null && selectedFilePath.value!.isNotEmpty;
+
+  Future<void> pickFromGallery() async {
+    await _pickImage(ImageSource.gallery);
+  }
+
+  Future<void> captureFromCamera() async {
+    final permissionStatus = await Permission.camera.request();
+    if (!permissionStatus.isGranted) {
+      errorMessage.value = permissionStatus.isPermanentlyDenied
+          ? 'Camera permission is permanently denied. Enable it in device settings.'
+          : 'Camera permission is required to capture a medical document.';
+      return;
+    }
+
+    await _pickImage(ImageSource.camera);
+  }
+
+  Future<void> pickPdfDocument() async {
+    errorMessage.value = null;
+    try {
+      final pickedFile = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: AppConstants.supportedDocumentExtensions,
+      );
+      if (pickedFile == null || pickedFile.path == null) return;
+
+      await _applySelectedFile(pickedFile.path!);
+    } catch (_) {
+      errorMessage.value = 'Unable to open file picker. Please try again.';
+    }
+  }
+
+  void clearSelectedFile() {
+    selectedFilePath.value = null;
+    selectedFileName.value = null;
+    selectedFileSize.value = null;
+    isSelectedImage.value = false;
+    errorMessage.value = null;
+    uploadProgress.value = 0.0;
+    if (status.value.isError) {
+      status.value = AppStatus.initial;
+    }
+  }
+
+  Future<void> analyzeReport({
+    ValueChanged<MedicalReportModel>? onDuplicateFound,
+  }) async {
+    if (status.value.isLoading) {
+      return;
+    }
+
+    final filePath = selectedFilePath.value;
+    final validationError = await Validators.validateMedicalFile(filePath);
+    if (validationError != null) {
+      errorMessage.value = validationError;
+      status.value = AppStatus.error;
+      return;
+    }
+
+    errorMessage.value = null;
+    duplicateReport.value = null;
+    status.value = AppStatus.loading;
+    uploadProgress.value = 0.0;
+
+    try {
+      final existingReport = await _repository.findExistingReportForFile(
+        filePath: filePath!,
+      );
+      if (existingReport != null) {
+        status.value = AppStatus.initial;
+        duplicateReport.value = existingReport;
+        onDuplicateFound?.call(existingReport);
+        return;
+      }
+
+      await _notificationService.ensurePermission();
+
+      final outcome = await _repository.analyzeDocumentWithDuplicateCheck(
+        filePath: filePath,
+        onUploadProgress: (sent, total) {
+          if (total > 0) {
+            uploadProgress.value = sent / total;
+          }
+        },
+      );
+
+      if (outcome.isDuplicate) {
+        status.value = AppStatus.initial;
+        duplicateReport.value = outcome.report;
+        onDuplicateFound?.call(outcome.report);
+        return;
+      }
+
+      final report = outcome.report;
+      status.value = AppStatus.success;
+      await _notificationService.showAnalysisCompletedNotification(
+        reportTitle: report.displayTitle,
+        reportId: report.id,
+      );
+
+      Get.toNamed<void>(AppRoutes.analysis, arguments: report);
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
+      status.value = AppStatus.error;
+      await _notificationService.showAnalysisFailedNotification(
+        reason: e.message,
+      );
+    } catch (_) {
+      const fallbackMessage =
+          'An unexpected error occurred while analyzing your document.';
+      errorMessage.value = fallbackMessage;
+      status.value = AppStatus.error;
+      await _notificationService.showAnalysisFailedNotification(
+        reason: fallbackMessage,
+      );
+    }
+  }
+
+  void openExistingReport(MedicalReportModel report) {
+    duplicateReport.value = null;
+    Get.toNamed<void>(AppRoutes.analysis, arguments: report);
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    errorMessage.value = null;
+    try {
+      // Preserve original bytes for gallery picks so SHA-256 duplicate checks
+      // match reliably when the same image is selected again.
+      final picked = await _imagePicker.pickImage(
+        source: source,
+        imageQuality: source == ImageSource.camera ? 90 : null,
+      );
+      if (picked == null) return;
+
+      await _applySelectedFile(picked.path);
+    } catch (_) {
+      errorMessage.value = 'Unable to select image. Please try again.';
+    }
+  }
+
+  Future<void> _applySelectedFile(String path) async {
+    final validationError = await Validators.validateMedicalFile(path);
+    if (validationError != null) {
+      errorMessage.value = validationError;
+      return;
+    }
+
+    final sizeBytes = await FileUtils.safeFileSize(path);
+    selectedFilePath.value = path;
+    selectedFileName.value = FileUtils.extractFileName(path);
+    selectedFileSize.value = FileUtils.formatFileSize(sizeBytes);
+    isSelectedImage.value = FileUtils.isImageFile(path);
+    errorMessage.value = null;
+    status.value = AppStatus.initial;
+  }
+}

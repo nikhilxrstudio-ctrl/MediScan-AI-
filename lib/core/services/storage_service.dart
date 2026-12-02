@@ -1,0 +1,71 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../common/enums/report_language.dart';
+import '../constants/app_constants.dart';
+import '../utils/logger.dart';
+
+/// Centralized local persistence wrapper for non-sensitive preferences and
+/// encrypted secure key-value storage.
+class StorageService extends GetxService {
+  StorageService({
+    FlutterSecureStorage? secureStorage,
+  }) : _secureStorage =
+           secureStorage ??
+           const FlutterSecureStorage(
+             aOptions: AndroidOptions(),
+           );
+
+  final FlutterSecureStorage _secureStorage;
+  SharedPreferences? _preferences;
+
+  Future<StorageService> init() async {
+    _preferences = await SharedPreferences.getInstance();
+    AppLogger.info('StorageService initialized', tag: 'Storage');
+    return this;
+  }
+
+  SharedPreferences get _prefs {
+    final prefs = _preferences;
+    if (prefs == null) {
+      throw StateError('StorageService.init() must be called before use.');
+    }
+    return prefs;
+  }
+
+  Future<bool> writeString(String key, String value) =>
+      _prefs.setString(key, value);
+
+  String? readString(String key) => _prefs.getString(key);
+
+  Future<bool> writeStringList(String key, List<String> value) =>
+      _prefs.setStringList(key, value);
+
+  List<String> readStringList(String key) =>
+      _prefs.getStringList(key) ?? const <String>[];
+
+  Future<bool> removePreference(String key) => _prefs.remove(key);
+
+  Future<void> writeSecure(String key, String value) async {
+    await _secureStorage.write(key: key, value: value);
+  }
+
+  Future<String?> readSecure(String key) => _secureStorage.read(key: key);
+
+  Future<void> deleteSecure(String key) => _secureStorage.delete(key: key);
+
+  Future<void> clearAll() async {
+    await _prefs.clear();
+    await _secureStorage.deleteAll();
+  }
+
+  ReportLanguage getReportLanguage() {
+    final code = _prefs.getString(AppConstants.reportLanguageKey);
+    return ReportLanguage.fromCode(code);
+  }
+
+  Future<bool> setReportLanguage(ReportLanguage language) {
+    return _prefs.setString(AppConstants.reportLanguageKey, language.code);
+  }
+}
