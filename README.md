@@ -1,161 +1,192 @@
-# MediScan AI
-
-**MediScan AI** is an AI-powered medical prescription and medical report analyzer built with Flutter using a **GetX + MVVM** layered architecture.
-
-At this initial development phase, the Flutter client communicates **directly with the Google Gemini REST API** (`gemini-3.5-flash-lite`) via Dio without an intermediate backend server.
-
----
-
-## 1. FVM Setup Instructions
-
-This project uses **FVM (Flutter Version Management)** pinned to the `stable` channel in `.fvmrc`. Do not modify global Flutter configuration.
-
-```bash
-fvm --version
-fvm list
-fvm use stable
-fvm flutter --version
-```
-
-Always prefix Flutter and Dart commands with `fvm`:
-
-```bash
-fvm flutter <command>
-fvm dart <command>
-```
+<div align="center">
+  <img src="assets/images/app_logo.png" alt="MediScan AI Logo" width="84" height="84" />
+  <h1>MediScan AI</h1>
+  <p><strong>AI-powered medical prescription and lab report analyzer built with Flutter, GetX, and Google Gemini.</strong></p>
+  <p>
+    Upload prescriptions or diagnostic reports as images or PDFs to get structured clinical summaries, medicine explanations, body-risk warnings, multi-language translations, checkup calendar reminders, clinic call actions, and an offline SQLite report vault.
+  </p>
+</div>
 
 ---
 
-## 2. Dependency Installation & Code Generation
+## App Showcase
 
-```bash
-fvm flutter pub get
-fvm dart run build_runner build --delete-conflicting-outputs
-fvm flutter analyze
-fvm flutter test
-```
+<p align="center">
+  <img src="assets/screenshots/combined/app_showcase.png" alt="MediScan AI App Showcase" width="100%" />
+</p>
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="20%">
+      <img src="assets/screenshots/individual/01_home.png" alt="Home Dashboard" width="100%" /><br />
+      <strong>Home Dashboard</strong><br />
+      <sub>Quick upload, recent reports &amp; risk alerts</sub>
+    </td>
+    <td align="center" width="20%">
+      <img src="assets/screenshots/individual/02_analysis_result.png" alt="Analysis Result & Reminders" width="100%" /><br />
+      <strong>Analysis &amp; Follow-Up</strong><br />
+      <sub>Structured breakdown, Set Reminder &amp; Call</sub>
+    </td>
+    <td align="center" width="20%">
+      <img src="assets/screenshots/individual/03_multilingual_risk_alerts.png" alt="Multilingual Output & Risk Alerts" width="100%" /><br />
+      <strong>Multilingual &amp; Risk AI</strong><br />
+      <sub>Translated insights &amp; body-harm warnings</sub>
+    </td>
+    <td align="center" width="20%">
+      <img src="assets/screenshots/individual/04_report_history.png" alt="Report History" width="100%" /><br />
+      <strong>Report History</strong><br />
+      <sub>Offline SQLite vault with smart titles</sub>
+    </td>
+    <td align="center" width="20%">
+      <img src="assets/screenshots/individual/05_settings.png" alt="Settings & Controls" width="100%" /><br />
+      <strong>Settings</strong><br />
+      <sub>Language switcher &amp; live notification status</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## 3. Architecture (GetX + MVVM)
+## Features & Functionality
 
-MediScan AI enforces strict one-way layer dependencies:
+### 1. Multimodal AI Medical Document Analysis
+- **Image & PDF Support**: Upload prescriptions, blood tests, discharge summaries, or radiology reports from **Camera**, **Gallery**, or **PDF files** (`jpg`, `jpeg`, `png`, `webp`, `heic`, `pdf` up to 15 MB).
+- **Direct Gemini REST Analysis**: Sends encoded documents to Google Gemini (`gemini-3.5-flash-lite`) via Dio with strict structured JSON output.
+- **Smart Report Titles**: Automatically generates meaningful clinical titles (`report_title`) for Recent Reports and History, with smart content-based fallbacks (medicines, test names, findings, or facility) instead of raw camera filenames.
+
+### 2. Structured Clinical Breakdown
+- **Overview & Patient Details**: Extracts document type (`prescription`, `lab_report`, `discharge_summary`, `radiology_report`, `other`), plain-language summary, patient name/age/gender, visit date, doctor name, hospital/facility, next checkup date, and clinic contact number.
+- **Medicines & Safety Alerts**: Lists prescribed dosage, frequency, duration, general usage, common side effects, precautions, and instructions—plus prominent **`Body Risk Alert`** highlights when high-risk medicines or potential organ/body harms are detected.
+- **Diagnostic Test Results**: Parses lab test values, units, reference ranges, and status flags (`normal`, `high`, `low`, `borderline`, `unknown`).
+- **Actionable Guidance**: Surfaces medical findings, general precautions, unclear/handwritten sections to double-check, and suggested questions for your doctor.
+
+### 3. Follow-Up Calendar Reminders & One-Tap Clinic Call
+- **Checkup Date Extraction**: Automatically extracts explicit dates or resolves relative follow-up phrases (e.g., *"Review after 5 days"*).
+- **Any Available Calendar App**: Tapping **Set Reminder** opens your phone's installed calendar app (Android `CalendarContract` intent / iOS EventKit) pre-filled with the follow-up title, date/time, doctor/clinic location, and notes—without locking to a single calendar vendor.
+- **Direct Phone Dialer**: When a doctor or clinic phone number is detected, a sticky bottom bar displays both **Set Reminder** (`60%`) and **Call** (`40%`), or full width when only one is available, launching the external phone dialer in its own task.
+
+### 4. Multi-Language Output Support
+- Translates all descriptive explanations, medicine usage/side effects, precautions, unclear items, and doctor questions into any of **10 supported languages** while keeping dosages and test values intact:
+  - **English**, **Gujarati (ગુજરાતી)**, **Hindi (हिन्दी)**, **Bengali (বাংলা)**, **Marathi (मराठी)**, **Tamil (தமிழ்)**, **Telugu (తెలుగు)**, **Kannada (ಕನ್ನಡ)**, **Punjabi (ਪੰਜਾਬੀ)**, and **Urdu (اردو)**.
+
+### 5. Duplicate Document Detection
+- Avoids redundant AI calls by checking existing reports in the active output language across multiple signals:
+  1. Exact file **SHA-256 hash** match
+  2. **On-device OCR text fingerprint** (`google_mlkit_text_recognition`)
+  3. **Perceptual visual & recipe-region image hashes** (`image`) to detect retaken photos of the same prescription
+
+### 6. Offline SQLite Vault, Notifications & Onboarding
+- **Local SQLite Persistence**: Stores reports, medicines, and test results locally with incremental versioned migrations (`v1`–`v6`) so history loads offline anytime.
+- **Notifications & Live OS Permission Sync**: Sends completion/error notifications via `awesome_notifications`, checks live OS permission status on every screen open/resume, and prompts an in-app bottom sheet when turned off.
+- **Guided Onboarding**: Introduces core capabilities, lets first-time users pick their preferred report language, and requests notification permissions cleanly.
+
+---
+
+## Architecture & Project Structure
+
+MediScan AI follows a strict **GetX + MVVM** one-way layered architecture:
 
 ```text
-UI (Views & Widgets) → Controller (GetX) → Repository → AiService → Google Gemini REST API
+UI (Views & Widgets) → Controller (GetX) → Repository → Services (AiService / LocalReportService)
 ```
 
-- **UI (`features/*/views/`)**: Purely presentational `StatelessWidget` / `GetView` components. No business logic, no API calls, no direct repository/service access, and no `Get.find()` inside `build()`.
-- **Controllers (`features/*/controllers/`)**: Manage reactive state (`AppStatus`, loading/success/empty/error), validate user inputs, handle interactions, and coordinate `MedicalReportRepository`.
-- **Repository (`data/repositories/`)**: Validates medical files, coordinates `AiService` and `LocalReportService`, converts structured responses into typed `MedicalReportModel` objects, and persists analyzed reports locally in SQLite.
-- **Services (`data/services/`, `core/services/`, `core/database/`)**: `AiService` handles direct HTTP communication with Google Gemini (`generateContent`); `AppDatabase` + `LocalReportService` manage local SQLite persistence and versioned migrations; `StorageService` and `NotificationService` handle preferences and notifications.
-- **Models (`data/models/`)**: Strongly typed immutable classes with `json_serializable` support.
-
----
-
-## 4. Folder Structure
+- **UI (`features/*/views/`)**: Stateless `GetView` screens and reusable components (`common/widgets/`).
+- **Controllers (`features/*/controllers/`)**: Manage reactive `Rx` state, validation, lifecycle events, and repository coordination.
+- **Repository (`data/repositories/`)**: Coordinates file validation, duplicate matching, Gemini API analysis, and SQLite persistence.
+- **Services & Database (`data/services/`, `core/services/`, `core/database/`)**: Handles Gemini REST calls, ML Kit OCR extraction, SQLite migrations (`v1`–`v6`), native calendar/dialer platform channels, preferences, and local notifications.
 
 ```text
 lib/
 ├── main.dart
 ├── app/
-│   ├── app.dart
 │   ├── bindings/
-│   │   └── initial_binding.dart
 │   ├── routes/
-│   │   ├── app_pages.dart
-│   │   └── app_routes.dart
 │   └── theme/
-│       ├── app_colors.dart
-│       ├── app_dimensions.dart
-│       ├── app_text_styles.dart
-│       └── app_theme.dart
 ├── common/
 │   ├── enums/
-│   │   ├── app_status.dart
-│   │   └── document_type.dart
 │   └── widgets/
-│       ├── common_app_bar.dart
-│       ├── common_bottom_sheet.dart
-│       ├── common_button.dart
-│       ├── common_card.dart
-│       ├── common_empty_widget.dart
-│       ├── common_error_widget.dart
-│       ├── common_image_picker.dart
-│       ├── common_loader.dart
-│       ├── common_text.dart
-│       └── common_text_field.dart
 ├── core/
 │   ├── config/
-│   │   └── ai_config.dart
 │   ├── constants/
-│   │   ├── api_constants.dart
-│   │   ├── app_constants.dart
-│   │   ├── asset_constants.dart
-│   │   └── medical_analysis_prompt.dart
 │   ├── database/
-│   │   ├── app_database.dart
-│   │   ├── database_constants.dart
-│   │   └── database_migrations.dart
 │   ├── network/
-│   │   ├── api_client.dart
-│   │   ├── api_exceptions.dart
-│   │   └── api_interceptor.dart
 │   ├── services/
-│   │   ├── notification_service.dart
-│   │   └── storage_service.dart
 │   └── utils/
-│       ├── file_utils.dart
-│       ├── logger.dart
-│       └── validators.dart
 ├── data/
 │   ├── models/
-│   │   ├── ai_analysis_model.dart
-│   │   ├── medical_report_model.dart
-│   │   ├── medicine_model.dart
-│   │   ├── patient_information_model.dart
-│   │   └── test_result_model.dart
 │   ├── repositories/
-│   │   └── medical_report_repository.dart
 │   └── services/
-│       ├── ai_service.dart
-│       └── local_report_service.dart
 └── features/
     ├── analysis/
     ├── history/
     ├── home/
+    ├── notification_permission/
+    ├── onboarding/
+    ├── settings/
     ├── splash/
     └── upload/
 ```
 
 ---
 
-## 5. Direct Gemini API Integration
+## Tech Stack
 
-- **Provider**: Google Gemini (`https://generativelanguage.googleapis.com`)
-- **Endpoint**: `POST /v1beta/models/gemini-3.5-flash-lite:generateContent`
-- **Authentication**: `x-goog-api-key` request header configured centrally in `lib/core/config/ai_config.dart`
-- **Multimodal Input**: Images (`jpg`, `jpeg`, `png`, `webp`, `heic`) and `pdf` files (up to 15 MB) are Base64-encoded and sent via Gemini `inlineData` alongside the single centralized prompt in `lib/core/constants/medical_analysis_prompt.dart`.
-- **Structured Output**: Requests `generationConfig.responseMimeType = "application/json"` returning:
-  - `document_type`
-  - `document_summary`
-  - `patient_information`
-  - `medicines`
-  - `medical_findings`
-  - `test_results`
-  - `precautions`
-  - `unclear_information`
-  - `doctor_consultation_questions`
+- **Framework**: Flutter (FVM `stable` channel) & Dart
+- **State Management & Routing**: `get` (GetX + MVVM)
+- **AI & OCR**: Google Gemini REST API (`gemini-3.5-flash-lite`), `google_mlkit_text_recognition`
+- **Networking & Serialization**: `dio`, `pretty_dio_logger`, `json_annotation`, `json_serializable`
+- **Local Storage**: `sqflite`, `shared_preferences`, `flutter_secure_storage`
+- **Device & Media**: `image_picker`, `file_picker`, `image`, `crypto`, `awesome_notifications`, `permission_handler`, native Android (`MainActivity.kt`) & iOS (`AppDelegate.swift`) MethodChannel for Calendar & Dialer
+- **UI**: `flutter_screenutil`, `flutter_svg`, `Poppins` & `KaushanScript`
 
-### Running with a Gemini API Key
+---
 
-Copy `lib/core/config/ai_secrets.example.dart` to `lib/core/config/ai_secrets.dart` (already gitignored) and set `geminiApiKey`, or pass your key at launch via `--dart-define`:
+## Getting Started (Clone & Run)
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/nikhilxrstudio-ctrl/MediScan-AI-.git
+cd MediScan-AI-
+```
+
+### 2. FVM & Dependencies Setup
+
+This project uses **FVM (Flutter Version Management)** pinned in `.fvmrc`. Always prefix Flutter/Dart commands with `fvm`:
+
+```bash
+fvm use stable
+fvm flutter pub get
+fvm dart run build_runner build --delete-conflicting-outputs
+fvm flutter analyze
+fvm flutter test
+```
+
+### 3. Configure Gemini API Key & Launch
+
+At this development stage, the app calls the Google Gemini REST API (`POST /v1beta/models/gemini-3.5-flash-lite:generateContent` with `x-goog-api-key`) directly via `lib/core/config/ai_config.dart`.
+
+**Option A — Local Secrets File (Recommended for IDE Runs)**
+
+Copy `lib/core/config/ai_secrets.example.dart` to `lib/core/config/ai_secrets.dart` (already gitignored) and set `geminiApiKey`:
+
+```bash
+cp lib/core/config/ai_secrets.example.dart lib/core/config/ai_secrets.dart
+# Edit lib/core/config/ai_secrets.dart with your Gemini API key
+fvm flutter run
+```
+
+**Option B — `--dart-define`**
 
 ```bash
 fvm flutter run --dart-define=GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Or create a gitignored `.env.json` file (`{ "GEMINI_API_KEY": "your_gemini_api_key" }`) and run:
+**Option C — `--dart-define-from-file`**
+
+Create a gitignored `.env.json` file (`{ "GEMINI_API_KEY": "your_gemini_api_key" }`) and run:
 
 ```bash
 fvm flutter run --dart-define-from-file=.env.json
@@ -163,8 +194,8 @@ fvm flutter run --dart-define-from-file=.env.json
 
 ---
 
-## 6. Security & Privacy Notes
+## Security & Privacy Notes
 
-- **Production Warning**: Any API key embedded in a Flutter app (whether via Dart source or `--dart-define`) can be extracted from the compiled application binary. Direct Gemini integration is strictly for initial development and must be replaced with a backend-protected proxy before production release.
-- **Never commit secrets**: `.env`, `.env.*`, `.env.json`, `*.secrets.dart`, and keystore/service files are excluded in `.gitignore`.
-- **Logging & Data Privacy**: `ApiClient` and `PrettyDioLogger` never log `x-goog-api-key` headers or medical document payloads. Do not upload real patient medical records during development unless applicable privacy and data-use terms have been reviewed.
+- **API Key Protection**: Any API key bundled into a client app (via Dart source or `--dart-define`) can be extracted from compiled binaries. Direct Gemini integration is for local development/prototyping only and should be moved behind a backend proxy before production release.
+- **Gitignored Secrets**: `.env`, `.env.*`, `.env.json`, `*.secrets.dart`, and signing files are excluded in `.gitignore`.
+- **No Sensitive Logging**: `ApiClient` and `PrettyDioLogger` never log `x-goog-api-key` headers or medical document payloads.
