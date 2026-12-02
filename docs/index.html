@@ -824,6 +824,163 @@
       }
     }
 
+    /* Download & Changelog */
+    .release-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .download-card,
+    .changelog-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .download-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .download-top img {
+      width: 54px;
+      height: 54px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(139, 92, 246, 0.25);
+    }
+
+    .release-tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-tint);
+      color: var(--primary-deep);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .download-top h3 {
+      font-size: 1.24rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .download-desc {
+      color: var(--text-secondary);
+      font-size: 0.93rem;
+      margin-bottom: 20px;
+    }
+
+    .apk-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .apk-meta-item {
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .apk-meta-label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .apk-meta-value {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .download-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .download-note {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .changelog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .changelog-version {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .changelog-version h3 {
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+
+    .changelog-date {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .changelog-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .changelog-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .changelog-list li::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      margin-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .changelog-list strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
     /* Footer */
     .footer {
       padding: 36px 0 48px;
@@ -895,7 +1052,8 @@
         padding: 48px 0;
       }
       .features-grid,
-      .steps-grid {
+      .steps-grid,
+      .release-grid {
         grid-template-columns: 1fr;
       }
       .gallery-grid {
@@ -925,10 +1083,10 @@
       <ul class="nav-links">
         <li><a href="#features">Features</a></li>
         <li><a href="#how-it-works">How It Works</a></li>
-        <li><a href="#languages">Languages</a></li>
         <li><a href="#screenshots">Screenshots</a></li>
+        <li><a href="#download">Changelog</a></li>
       </ul>
-      <a class="btn btn-primary btn-sm" href="#screenshots">View Screens</a>
+      <a class="btn btn-primary btn-sm" href="#download">Download APK</a>
     </div>
   </nav>
 
@@ -948,8 +1106,19 @@
         </p>
 
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#screenshots">Explore App Screens</a>
-          <a class="btn btn-secondary" href="#features">Discover Features</a>
+          <a
+            class="btn btn-primary"
+            href="downloads/MediScan-AI-v1.0.0.apk"
+            download="MediScan-AI-v1.0.0.apk"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Download APK (17.8 MB)</span>
+          </a>
+          <a class="btn btn-secondary" href="#screenshots">Explore App Screens</a>
         </div>
 
         <div class="hero-stage">
@@ -1234,6 +1403,100 @@
             <img src="assets/screenshots/individual/05_settings.png" alt="MediScan AI Settings Screen" loading="lazy" />
             <h3>Settings</h3>
             <p>Output language selection, live notification controls, and report vault.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="download">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Release &amp; Changelog</span>
+          <h2>Download MediScan AI &amp; Release Notes</h2>
+          <p>Compact, R8-optimized Android release build ready to install directly on your phone.</p>
+        </div>
+
+        <div class="release-grid">
+          <article class="download-card">
+            <div class="download-top">
+              <img src="assets/app_logo_rounded.png" alt="MediScan AI Logo" />
+              <div>
+                <span class="release-tag-pill">Tag: v1.0.0+1 &bull; Initial Release</span>
+                <h3>MediScan AI Android APK</h3>
+              </div>
+            </div>
+
+            <p class="download-desc">
+              Built with R8 code shrinking, resource optimization, icon tree-shaking, and native arm64 compression for fast downloads.
+            </p>
+
+            <div class="apk-meta-grid">
+              <div class="apk-meta-item">
+                <span class="apk-meta-label">Version</span>
+                <span class="apk-meta-value">1.0.0+1</span>
+              </div>
+              <div class="apk-meta-item">
+                <span class="apk-meta-label">APK Size</span>
+                <span class="apk-meta-value">17.8 MB</span>
+              </div>
+              <div class="apk-meta-item">
+                <span class="apk-meta-label">Architecture</span>
+                <span class="apk-meta-value">arm64-v8a</span>
+              </div>
+              <div class="apk-meta-item">
+                <span class="apk-meta-label">Compatibility</span>
+                <span class="apk-meta-value">Android 6.0+</span>
+              </div>
+            </div>
+
+            <div class="download-actions">
+              <a
+                class="btn btn-primary"
+                href="downloads/MediScan-AI-v1.0.0.apk"
+                download="MediScan-AI-v1.0.0.apk"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Download MediScan-AI-v1.0.0.apk</span>
+              </a>
+              <p class="download-note">
+                Public release build excludes developer API keys for security. Enable &ldquo;Install unknown apps&rdquo; on Android to sideload.
+              </p>
+            </div>
+          </article>
+
+          <article class="changelog-card" id="changelog">
+            <div class="changelog-header">
+              <div class="changelog-version">
+                <h3>Changelog</h3>
+                <span class="release-tag-pill">v1.0.0+1</span>
+              </div>
+              <span class="changelog-date">December 2, 2026</span>
+            </div>
+
+            <ul class="changelog-list">
+              <li>
+                <span><strong>AI Prescription &amp; Lab Analysis:</strong> Upload photos or PDFs (up to 15 MB) to extract structured summaries, patient metadata, medicines, lab results, findings, and questions for your doctor.</span>
+              </li>
+              <li>
+                <span><strong>Smart Report Titles &amp; History:</strong> Automatically generates descriptive report titles for Recent Reports and offline Report History.</span>
+              </li>
+              <li>
+                <span><strong>Body Risk Alerts &amp; Abnormal Lab Flags:</strong> Highlights high-risk medications and abnormal diagnostic values with clear warning badges.</span>
+              </li>
+              <li>
+                <span><strong>10-Language Output Translation:</strong> Translates explanations into English, Gujarati, Hindi, Bengali, Marathi, Tamil, Telugu, Kannada, Punjabi, and Urdu.</span>
+              </li>
+              <li>
+                <span><strong>Calendar Reminders &amp; One-Tap Clinic Call:</strong> Extracts follow-up checkup dates to save in any installed calendar app and launches the phone dialer for clinic numbers.</span>
+              </li>
+              <li>
+                <span><strong>Duplicate Scan Protection &amp; Live Alerts:</strong> Detects duplicate files, OCR text fingerprints, and retaken photos while providing guided onboarding and live notification controls.</span>
+              </li>
+            </ul>
           </article>
         </div>
       </div>

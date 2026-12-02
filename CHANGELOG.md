@@ -1,0 +1,21 @@
+# Changelog
+
+All notable releases and changes to **MediScan AI** are documented in this file.
+
+The format follows Semantic Versioning (`MAJOR.MINOR.PATCH+BUILD`), matching `pubspec.yaml` and Git release tags (`vMAJOR.MINOR.PATCH+BUILD`).
+
+---
+
+## [1.0.0+1] — 2026-12-02
+
+**Tag:** `v1.0.0+1` | **Android APK:** [`MediScan-AI-v1.0.0.apk`](docs/downloads/MediScan-AI-v1.0.0.apk) (`17.8 MB`, `arm64-v8a`)
+
+### Added
+- **Multimodal AI Document Analysis:** Analyze medical prescriptions, lab reports, discharge summaries, and radiology records from camera photos, gallery images, or PDFs (up to 15 MB) using Google Gemini (`gemini-3.5-flash-lite`).
+- **Smart Report Titles:** Extracts descriptive `report_title` labels with content-based fallbacks (medicines, test names, findings, or facility) for Recent Reports and History.
+- **Structured Clinical Breakdown & Body Risk Alerts:** Displays plain-language overviews, patient metadata, prescribed medicines, dosage/frequency/duration, `Body Risk Alert` warnings, lab test ranges/status flags, unclear handwriting notes, and suggested doctor questions.
+- **10-Language Output Translation:** Supports English, Gujarati, Hindi, Bengali, Marathi, Tamil, Telugu, Kannada, Punjabi, and Urdu.
+- **Follow-Up Calendar Reminders & One-Tap Clinic Call:** Extracts next checkup dates (including relative phrases) to save into any installed calendar app via native Android/iOS channels, plus direct phone dialing for extracted clinic numbers.
+- **Duplicate Document Detection:** Detects previously analyzed reports using file SHA-256 hashes, on-device ML Kit OCR text fingerprints, and perceptual/recipe-region image hashing.
+- **Offline SQLite Vault (`v1`–`v6`) & Live Notification Sync:** Local SQLite persistence across migrations (`v1`–`v6`), guided onboarding, local notifications, and live OS notification permission prompts.
+- **Small Release APK & GitHub Pages Showcase:** Added R8 shrinking + native library compression (`useLegacyPackaging = true`), `arm64-v8a` split APK (`17.8 MB`), and product showcase website under `docs/`.

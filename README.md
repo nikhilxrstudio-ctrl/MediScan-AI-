@@ -5,6 +5,13 @@
   <p>
     Upload prescriptions or diagnostic reports as images or PDFs to get structured clinical summaries, medicine explanations, body-risk warnings, multi-language translations, checkup calendar reminders, clinic call actions, and an offline SQLite report vault.
   </p>
+  <p>
+    <a href="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/"><strong>Live Showcase Website</strong></a>
+    &nbsp;&bull;&nbsp;
+    <a href="docs/downloads/MediScan-AI-v1.0.0.apk"><strong>Download Android APK (v1.0.0+1 &bull; 17.8 MB)</strong></a>
+    &nbsp;&bull;&nbsp;
+    <a href="CHANGELOG.md"><strong>Changelog</strong></a>
+  </p>
 </div>
 
 ---
@@ -81,6 +88,20 @@
 - **Local SQLite Persistence**: Stores reports, medicines, and test results locally with incremental versioned migrations (`v1`–`v6`) so history loads offline anytime.
 - **Notifications & Live OS Permission Sync**: Sends completion/error notifications via `awesome_notifications`, checks live OS permission status on every screen open/resume, and prompts an in-app bottom sheet when turned off.
 - **Guided Onboarding**: Introduces core capabilities, lets first-time users pick their preferred report language, and requests notification permissions cleanly.
+
+---
+
+## Download & Release (`v1.0.0+1`)
+
+Download the compact, R8-optimized Android release APK (`arm64-v8a`):
+
+| Release Tag | Version | File | Size | SHA-256 |
+| :---: | :---: | --- | :---: | --- |
+| `v1.0.0+1` | `1.0.0+1` | [MediScan-AI-v1.0.0.apk](docs/downloads/MediScan-AI-v1.0.0.apk) | `17.8 MB` | `91d2a089ed5585034db1394478f272e228a555bf6311ba4c2dd2008b8e8f7bf8` |
+
+- **Website Direct Download:** `https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediScan-AI-v1.0.0.apk`
+- **Release Notes:** See [CHANGELOG.md](CHANGELOG.md) or the **Changelog** section on the showcase website.
+- **Note:** The public release APK is built without an embedded developer Gemini API key for security. Build from source with your own key (below) to run live Gemini API requests.
 
 ---
 
@@ -190,6 +211,19 @@ Create a gitignored `.env.json` file (`{ "GEMINI_API_KEY": "your_gemini_api_key"
 
 ```bash
 fvm flutter run --dart-define-from-file=.env.json
+```
+
+### 4. Versioning, Release Tagging & Small APK Build
+
+MediScan AI tracks app versions in `pubspec.yaml` using `MAJOR.MINOR.PATCH+BUILD` (starting at `1.0.0+1`) paired with Git tags (`v1.0.0+1`) and [CHANGELOG.md](CHANGELOG.md):
+
+```bash
+# Build compact arm64-v8a release APK (R8 shrunk, obfuscated, compressed native libs)
+fvm flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/debug_symbols --dart-define=GEMINI_API_KEY=your_gemini_api_key
+
+# Tag and push a release
+git tag -a v1.0.0+1 -m "Release v1.0.0+1"
+git push origin v1.0.0+1
 ```
 
 ---
