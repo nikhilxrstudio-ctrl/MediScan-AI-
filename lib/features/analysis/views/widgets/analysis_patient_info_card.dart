@@ -34,7 +34,7 @@ class AnalysisPatientInfoCard extends StatelessWidget {
     }
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         const AnalysisSectionHeading(title: 'Patient Information'),
         SizedBox(height: 8.h),

@@ -21,7 +21,7 @@ class AnalysisMedicinesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         const AnalysisSectionHeading(title: 'Medicines'),
         SizedBox(height: 8.h),
