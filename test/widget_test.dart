@@ -5,16 +5,20 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart' hide Response;
 import 'package:image/image.dart' as img;
 import 'package:mediscan_ai/app/theme/app_theme.dart';
+import 'package:mediscan_ai/common/enums/app_status.dart';
 import 'package:mediscan_ai/common/enums/document_type.dart';
 import 'package:mediscan_ai/common/enums/report_language.dart';
 import 'package:mediscan_ai/common/widgets/common_button.dart';
+import 'package:mediscan_ai/common/widgets/common_card.dart';
 import 'package:mediscan_ai/core/constants/api_constants.dart';
 import 'package:mediscan_ai/core/constants/app_constants.dart';
 import 'package:mediscan_ai/core/constants/medical_analysis_prompt.dart';
 import 'package:mediscan_ai/core/database/database_constants.dart';
 import 'package:mediscan_ai/core/database/database_migrations.dart';
+import 'package:mediscan_ai/core/network/api_client.dart';
 import 'package:mediscan_ai/core/network/api_exceptions.dart';
 import 'package:mediscan_ai/core/utils/duplicate_matcher.dart';
 import 'package:mediscan_ai/core/utils/file_utils.dart';
@@ -22,7 +26,18 @@ import 'package:mediscan_ai/core/utils/image_hash_utils.dart';
 import 'package:mediscan_ai/core/utils/recipe_fingerprint_utils.dart';
 import 'package:mediscan_ai/data/models/ai_analysis_model.dart';
 import 'package:mediscan_ai/data/models/medical_report_model.dart';
+import 'package:mediscan_ai/data/repositories/medical_report_repository.dart';
+import 'package:mediscan_ai/data/services/ai_service.dart';
 import 'package:mediscan_ai/data/services/document_extraction_service.dart';
+import 'package:mediscan_ai/features/home/controllers/home_controller.dart';
+import 'package:mediscan_ai/features/home/views/widgets/home_recent_reports_section.dart';
+import 'package:mediscan_ai/features/notification_permission/controllers/notification_permission_controller.dart';
+import 'package:mediscan_ai/features/notification_permission/views/notification_permission_screen.dart';
+import 'package:mediscan_ai/features/onboarding/controllers/onboarding_controller.dart';
+import 'package:mediscan_ai/features/onboarding/views/onboarding_screen.dart';
+import 'package:mediscan_ai/features/settings/controllers/settings_controller.dart';
+import 'package:mediscan_ai/features/settings/views/widgets/settings_notification_card.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 void main() {
   test('FileUtils resolves image and PDF MIME types accurately', () {
@@ -442,5 +457,294 @@ void main() {
     );
 
     expect(find.text('Upload Medical Report'), findsOneWidget);
+  });
+
+  test('OnboardingController navigates 3 steps forward/back and invokes finish callback', () async {
+    var proceededToPermission = false;
+    final controller = OnboardingController(
+      onNavigateNext: () => proceededToPermission = true,
+    );
+    controller.onInit();
+
+    expect(controller.isFirstStep, isTrue);
+    expect(controller.isLastStep, isFalse);
+
+    controller.nextStep();
+    expect(controller.currentStep.value, 1);
+
+    await controller.selectLanguage(ReportLanguage.gujarati);
+    expect(controller.selectedLanguage.value, ReportLanguage.gujarati);
+
+    controller.previousStep();
+    expect(controller.currentStep.value, 0);
+
+    controller.nextStep();
+    controller.nextStep();
+    expect(controller.isLastStep, isTrue);
+    expect(proceededToPermission, isFalse);
+
+    controller.nextStep();
+    expect(proceededToPermission, isTrue);
+    controller.onClose();
+  });
+
+  testWidgets('NotificationPermissionController handles prompt, denied, permanentlyDenied, and resumed granted states', (tester) async {
+    var osStatus = PermissionStatus.denied;
+    var openedSettings = false;
+    var completed = false;
+
+    final controller = NotificationPermissionController(
+      readStatus: () async => osStatus,
+      requestStatus: () async => osStatus,
+      openSettings: () async {
+        openedSettings = true;
+        return true;
+      },
+      onCompleteNavigation: () => completed = true,
+    );
+    controller.onInit();
+    await tester.pump();
+
+    expect(controller.uiState.value, NotificationPermissionUiState.prompt);
+
+    // 1. User denies once -> temporary denied state.
+    await controller.handlePrimaryAction();
+    expect(controller.uiState.value, NotificationPermissionUiState.denied);
+    expect(completed, isFalse);
+
+    // 2. User denies permanently -> permanentlyDenied state with Open App Settings action.
+    osStatus = PermissionStatus.permanentlyDenied;
+    await controller.handlePrimaryAction();
+    expect(
+      controller.uiState.value,
+      NotificationPermissionUiState.permanentlyDenied,
+    );
+
+    await controller.handlePrimaryAction();
+    expect(openedSettings, isTrue);
+
+    // 3. User enables notifications in system Settings and resumes the app.
+    osStatus = PermissionStatus.granted;
+    controller.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(controller.uiState.value, NotificationPermissionUiState.granted);
+
+    await controller.handlePrimaryAction();
+    expect(completed, isTrue);
+    controller.onClose();
+  });
+
+  testWidgets('OnboardingScreen & NotificationPermissionScreen render clean UI', (tester) async {
+    Get.testMode = true;
+    final onboardingController = Get.put(OnboardingController());
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: AppConstants.designSize,
+        builder: (_, _) => GetMaterialApp(
+          theme: AppTheme.lightTheme,
+          home: const OnboardingScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AnimatedFractionallySizedBox), findsNWidgets(3));
+    expect(find.text('Step 1 of 3'), findsNothing);
+    expect(find.text('Skip'), findsNothing);
+    expect(find.text('Smart Medical Scan'), findsOneWidget);
+    expect(find.text('Next'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Report Language'), findsOneWidget);
+
+    final permissionController = Get.put(
+      NotificationPermissionController(
+        readStatus: () async => PermissionStatus.denied,
+        requestStatus: () async => PermissionStatus.denied,
+      ),
+    );
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: AppConstants.designSize,
+        builder: (_, _) => GetMaterialApp(
+          theme: AppTheme.lightTheme,
+          home: const NotificationPermissionScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Allow Notifications'), findsOneWidget);
+    expect(find.text('Not Now'), findsOneWidget);
+
+    onboardingController.onClose();
+    permissionController.onClose();
+    Get.reset();
+  });
+
+  testWidgets('HomeRecentReportsSection expands empty card inside SliverFillRemaining without overflow', (tester) async {
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: AppConstants.designSize,
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: CustomScrollView(
+              physics: const NeverScrollableScrollPhysics(),
+              slivers: <Widget>[
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      SizedBox(height: 180.h),
+                      Expanded(
+                        child: HomeRecentReportsSection(
+                          status: AppStatus.empty,
+                          reports: const <MedicalReportModel>[],
+                          errorMessage: '',
+                          onRetry: () {},
+                          onViewAll: () {},
+                          onReportTap: (_) {},
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('No Recent Reports'), findsOneWidget);
+    final cardSize = tester.getSize(find.byType(CommonCard));
+    expect(cardSize.height, greaterThan(260));
+  });
+
+  testWidgets('SettingsController checks OS notification permission live every time and renders SettingsNotificationCard', (tester) async {
+    var osStatus = PermissionStatus.denied;
+    var openedSettings = false;
+    final repo = MedicalReportRepository(
+      aiService: AiService(apiClient: ApiClient()),
+      documentExtractionService: DocumentExtractionService(),
+    );
+
+    final settingsController = SettingsController(
+      repository: repo,
+      readPermissionStatus: () async => osStatus,
+      requestPermissionStatus: () async {
+        osStatus = PermissionStatus.granted;
+        return osStatus;
+      },
+      openSettings: () async {
+        openedSettings = true;
+        return true;
+      },
+    );
+    settingsController.onInit();
+    await tester.pump();
+
+    expect(
+      settingsController.notificationState.value,
+      NotificationPermissionUiState.denied,
+    );
+    expect(settingsController.isNotificationGranted, isFalse);
+
+    // Tapping when denied invokes the Allow-Notifications sheet callback instead
+    // of jumping directly to OS App Info.
+    var sheetOpened = false;
+    await settingsController.handleNotificationToggle(
+      onShowAllowSheet: () => sheetOpened = true,
+    );
+    expect(sheetOpened, isTrue);
+    expect(openedSettings, isFalse);
+
+    // Tapping Allow inside the sheet requests live OS permission directly.
+    final granted = await settingsController.requestNotificationPermissionFromSheet();
+    expect(granted, isTrue);
+    expect(settingsController.isNotificationGranted, isTrue);
+
+    // Turning OFF inside Settings mutes notifications in-app without leaving to App Info.
+    await settingsController.handleNotificationToggle();
+    expect(settingsController.isNotificationGranted, isFalse);
+    expect(settingsController.isMutedInApp.value, isTrue);
+    expect(openedSettings, isFalse);
+
+    osStatus = PermissionStatus.permanentlyDenied;
+    settingsController.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(
+      settingsController.notificationState.value,
+      NotificationPermissionUiState.permanentlyDenied,
+    );
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: AppConstants.designSize,
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: SettingsNotificationCard(
+              isAllowed: false,
+              permissionState: settingsController.notificationState.value,
+              isUpdating: false,
+              onToggle: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Notification Settings'), findsOneWidget);
+    expect(find.text('Allow Notifications'), findsOneWidget);
+    expect(
+      find.text('Notifications off • Tap to allow'),
+      findsOneWidget,
+    );
+
+    settingsController.onClose();
+  });
+
+  testWidgets('HomeController shows allow-notifications sheet when OS permission is denied on open or resume', (tester) async {
+    var osStatus = PermissionStatus.denied;
+    final repo = MedicalReportRepository(
+      aiService: AiService(apiClient: ApiClient()),
+      documentExtractionService: DocumentExtractionService(),
+    );
+
+    final homeController = HomeController(
+      repository: repo,
+      readPermissionStatus: () async => osStatus,
+      requestPermissionStatus: () async {
+        osStatus = PermissionStatus.granted;
+        return osStatus;
+      },
+    );
+    homeController.onInit();
+
+    await homeController.checkNotificationPrompt(isInitialOpen: true);
+    expect(homeController.showNotificationPrompt.value, isTrue);
+
+    // User clicks Allow inside the Home bottom sheet -> requests OS permission & enables.
+    homeController.showNotificationPrompt.value = false;
+    final allowed = await homeController.allowNotificationsFromSheet();
+    expect(allowed, isTrue);
+    expect(
+      homeController.notificationOsState.value,
+      NotificationPermissionUiState.granted,
+    );
+
+    // User denies notifications in device Settings and returns to the app -> prompts again.
+    osStatus = PermissionStatus.denied;
+    homeController.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(homeController.showNotificationPrompt.value, isTrue);
+
+    homeController.onClose();
   });
 }

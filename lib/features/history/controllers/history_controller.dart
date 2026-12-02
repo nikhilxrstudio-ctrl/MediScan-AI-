@@ -43,6 +43,9 @@ class HistoryController extends GetxController with ScrollCollapseMixin {
       final result = await _repository.getReportHistory();
       reports.assignAll(result);
       status.value = reports.isEmpty ? AppStatus.empty : AppStatus.success;
+      if (reports.isEmpty) {
+        showCollapsedTitle.value = false;
+      }
     } on ApiException catch (e) {
       errorMessage.value = e.message;
       status.value = AppStatus.error;
@@ -58,6 +61,7 @@ class HistoryController extends GetxController with ScrollCollapseMixin {
       reports.removeWhere((item) => item.id == reportId);
       if (reports.isEmpty) {
         status.value = AppStatus.empty;
+        showCollapsedTitle.value = false;
       }
     } on ApiException catch (e) {
       errorMessage.value = e.message;

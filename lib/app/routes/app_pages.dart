@@ -6,6 +6,10 @@ import '../../features/history/bindings/history_binding.dart';
 import '../../features/history/views/history_screen.dart';
 import '../../features/home/bindings/home_binding.dart';
 import '../../features/home/views/home_screen.dart';
+import '../../features/notification_permission/bindings/notification_permission_binding.dart';
+import '../../features/notification_permission/views/notification_permission_screen.dart';
+import '../../features/onboarding/bindings/onboarding_binding.dart';
+import '../../features/onboarding/views/onboarding_screen.dart';
 import '../../features/settings/bindings/settings_binding.dart';
 import '../../features/settings/views/settings_screen.dart';
 import '../../features/splash/bindings/splash_binding.dart';
@@ -21,6 +25,16 @@ abstract final class AppPages {
       name: AppRoutes.splash,
       page: () => const SplashScreen(),
       binding: SplashBinding(),
+    ),
+    GetPage<void>(
+      name: AppRoutes.onboarding,
+      page: () => const OnboardingScreen(),
+      binding: OnboardingBinding(),
+    ),
+    GetPage<void>(
+      name: AppRoutes.notificationPermission,
+      page: () => const NotificationPermissionScreen(),
+      binding: NotificationPermissionBinding(),
     ),
     GetPage<void>(
       name: AppRoutes.home,

@@ -8,6 +8,7 @@ import '../../data/repositories/medical_report_repository.dart';
 import '../../data/services/ai_service.dart';
 import '../../data/services/document_extraction_service.dart';
 import '../../data/services/local_report_service.dart';
+import '../../features/settings/controllers/settings_controller.dart';
 
 /// Registers permanent core dependencies, services, and repositories at startup.
 class InitialBinding extends Bindings {
@@ -47,5 +48,13 @@ class InitialBinding extends Bindings {
     if (!Get.isRegistered<NotificationService>()) {
       Get.put<NotificationService>(NotificationService(), permanent: true);
     }
+
+    Get.lazyPut<SettingsController>(
+      () => SettingsController(
+        repository: Get.find<MedicalReportRepository>(),
+        notificationService: Get.find<NotificationService>(),
+      ),
+      fenix: true,
+    );
   }
 }

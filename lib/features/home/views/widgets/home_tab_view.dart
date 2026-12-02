@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
+import '../../../../common/enums/app_status.dart';
 import '../../../../common/widgets/common_app_bar.dart';
 import '../../../../common/widgets/common_top_backdrop.dart';
 import '../../../../core/constants/app_constants.dart';
@@ -31,45 +32,69 @@ class HomeTabView extends GetView<HomeController> {
         ),
         body: SafeArea(
           top: false,
-          child: RefreshIndicator(
-            color: AppColors.primary,
-            onRefresh: controller.loadRecentReports,
-            child: ListView(
+          child: Obx(() {
+            final status = controller.status.value;
+            final hasReports =
+                status.isSuccess && controller.recentReports.isNotEmpty;
+            final recentSection = HomeRecentReportsSection(
+              status: status,
+              reports: controller.recentReports.toList(growable: false),
+              errorMessage: controller.errorMessage.value,
+              onRetry: controller.loadRecentReports,
+              onViewAll: controller.goToHistory,
+              onReportTap: controller.openReport,
+            );
+
+            final scrollView = CustomScrollView(
               controller: controller.scrollController,
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(
-                AppDimensions.lg,
-                4.h,
-                AppDimensions.lg,
-                AppDimensions.lg,
-              ),
-              children: <Widget>[
-                Obx(
-                  () => CommonPageTitleHeader(
-                    title: AppConstants.appName,
-                    subtitle: AppConstants.appTagline,
-                    isCollapsed: controller.showCollapsedTitle.value,
-                  ),
-                ),
-                SizedBox(height: 18.h),
-                HomeActionSection(
-                  onUploadTap: controller.goToUpload,
-                  onHistoryTap: controller.goToHistory,
-                ),
-                SizedBox(height: 22.h),
-                Obx(
-                  () => HomeRecentReportsSection(
-                    status: controller.status.value,
-                    reports: controller.recentReports.toList(growable: false),
-                    errorMessage: controller.errorMessage.value,
-                    onRetry: controller.loadRecentReports,
-                    onViewAll: controller.goToHistory,
-                    onReportTap: controller.openReport,
+              physics: hasReports
+                  ? const AlwaysScrollableScrollPhysics()
+                  : const NeverScrollableScrollPhysics(),
+              slivers: <Widget>[
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      AppDimensions.lg,
+                      4.h,
+                      AppDimensions.lg,
+                      20.h,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        CommonPageTitleHeader(
+                          title: AppConstants.appName,
+                          subtitle: AppConstants.appTagline,
+                          isCollapsed: controller.showCollapsedTitle.value,
+                        ),
+                        SizedBox(height: 18.h),
+                        HomeActionSection(
+                          onUploadTap: controller.goToUpload,
+                          onHistoryTap: controller.goToHistory,
+                        ),
+                        SizedBox(height: 22.h),
+                        if (hasReports)
+                          recentSection
+                        else
+                          Expanded(child: recentSection),
+                      ],
+                    ),
                   ),
                 ),
               ],
-            ),
-          ),
+            );
+
+            if (!hasReports) {
+              return scrollView;
+            }
+
+            return RefreshIndicator(
+              color: AppColors.primary,
+              onRefresh: controller.loadRecentReports,
+              child: scrollView,
+            );
+          }),
         ),
       ),
     );

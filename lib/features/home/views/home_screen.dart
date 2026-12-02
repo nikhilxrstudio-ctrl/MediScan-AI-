@@ -3,7 +3,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../common/enums/notification_permission_state.dart';
 import '../../../common/widgets/common_svg_icon.dart';
+import '../../../common/widgets/notification_prompt_bottom_sheet.dart';
 import '../../../core/constants/asset_constants.dart';
 import '../../settings/views/settings_screen.dart';
 import '../controllers/home_controller.dart';
@@ -24,17 +26,65 @@ class HomeScreen extends GetView<HomeController> {
             controller.switchToHomeTab();
           }
         },
-        child: const _HomeTabScaffold(),
+        child: _HomeTabScaffold(controller: controller),
       ),
     );
   }
 }
 
-class _HomeTabScaffold extends GetView<HomeController> {
-  const _HomeTabScaffold();
+class _HomeTabScaffold extends StatefulWidget {
+  const _HomeTabScaffold({required this.controller});
+
+  final HomeController controller;
+
+  @override
+  State<_HomeTabScaffold> createState() => _HomeTabScaffoldState();
+}
+
+class _HomeTabScaffoldState extends State<_HomeTabScaffold> {
+  Worker? _promptWorker;
+  bool _isNotificationSheetOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _promptWorker = ever<bool>(
+      widget.controller.showNotificationPrompt,
+      (shouldShow) {
+        if (!shouldShow || _isNotificationSheetOpen) return;
+        widget.controller.showNotificationPrompt.value = false;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _openNotificationSheet();
+        });
+      },
+    );
+  }
+
+  Future<void> _openNotificationSheet() async {
+    if (!mounted || _isNotificationSheetOpen) return;
+    _isNotificationSheetOpen = true;
+    try {
+      await NotificationPromptBottomSheet.show(
+        onAllowPressed: widget.controller.allowNotificationsFromSheet,
+        onOpenSettings: widget.controller.openNotificationDeviceSettings,
+        isPermanentlyDenied: () =>
+            widget.controller.notificationOsState.value ==
+            NotificationPermissionUiState.permanentlyDenied,
+      );
+    } finally {
+      _isNotificationSheetOpen = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _promptWorker?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
     return Scaffold(
       body: TabBarView(
         controller: controller.tabController,

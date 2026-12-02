@@ -5,16 +5,42 @@ import 'package:get/get.dart';
 
 import '../constants/app_constants.dart';
 import '../utils/logger.dart';
+import 'storage_service.dart';
 
 /// Handles Awesome Notifications setup, on-demand permission checks, and
 /// reusable notification triggers for analysis results and report reminders.
 class NotificationService extends GetxService {
   NotificationService({
     AwesomeNotifications? notifications,
-  }) : _notifications = notifications ?? AwesomeNotifications();
+    StorageService? storageService,
+  }) : _notifications = notifications ?? AwesomeNotifications(),
+       _storageService = storageService;
 
   final AwesomeNotifications _notifications;
+  final StorageService? _storageService;
   bool _isInitialized = false;
+  bool _isMutedByUser = false;
+
+  StorageService? _resolveStorage() {
+    if (_storageService != null) return _storageService;
+    if (Get.isRegistered<StorageService>()) {
+      return Get.find<StorageService>();
+    }
+    return null;
+  }
+
+  bool get isMutedByUser {
+    final storage = _resolveStorage();
+    if (storage != null) {
+      return !storage.isAppNotificationsEnabled();
+    }
+    return _isMutedByUser;
+  }
+
+  Future<void> setMutedByUser(bool muted) async {
+    _isMutedByUser = muted;
+    await _resolveStorage()?.setAppNotificationsEnabled(!muted);
+  }
 
   static const String _smallIconResource = 'resource://drawable/ic_stat_mediscan';
   static const String _largeIconAsset = 'asset://assets/images/app_logo.png';
@@ -67,6 +93,7 @@ class NotificationService extends GetxService {
 
   /// Checks notification permission and requests it only when invoked on demand.
   Future<bool> ensurePermission() async {
+    if (isMutedByUser) return false;
     if (!_isInitialized) {
       await init();
     }
@@ -81,6 +108,7 @@ class NotificationService extends GetxService {
     required String reportTitle,
     String? reportId,
   }) async {
+    if (isMutedByUser) return;
     final allowed = await _notifications.isNotificationAllowed();
     if (!allowed) return;
 
@@ -104,6 +132,7 @@ class NotificationService extends GetxService {
   Future<void> showAnalysisFailedNotification({
     required String reason,
   }) async {
+    if (isMutedByUser) return;
     final allowed = await _notifications.isNotificationAllowed();
     if (!allowed) return;
 

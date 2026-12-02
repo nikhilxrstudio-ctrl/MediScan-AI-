@@ -32,8 +32,9 @@ class HomeRecentReportsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final body = _buildBody();
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -61,7 +62,10 @@ class HomeRecentReportsSection extends StatelessWidget {
           ],
         ),
         SizedBox(height: 8.h),
-        _buildBody(),
+        if (status.isSuccess && reports.isNotEmpty)
+          body
+        else
+          Expanded(child: body),
       ],
     );
   }

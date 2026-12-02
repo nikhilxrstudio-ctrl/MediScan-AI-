@@ -32,6 +32,9 @@ abstract final class AppConstants {
 
   /// Preference keys.
   static const String reportLanguageKey = 'mediscan_report_language';
+  static const String onboardingCompletedKey = 'mediscan_onboarding_completed';
+  static const String appNotificationsEnabledKey =
+      'mediscan_app_notifications_enabled';
 
   /// Notification channel identifiers.
   static const String analysisChannelKey = 'mediscan_analysis_channel';

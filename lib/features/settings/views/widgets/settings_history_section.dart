@@ -1,97 +1,100 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_dimensions.dart';
 import '../../../../common/enums/app_status.dart';
 import '../../../../common/widgets/common_card.dart';
-import '../../../../common/widgets/common_empty_widget.dart';
-import '../../../../common/widgets/common_loader.dart';
+import '../../../../common/widgets/common_svg_icon.dart';
 import '../../../../common/widgets/common_text.dart';
 import '../../../../core/constants/asset_constants.dart';
-import '../../../../data/models/medical_report_model.dart';
-import '../../../history/views/widgets/history_report_tile.dart';
 
 class SettingsHistorySection extends StatelessWidget {
   const SettingsHistorySection({
     super.key,
     required this.status,
-    required this.reports,
+    required this.reportCount,
     required this.onViewAll,
-    required this.onReportTap,
-    required this.onDeleteReport,
   });
 
   final AppStatus status;
-  final List<MedicalReportModel> reports;
+  final int reportCount;
   final VoidCallback onViewAll;
-  final ValueChanged<MedicalReportModel> onReportTap;
-  final ValueChanged<String> onDeleteReport;
 
   @override
   Widget build(BuildContext context) {
+    final subtitle = status.isLoading || status.isInitial
+        ? 'Loading saved reports...'
+        : reportCount == 0
+        ? 'No saved reports yet'
+        : '$reportCount saved ${reportCount == 1 ? 'report' : 'reports'}';
+
+    final subtitleColor = reportCount > 0 && status.isSuccess
+        ? AppColors.primary
+        : AppColors.textSecondary;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            CommonText(
-              'Analyzed Reports (History)',
-              fontSize: 12.5.sp,
-              fontWeight: FontWeight.w600,
-            ),
-            TextButton(
-              onPressed: onViewAll,
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: CommonText(
-                'Open History',
-                fontSize: 11.5.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.primary,
-              ),
-            ),
-          ],
+        CommonText(
+          'Report History',
+          fontSize: 12.5.sp,
+          fontWeight: FontWeight.w600,
         ),
         SizedBox(height: 8.h),
-        _buildBody(),
-      ],
-    );
-  }
-
-  Widget _buildBody() {
-    if (status.isLoading || status.isInitial) {
-      return const CommonCard(
-        child: CommonLoader(message: 'Loading reports...'),
-      );
-    }
-
-    if (reports.isEmpty) {
-      return const CommonCard(
-        child: CommonEmptyWidget(
-          title: 'No Analyzed Reports',
-          message: 'Reports you analyze will be listed here.',
-          svgIconPath: AssetConstants.icHistory,
-        ),
-      );
-    }
-
-    return Column(
-      children: reports
-          .map(
-            (report) => Padding(
-              padding: EdgeInsets.only(bottom: 10.h),
-              child: HistoryReportTile(
-                report: report,
-                onTap: () => onReportTap(report),
-                onDelete: () => onDeleteReport(report.id),
+        CommonCard(
+          onTap: onViewAll,
+          padding: EdgeInsets.symmetric(
+            horizontal: AppDimensions.md,
+            vertical: 13.h,
+          ),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 40.w,
+                height: 40.w,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryTint,
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                ),
+                child: Center(
+                  child: CommonSvgIcon(
+                    AssetConstants.icHistory,
+                    size: 20.sp,
+                    color: AppColors.primary,
+                  ),
+                ),
               ),
-            ),
-          )
-          .toList(growable: false),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    CommonText(
+                      'Analyzed Reports',
+                      fontSize: 13.5.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    SizedBox(height: 2.h),
+                    CommonText(
+                      subtitle,
+                      fontSize: 12.sp,
+                      color: subtitleColor,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                CupertinoIcons.chevron_right,
+                size: 20.sp,
+                color: AppColors.textSecondary,
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

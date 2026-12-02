@@ -68,4 +68,22 @@ class StorageService extends GetxService {
   Future<bool> setReportLanguage(ReportLanguage language) {
     return _prefs.setString(AppConstants.reportLanguageKey, language.code);
   }
+
+  bool hasCompletedOnboarding() {
+    return _prefs.getBool(AppConstants.onboardingCompletedKey) ?? false;
+  }
+
+  Future<bool> setOnboardingCompleted(bool completed) {
+    return _prefs.setBool(AppConstants.onboardingCompletedKey, completed);
+  }
+
+  /// App-side user preference for receiving MediScan notifications (OS
+  /// runtime permission itself is always checked live and never cached here).
+  bool isAppNotificationsEnabled() {
+    return _prefs.getBool(AppConstants.appNotificationsEnabledKey) ?? true;
+  }
+
+  Future<bool> setAppNotificationsEnabled(bool enabled) {
+    return _prefs.setBool(AppConstants.appNotificationsEnabledKey, enabled);
+  }
 }
