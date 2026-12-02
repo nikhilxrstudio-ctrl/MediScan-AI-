@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_dimensions.dart';
+import '../../core/constants/asset_constants.dart';
 import 'common_button.dart';
 import 'common_card.dart';
 import 'common_text.dart';
@@ -17,6 +17,7 @@ class CommonImagePicker extends StatelessWidget {
     super.key,
     required this.onGalleryTap,
     required this.onCameraTap,
+    this.onPdfTap,
     this.selectedImagePath,
     this.selectedFileName,
     this.errorMessage,
@@ -26,6 +27,7 @@ class CommonImagePicker extends StatelessWidget {
 
   final VoidCallback onGalleryTap;
   final VoidCallback onCameraTap;
+  final VoidCallback? onPdfTap;
   final VoidCallback? onClearTap;
   final String? selectedImagePath;
   final String? selectedFileName;
@@ -46,7 +48,7 @@ class CommonImagePicker extends StatelessWidget {
               Expanded(
                 child: CommonButton(
                   title: 'Gallery',
-                  icon: CupertinoIcons.photo,
+                  svgIconPath: AssetConstants.icGallery,
                   variant: CommonButtonVariant.secondary,
                   isEnabled: isEnabled,
                   onPressed: onGalleryTap,
@@ -56,7 +58,7 @@ class CommonImagePicker extends StatelessWidget {
               Expanded(
                 child: CommonButton(
                   title: 'Camera',
-                  icon: CupertinoIcons.camera,
+                  svgIconPath: AssetConstants.icCamera,
                   variant: CommonButtonVariant.secondary,
                   isEnabled: isEnabled,
                   onPressed: onCameraTap,
@@ -64,6 +66,16 @@ class CommonImagePicker extends StatelessWidget {
               ),
             ],
           ),
+          if (onPdfTap != null) ...<Widget>[
+            SizedBox(height: 10.h),
+            CommonButton(
+              title: 'Select PDF Document',
+              svgIconPath: AssetConstants.icPdfDoc,
+              variant: CommonButtonVariant.secondary,
+              isEnabled: isEnabled,
+              onPressed: onPdfTap,
+            ),
+          ],
           if (hasImage) ...<Widget>[
             SizedBox(height: 12.h),
             ClipRRect(

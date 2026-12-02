@@ -104,19 +104,12 @@ class UploadScreen extends GetView<UploadController> {
                 CommonImagePicker(
                   onGalleryTap: controller.pickFromGallery,
                   onCameraTap: controller.captureFromCamera,
+                  onPdfTap: controller.pickPdfDocument,
                   onClearTap: controller.clearSelectedFile,
                   selectedImagePath: isImage ? filePath : null,
                   selectedFileName: isImage ? fileName : null,
                   errorMessage: isImage ? errorMessage : null,
                   isEnabled: !isLoading,
-                ),
-                SizedBox(height: 12.h),
-                CommonButton(
-                  title: 'Select PDF Document',
-                  icon: CupertinoIcons.doc_richtext,
-                  variant: CommonButtonVariant.secondary,
-                  isEnabled: !isLoading,
-                  onPressed: controller.pickPdfDocument,
                 ),
                 if (!isImage && fileName != null) ...<Widget>[
                   SizedBox(height: 12.h),

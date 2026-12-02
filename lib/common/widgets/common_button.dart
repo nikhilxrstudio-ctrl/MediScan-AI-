@@ -24,6 +24,8 @@ class CommonButton extends StatelessWidget {
     this.svgIconPath,
     this.width,
     this.height,
+    this.fontSize,
+    this.horizontalPadding,
     this.variant = CommonButtonVariant.primary,
   });
 
@@ -35,6 +37,8 @@ class CommonButton extends StatelessWidget {
   final String? svgIconPath;
   final double? width;
   final double? height;
+  final double? fontSize;
+  final double? horizontalPadding;
   final CommonButtonVariant variant;
 
   @override
@@ -88,7 +92,7 @@ class CommonButton extends StatelessWidget {
             borderRadius: pillRadius,
             side: borderSide,
           ),
-          padding: EdgeInsets.symmetric(horizontal: 18.w),
+          padding: EdgeInsets.symmetric(horizontal: horizontalPadding ?? 18.w),
         ),
         child: isLoading
             ? SizedBox(
@@ -109,15 +113,15 @@ class CommonButton extends StatelessWidget {
                       size: 16.sp,
                       color: foregroundColor,
                     ),
-                    SizedBox(width: 7.w),
+                    SizedBox(width: 6.w),
                   ] else if (icon != null) ...<Widget>[
                     Icon(icon, size: 16.sp, color: foregroundColor),
-                    SizedBox(width: 7.w),
+                    SizedBox(width: 6.w),
                   ],
                   Flexible(
                     child: CommonText(
                       title,
-                      fontSize: 13.5.sp,
+                      fontSize: fontSize ?? 13.5.sp,
                       fontWeight: FontWeight.w600,
                       color: foregroundColor,
                       maxLines: 1,

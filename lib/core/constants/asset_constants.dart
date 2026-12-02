@@ -16,4 +16,7 @@ abstract final class AssetConstants {
   static const String icDelete = '$iconsDir/ic_delete.svg';
   static const String icLanguage = '$iconsDir/ic_language.svg';
   static const String icRiskAlert = '$iconsDir/ic_risk_alert.svg';
+  static const String icGallery = '$iconsDir/ic_gallery.svg';
+  static const String icCamera = '$iconsDir/ic_camera.svg';
+  static const String icPdfDoc = '$iconsDir/ic_pdf_doc.svg';
 }

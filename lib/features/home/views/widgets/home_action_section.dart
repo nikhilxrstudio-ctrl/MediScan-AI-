@@ -64,17 +64,29 @@ class HomeActionSection extends StatelessWidget {
             height: 1.45,
           ),
           SizedBox(height: 18.h),
-          CommonButton(
-            title: 'Upload Medical Report',
-            svgIconPath: AssetConstants.icUploadMedia,
-            onPressed: onUploadTap,
-          ),
-          SizedBox(height: 10.h),
-          CommonButton(
-            title: 'View Analysis History',
-            svgIconPath: AssetConstants.icHistory,
-            variant: CommonButtonVariant.secondary,
-            onPressed: onHistoryTap,
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: CommonButton(
+                  title: 'Upload Report',
+                  svgIconPath: AssetConstants.icUploadMedia,
+                  fontSize: 12.5.sp,
+                  horizontalPadding: 12.w,
+                  onPressed: onUploadTap,
+                ),
+              ),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: CommonButton(
+                  title: 'View History',
+                  svgIconPath: AssetConstants.icHistory,
+                  fontSize: 12.5.sp,
+                  horizontalPadding: 12.w,
+                  variant: CommonButtonVariant.secondary,
+                  onPressed: onHistoryTap,
+                ),
+              ),
+            ],
           ),
         ],
       ),
