@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/images/app_logo.png" alt="MediScan AI Logo" width="84" height="84" />
+  <img src="assets/screenshots/app_logo_rounded.png" alt="MediScan AI Logo" width="84" height="84" />
   <h1>MediScan AI</h1>
   <p><strong>AI-powered medical prescription and lab report analyzer built with Flutter, GetX, and Google Gemini.</strong></p>
   <p>
