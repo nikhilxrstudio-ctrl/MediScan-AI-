@@ -266,24 +266,153 @@
       margin-bottom: 44px;
     }
 
-    .showcase-frame {
-      background: var(--surface);
-      padding: 14px;
-      border-radius: var(--radius-xl);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-soft);
+    .hero-stage {
+      position: relative;
+      max-width: 980px;
+      margin: 10px auto 0;
+      padding: 28px 16px 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hero-aura {
+      position: absolute;
+      width: min(760px, 92%);
+      height: 440px;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(139, 92, 246, 0.24) 0%,
+        rgba(167, 139, 250, 0.14) 48%,
+        transparent 74%
+      );
+      filter: blur(38px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-phones {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .hero-device {
+      position: relative;
+      border-radius: 36px;
+      padding: 7px;
+      background: linear-gradient(145deg, #4E456E 0%, #241E38 30%, #141022 72%, #372F54 100%);
+      box-shadow:
+        0 26px 60px rgba(30, 27, 46, 0.22),
+        0 12px 28px rgba(109, 40, 217, 0.16),
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.35);
       cursor: zoom-in;
-      transition: transform 0.24s ease, box-shadow 0.24s ease;
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
     }
 
-    .showcase-frame:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 22px 54px rgba(109, 40, 217, 0.14);
+    .hero-device-inner {
+      border-radius: 30px;
+      padding: 4px;
+      background: #0A0812;
     }
 
-    .showcase-frame img {
+    .hero-device-screen {
+      position: relative;
+      width: 242px;
+      aspect-ratio: 1080 / 2460;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #F8F6FF;
+    }
+
+    .hero-device-screen::before {
+      content: '';
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #0C0A14;
+      z-index: 3;
+    }
+
+    .hero-device-screen img {
       width: 100%;
-      border-radius: 18px;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .hero-device.side-left {
+      transform: translateY(20px) rotate(-3deg);
+      opacity: 0.96;
+    }
+
+    .hero-device.side-right {
+      transform: translateY(20px) rotate(3deg);
+      opacity: 0.96;
+    }
+
+    .hero-device.center-focus {
+      z-index: 2;
+      box-shadow:
+        0 34px 76px rgba(30, 27, 46, 0.26),
+        0 16px 36px rgba(139, 92, 246, 0.24),
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.4);
+    }
+
+    .hero-device.center-focus .hero-device-screen {
+      width: 274px;
+    }
+
+    .hero-device:hover {
+      transform: translateY(-6px) scale(1.015);
+      box-shadow:
+        0 36px 84px rgba(30, 27, 46, 0.28),
+        0 18px 40px rgba(139, 92, 246, 0.28);
+      z-index: 4;
+      opacity: 1;
+    }
+
+    .float-badge {
+      position: absolute;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 28px rgba(109, 40, 217, 0.12);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      pointer-events: none;
+    }
+
+    .float-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .float-badge.top-left {
+      top: 4px;
+      left: 36px;
+    }
+
+    .float-badge.top-right {
+      top: 16px;
+      right: 18px;
     }
 
     /* Section Headers */
@@ -618,6 +747,15 @@
 
     /* Responsive Breakpoints */
     @media (max-width: 1024px) {
+      .hero-device-screen {
+        width: 204px;
+      }
+      .hero-device.center-focus .hero-device-screen {
+        width: 234px;
+      }
+      .float-badge {
+        display: none;
+      }
       .features-grid,
       .steps-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -634,6 +772,16 @@
       .hero {
         padding: 40px 0 24px;
       }
+      .hero-stage {
+        padding: 10px 0 12px;
+      }
+      .hero-device.side-left,
+      .hero-device.side-right {
+        display: none;
+      }
+      .hero-device.center-focus .hero-device-screen {
+        width: 264px;
+      }
       .section {
         padding: 48px 0;
       }
@@ -644,13 +792,6 @@
       .gallery-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
-      }
-      .showcase-frame {
-        padding: 8px;
-        border-radius: 20px;
-      }
-      .showcase-frame img {
-        border-radius: 14px;
       }
     }
 
@@ -698,17 +839,61 @@
           <a class="btn btn-secondary" href="#features">Discover Features</a>
         </div>
 
-        <div
-          class="showcase-frame"
-          role="button"
-          tabindex="0"
-          data-lightbox-src="assets/screenshots/combined/app_showcase.png"
-          data-lightbox-caption="MediScan AI — Complete App Showcase"
-        >
-          <img
-            src="assets/screenshots/combined/app_showcase.png"
-            alt="MediScan AI App Showcase across Home, Analysis, Multilingual Risk Alerts, History, and Settings"
-          />
+        <div class="hero-stage">
+          <div class="hero-aura"></div>
+
+          <div class="float-badge top-left">
+            <span class="float-dot" style="background: var(--primary);"></span>
+            <span>Smart Report Titles &amp; Reminders</span>
+          </div>
+          <div class="float-badge top-right">
+            <span class="float-dot" style="background: var(--error);"></span>
+            <span>Body Risk Alerts • 10 Languages</span>
+          </div>
+
+          <div class="hero-phones">
+            <div
+              class="hero-device side-left"
+              role="button"
+              tabindex="0"
+              data-lightbox-src="assets/screenshots/individual/01_home.png"
+              data-lightbox-caption="Home Dashboard — Quick Upload & Smart Recent Reports"
+            >
+              <div class="hero-device-inner">
+                <div class="hero-device-screen">
+                  <img src="assets/screens/home.png" alt="MediScan AI Home Screen" />
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="hero-device center-focus"
+              role="button"
+              tabindex="0"
+              data-lightbox-src="assets/screenshots/individual/02_analysis_result.png"
+              data-lightbox-caption="Analysis Result — Structured Summary, Checkup Reminder & Clinic Call"
+            >
+              <div class="hero-device-inner">
+                <div class="hero-device-screen">
+                  <img src="assets/screens/analysis.png" alt="MediScan AI Analysis Result Screen" />
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="hero-device side-right"
+              role="button"
+              tabindex="0"
+              data-lightbox-src="assets/screenshots/individual/03_multilingual_risk_alerts.png"
+              data-lightbox-caption="Multilingual AI & Body Risk Alerts — Translated Clinical Safety Warnings"
+            >
+              <div class="hero-device-inner">
+                <div class="hero-device-screen">
+                  <img src="assets/screens/risk_alerts.png" alt="MediScan AI Multilingual & Risk Alert Screen" />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
