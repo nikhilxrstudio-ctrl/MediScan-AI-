@@ -1,9 +1,10 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../common/widgets/common_svg_icon.dart';
+import '../../../core/constants/asset_constants.dart';
 import '../../settings/views/settings_screen.dart';
 import '../controllers/home_controller.dart';
 import 'widgets/home_tab_view.dart';
@@ -57,35 +58,57 @@ class _HomeTabScaffold extends GetView<HomeController> {
           top: false,
           child: Padding(
             padding: EdgeInsets.only(top: 4.h, bottom: 2.h),
-            child: TabBar(
-              controller: controller.tabController,
-              labelColor: AppColors.primary,
-              unselectedLabelColor: AppColors.textSecondary,
-              indicator: const BoxDecoration(),
-              dividerColor: Colors.transparent,
-              splashFactory: NoSplash.splashFactory,
-              overlayColor: const WidgetStatePropertyAll<Color>(
-                Colors.transparent,
-              ),
-              labelStyle: TextStyle(
-                fontSize: 11.sp,
-                fontWeight: FontWeight.w600,
-              ),
-              unselectedLabelStyle: TextStyle(
-                fontSize: 11.sp,
-                fontWeight: FontWeight.w400,
-              ),
-              tabs: const <Tab>[
-                Tab(
-                  icon: Icon(CupertinoIcons.house),
-                  text: 'Home',
+            child: Obx(() {
+              final selectedIndex = controller.currentTabIndex.value;
+              final isHomeSelected = selectedIndex == 0;
+              final isSettingsSelected = selectedIndex == 1;
+
+              return TabBar(
+                controller: controller.tabController,
+                labelColor: AppColors.primary,
+                unselectedLabelColor: AppColors.textSecondary,
+                indicator: const BoxDecoration(),
+                dividerColor: Colors.transparent,
+                splashFactory: NoSplash.splashFactory,
+                overlayColor: const WidgetStatePropertyAll<Color>(
+                  Colors.transparent,
                 ),
-                Tab(
-                  icon: Icon(CupertinoIcons.gear),
-                  text: 'Settings',
+                labelStyle: TextStyle(
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w600,
                 ),
-              ],
-            ),
+                unselectedLabelStyle: TextStyle(
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w400,
+                ),
+                tabs: <Tab>[
+                  Tab(
+                    icon: CommonSvgIcon(
+                      isHomeSelected
+                          ? AssetConstants.icHomeSelected
+                          : AssetConstants.icHomeUnselected,
+                      size: 22.sp,
+                      color: isHomeSelected
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                    ),
+                    text: 'Home',
+                  ),
+                  Tab(
+                    icon: CommonSvgIcon(
+                      isSettingsSelected
+                          ? AssetConstants.icSettingSelected
+                          : AssetConstants.icSettingUnselected,
+                      size: 22.sp,
+                      color: isSettingsSelected
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                    ),
+                    text: 'Settings',
+                  ),
+                ],
+              );
+            }),
           ),
         ),
       ),

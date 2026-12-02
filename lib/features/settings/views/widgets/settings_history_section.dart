@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -8,6 +7,7 @@ import '../../../../common/widgets/common_card.dart';
 import '../../../../common/widgets/common_empty_widget.dart';
 import '../../../../common/widgets/common_loader.dart';
 import '../../../../common/widgets/common_text.dart';
+import '../../../../core/constants/asset_constants.dart';
 import '../../../../data/models/medical_report_model.dart';
 import '../../../history/views/widgets/history_report_tile.dart';
 
@@ -74,7 +74,7 @@ class SettingsHistorySection extends StatelessWidget {
         child: CommonEmptyWidget(
           title: 'No Analyzed Reports',
           message: 'Reports you analyze will be listed here.',
-          icon: CupertinoIcons.clock,
+          svgIconPath: AssetConstants.icHistory,
         ),
       );
     }

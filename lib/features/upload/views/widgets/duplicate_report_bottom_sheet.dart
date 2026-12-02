@@ -1,10 +1,12 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../common/widgets/common_bottom_sheet.dart';
 import '../../../../common/widgets/common_button.dart';
+import '../../../../common/widgets/common_svg_icon.dart';
 import '../../../../common/widgets/common_text.dart';
+import '../../../../core/constants/asset_constants.dart';
 import '../../../../data/models/medical_report_model.dart';
 import '../../../history/views/widgets/history_report_tile.dart';
 
@@ -48,10 +50,12 @@ class DuplicateReportBottomSheet extends StatelessWidget {
             color: AppColors.primaryTint,
             shape: BoxShape.circle,
           ),
-          child: Icon(
-            CupertinoIcons.doc_checkmark_fill,
-            size: 26.sp,
-            color: AppColors.primary,
+          child: Center(
+            child: CommonSvgIcon(
+              AssetConstants.icReport,
+              size: 26.sp,
+              color: AppColors.primary,
+            ),
           ),
         ),
         SizedBox(height: 12.h),
@@ -82,7 +86,7 @@ class DuplicateReportBottomSheet extends StatelessWidget {
         SizedBox(height: 16.h),
         CommonButton(
           title: 'View Saved Report',
-          icon: CupertinoIcons.doc_text_search,
+          svgIconPath: AssetConstants.icReport,
           onPressed: () {
             Navigator.of(context).pop();
             onViewReport();

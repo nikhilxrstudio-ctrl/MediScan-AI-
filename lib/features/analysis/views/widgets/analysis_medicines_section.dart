@@ -1,10 +1,12 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../common/widgets/common_card.dart';
+import '../../../../common/widgets/common_svg_icon.dart';
 import '../../../../common/widgets/common_text.dart';
+import '../../../../core/constants/asset_constants.dart';
 import '../../../../data/models/medicine_model.dart';
 import 'analysis_detail_row.dart';
 
@@ -64,8 +66,8 @@ class AnalysisMedicinesSection extends StatelessWidget {
           Row(
             children: <Widget>[
               if (isHarmful) ...<Widget>[
-                Icon(
-                  CupertinoIcons.exclamationmark_triangle_fill,
+                CommonSvgIcon(
+                  AssetConstants.icRiskAlert,
                   size: 18.sp,
                   color: AppColors.error,
                 ),

@@ -5,7 +5,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../common/widgets/common_card.dart';
+import '../../../../common/widgets/common_svg_icon.dart';
 import '../../../../common/widgets/common_text.dart';
+import '../../../../core/constants/asset_constants.dart';
 import '../../../../data/models/medical_report_model.dart';
 
 class HistoryReportTile extends StatelessWidget {
@@ -40,12 +42,12 @@ class HistoryReportTile extends StatelessWidget {
               color: hasRisk ? AppColors.errorTint : AppColors.primaryTint,
               borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
             ),
-            child: Icon(
-              hasRisk
-                  ? CupertinoIcons.exclamationmark_triangle_fill
-                  : CupertinoIcons.doc_text,
-              size: 20.sp,
-              color: hasRisk ? AppColors.error : AppColors.primary,
+            child: Center(
+              child: CommonSvgIcon(
+                hasRisk ? AssetConstants.icRiskAlert : AssetConstants.icReport,
+                size: 20.sp,
+                color: hasRisk ? AppColors.error : AppColors.primary,
+              ),
             ),
           ),
           SizedBox(width: 12.w),
@@ -91,8 +93,8 @@ class HistoryReportTile extends StatelessWidget {
           if (onDelete != null)
             IconButton(
               onPressed: onDelete,
-              icon: Icon(
-                CupertinoIcons.trash,
+              icon: CommonSvgIcon(
+                AssetConstants.icDelete,
                 size: 19.sp,
                 color: AppColors.error,
               ),

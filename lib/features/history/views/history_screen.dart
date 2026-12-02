@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -11,6 +10,7 @@ import '../../../common/widgets/common_empty_widget.dart';
 import '../../../common/widgets/common_error_widget.dart';
 import '../../../common/widgets/common_loader.dart';
 import '../../../common/widgets/common_top_backdrop.dart';
+import '../../../core/constants/asset_constants.dart';
 import '../controllers/history_controller.dart';
 import 'widgets/history_report_tile.dart';
 
@@ -51,7 +51,7 @@ class HistoryScreen extends GetView<HistoryController> {
                   title: 'No Reports Yet',
                   message:
                       'Your previously analyzed prescriptions and lab reports will appear here.',
-                  icon: CupertinoIcons.clock,
+                  svgIconPath: AssetConstants.icHistory,
                   actionTitle: 'Upload Report',
                   onAction: controller.goToUpload,
                 );

@@ -10,8 +10,10 @@ import '../../../common/widgets/common_app_bar.dart';
 import '../../../common/widgets/common_button.dart';
 import '../../../common/widgets/common_card.dart';
 import '../../../common/widgets/common_image_picker.dart';
+import '../../../common/widgets/common_svg_icon.dart';
 import '../../../common/widgets/common_text.dart';
 import '../../../common/widgets/common_top_backdrop.dart';
+import '../../../core/constants/asset_constants.dart';
 import '../../../data/models/medical_report_model.dart';
 import '../controllers/upload_controller.dart';
 import 'widgets/duplicate_report_bottom_sheet.dart';
@@ -70,8 +72,8 @@ class UploadScreen extends GetView<UploadController> {
                   padding: EdgeInsets.all(14.w),
                   child: Row(
                     children: <Widget>[
-                      Icon(
-                        CupertinoIcons.doc_text_search,
+                      CommonSvgIcon(
+                        AssetConstants.icUploadMedia,
                         size: 22.sp,
                         color: AppColors.primary,
                       ),

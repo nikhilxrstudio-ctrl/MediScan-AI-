@@ -7,7 +7,9 @@ import '../../../../app/theme/app_dimensions.dart';
 import '../../../../common/enums/report_language.dart';
 import '../../../../common/widgets/common_bottom_sheet.dart';
 import '../../../../common/widgets/common_card.dart';
+import '../../../../common/widgets/common_svg_icon.dart';
 import '../../../../common/widgets/common_text.dart';
+import '../../../../core/constants/asset_constants.dart';
 
 class SettingsLanguageCard extends StatelessWidget {
   const SettingsLanguageCard({
@@ -45,10 +47,12 @@ class SettingsLanguageCard extends StatelessWidget {
                   color: AppColors.primaryTint,
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
                 ),
-                child: Icon(
-                  CupertinoIcons.globe,
-                  size: 20.sp,
-                  color: AppColors.primary,
+                child: Center(
+                  child: CommonSvgIcon(
+                    AssetConstants.icLanguage,
+                    size: 20.sp,
+                    color: AppColors.primary,
+                  ),
                 ),
               ),
               SizedBox(width: 12.w),

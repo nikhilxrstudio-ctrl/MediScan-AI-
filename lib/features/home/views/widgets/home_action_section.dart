@@ -6,6 +6,7 @@ import '../../../../app/theme/app_dimensions.dart';
 import '../../../../common/widgets/common_button.dart';
 import '../../../../common/widgets/common_card.dart';
 import '../../../../common/widgets/common_text.dart';
+import '../../../../core/constants/asset_constants.dart';
 
 class HomeActionSection extends StatelessWidget {
   const HomeActionSection({
@@ -65,13 +66,13 @@ class HomeActionSection extends StatelessWidget {
           SizedBox(height: 18.h),
           CommonButton(
             title: 'Upload Medical Report',
-            icon: CupertinoIcons.arrow_up_doc,
+            svgIconPath: AssetConstants.icUploadMedia,
             onPressed: onUploadTap,
           ),
           SizedBox(height: 10.h),
           CommonButton(
             title: 'View Analysis History',
-            icon: CupertinoIcons.clock,
+            svgIconPath: AssetConstants.icHistory,
             variant: CommonButtonVariant.secondary,
             onPressed: onHistoryTap,
           ),

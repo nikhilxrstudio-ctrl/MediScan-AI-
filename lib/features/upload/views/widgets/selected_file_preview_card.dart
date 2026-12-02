@@ -4,7 +4,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../common/widgets/common_card.dart';
+import '../../../../common/widgets/common_svg_icon.dart';
 import '../../../../common/widgets/common_text.dart';
+import '../../../../core/constants/asset_constants.dart';
 
 class SelectedFilePreviewCard extends StatelessWidget {
   const SelectedFilePreviewCard({
@@ -27,9 +29,9 @@ class SelectedFilePreviewCard extends StatelessWidget {
       borderColor: AppColors.primary.withValues(alpha: 0.3),
       child: Row(
         children: <Widget>[
-          Icon(
-            CupertinoIcons.doc_richtext,
-            size: 28.sp,
+          CommonSvgIcon(
+            AssetConstants.icReport,
+            size: 26.sp,
             color: AppColors.primary,
           ),
           SizedBox(width: 12.w),

@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -11,6 +10,7 @@ import '../../../common/widgets/common_empty_widget.dart';
 import '../../../common/widgets/common_error_widget.dart';
 import '../../../common/widgets/common_loader.dart';
 import '../../../common/widgets/common_top_backdrop.dart';
+import '../../../core/constants/asset_constants.dart';
 import '../controllers/analysis_controller.dart';
 import 'widgets/analysis_list_section.dart';
 import 'widgets/analysis_medicines_section.dart';
@@ -56,7 +56,7 @@ class AnalysisScreen extends GetView<AnalysisController> {
                   title: 'No Analysis Data',
                   message:
                       'No readable analysis details were found for this report.',
-                  icon: CupertinoIcons.doc_chart,
+                  svgIconPath: AssetConstants.icReport,
                   actionTitle: 'Go Back',
                   onAction: Get.back<void>,
                 );

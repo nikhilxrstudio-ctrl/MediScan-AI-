@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -9,6 +8,7 @@ import '../../../../common/widgets/common_empty_widget.dart';
 import '../../../../common/widgets/common_error_widget.dart';
 import '../../../../common/widgets/common_loader.dart';
 import '../../../../common/widgets/common_text.dart';
+import '../../../../core/constants/asset_constants.dart';
 import '../../../../data/models/medical_report_model.dart';
 import '../../../history/views/widgets/history_report_tile.dart';
 
@@ -87,7 +87,7 @@ class HomeRecentReportsSection extends StatelessWidget {
             title: 'No Recent Reports',
             message:
                 'Analyzed prescriptions and lab reports will appear here automatically.',
-            icon: CupertinoIcons.doc_text,
+            svgIconPath: AssetConstants.icReport,
           ),
         );
       case AppStatus.success:

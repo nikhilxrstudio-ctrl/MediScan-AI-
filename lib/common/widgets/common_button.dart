@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_dimensions.dart';
+import 'common_svg_icon.dart';
 import 'common_text.dart';
 
 enum CommonButtonVariant {
@@ -20,6 +21,7 @@ class CommonButton extends StatelessWidget {
     this.isLoading = false,
     this.isEnabled = true,
     this.icon,
+    this.svgIconPath,
     this.width,
     this.height,
     this.variant = CommonButtonVariant.primary,
@@ -30,6 +32,7 @@ class CommonButton extends StatelessWidget {
   final bool isLoading;
   final bool isEnabled;
   final IconData? icon;
+  final String? svgIconPath;
   final double? width;
   final double? height;
   final CommonButtonVariant variant;
@@ -100,7 +103,14 @@ class CommonButton extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  if (icon != null) ...<Widget>[
+                  if (svgIconPath != null) ...<Widget>[
+                    CommonSvgIcon(
+                      svgIconPath!,
+                      size: 16.sp,
+                      color: foregroundColor,
+                    ),
+                    SizedBox(width: 7.w),
+                  ] else if (icon != null) ...<Widget>[
                     Icon(icon, size: 16.sp, color: foregroundColor),
                     SizedBox(width: 7.w),
                   ],
