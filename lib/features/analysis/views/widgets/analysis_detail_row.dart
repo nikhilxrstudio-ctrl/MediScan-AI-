@@ -69,7 +69,7 @@ class AnalysisSectionHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     return CommonText(
       title,
-      fontSize: 14.5.sp,
+      fontSize: 12.5.sp,
       fontWeight: FontWeight.w700,
       color: color,
     );

@@ -37,14 +37,19 @@ class SettingsHistorySection extends StatelessWidget {
           children: <Widget>[
             CommonText(
               'Analyzed Reports (History)',
-              fontSize: 14.5.sp,
+              fontSize: 12.5.sp,
               fontWeight: FontWeight.w600,
             ),
             TextButton(
               onPressed: onViewAll,
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
               child: CommonText(
                 'Open History',
-                fontSize: 12.sp,
+                fontSize: 11.5.sp,
                 fontWeight: FontWeight.w600,
                 color: AppColors.primary,
               ),

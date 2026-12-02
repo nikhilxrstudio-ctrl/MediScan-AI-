@@ -21,56 +21,66 @@ class SettingsLanguageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CommonCard(
-      onTap: _openLanguagePicker,
-      child: Row(
-        children: <Widget>[
-          Container(
-            width: 44.w,
-            height: 44.w,
-            decoration: BoxDecoration(
-              color: AppColors.primaryTint,
-              borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-            ),
-            child: Icon(
-              CupertinoIcons.globe,
-              size: 22.sp,
-              color: AppColors.primary,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        CommonText(
+          'Language Settings',
+          fontSize: 12.5.sp,
+          fontWeight: FontWeight.w600,
+        ),
+        SizedBox(height: 8.h),
+        CommonCard(
+          onTap: _openLanguagePicker,
+          padding: EdgeInsets.symmetric(
+            horizontal: AppDimensions.md,
+            vertical: 13.h,
           ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                CommonText(
-                  'Report Output Language',
-                  fontSize: 13.5.sp,
-                  fontWeight: FontWeight.w600,
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 40.w,
+                height: 40.w,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryTint,
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
                 ),
-                SizedBox(height: 2.h),
-                CommonText(
-                  selectedLanguage.displayLabel,
-                  fontSize: 12.sp,
+                child: Icon(
+                  CupertinoIcons.globe,
+                  size: 20.sp,
                   color: AppColors.primary,
-                  fontWeight: FontWeight.w500,
                 ),
-                SizedBox(height: 2.h),
-                CommonText(
-                  'Scan any document and receive report details in this language.',
-                  fontSize: 11.sp,
-                  color: AppColors.textSecondary,
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    CommonText(
+                      'Report Output Language',
+                      fontSize: 13.5.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    SizedBox(height: 2.h),
+                    CommonText(
+                      selectedLanguage.displayLabel,
+                      fontSize: 12.sp,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              Icon(
+                CupertinoIcons.chevron_right,
+                size: 20.sp,
+                color: AppColors.textSecondary,
+              ),
+            ],
           ),
-          Icon(
-            CupertinoIcons.chevron_right,
-            size: 22.sp,
-            color: AppColors.textSecondary,
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

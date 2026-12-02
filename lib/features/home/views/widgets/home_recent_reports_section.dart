@@ -40,22 +40,27 @@ class HomeRecentReportsSection extends StatelessWidget {
           children: <Widget>[
             CommonText(
               'Recent Reports',
-              fontSize: 14.5.sp,
+              fontSize: 12.5.sp,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
             ),
             TextButton(
               onPressed: onViewAll,
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
               child: CommonText(
                 'See All',
-                fontSize: 12.sp,
+                fontSize: 11.5.sp,
                 fontWeight: FontWeight.w600,
                 color: AppColors.primary,
               ),
             ),
           ],
         ),
-        SizedBox(height: 6.h),
+        SizedBox(height: 8.h),
         _buildBody(),
       ],
     );
