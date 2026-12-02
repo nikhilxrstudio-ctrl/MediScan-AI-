@@ -207,6 +207,63 @@
       font-size: 0.88rem;
     }
 
+    .btn-download {
+      position: relative;
+      overflow: hidden;
+      min-width: 240px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-progress-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 0%;
+      background: linear-gradient(90deg, #8B5CF6 0%, #A78BFA 100%);
+      box-shadow: 2px 0 14px rgba(167, 139, 250, 0.55);
+      transition: width 0.15s linear, background 0.25s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .btn-download.is-downloading {
+      background-color: #2B195C;
+      background-image: none;
+      cursor: progress;
+      transform: none;
+    }
+
+    .btn-download.is-complete {
+      background-color: var(--success);
+      background-image: none;
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.28);
+    }
+
+    .btn-download.is-complete .btn-progress-fill {
+      width: 100%;
+      background: linear-gradient(90deg, #16A34A 0%, #22C55E 100%);
+    }
+
+    .btn-download-content {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .btn-download.is-downloading svg {
+      animation: spin 1s linear infinite;
+    }
+
     /* Hero */
     .hero {
       padding: 58px 0 36px;
@@ -1107,16 +1164,20 @@
 
         <div class="hero-actions">
           <a
-            class="btn btn-primary"
+            class="btn btn-primary btn-download js-apk-download"
             href="downloads/MediScan-AI-v1.0.0.apk"
             download="MediScan-AI-v1.0.0.apk"
+            data-default-label="Download APK (17.8 MB)"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            <span>Download APK (17.8 MB)</span>
+            <span class="btn-progress-fill" aria-hidden="true"></span>
+            <span class="btn-download-content">
+              <svg class="btn-download-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span class="btn-download-label">Download APK (17.8 MB)</span>
+            </span>
           </a>
           <a class="btn btn-secondary" href="#screenshots">Explore App Screens</a>
         </div>
@@ -1451,16 +1512,20 @@
 
             <div class="download-actions">
               <a
-                class="btn btn-primary"
+                class="btn btn-primary btn-download js-apk-download"
                 href="downloads/MediScan-AI-v1.0.0.apk"
                 download="MediScan-AI-v1.0.0.apk"
+                data-default-label="Download MediScan-AI-v1.0.0.apk"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                <span>Download MediScan-AI-v1.0.0.apk</span>
+                <span class="btn-progress-fill" aria-hidden="true"></span>
+                <span class="btn-download-content">
+                  <svg class="btn-download-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span class="btn-download-label">Download MediScan-AI-v1.0.0.apk</span>
+                </span>
               </a>
               <p class="download-note">
                 Public release build excludes developer API keys for security. Enable &ldquo;Install unknown apps&rdquo; on Android to sideload.
@@ -1746,6 +1811,171 @@
         } else if (e.key === 'ArrowLeft') {
           showPrev();
         }
+      });
+    })();
+
+    (function () {
+      const KNOWN_APK_BYTES = 17809572;
+      const downloadButtons = Array.prototype.slice.call(
+        document.querySelectorAll('.js-apk-download')
+      );
+      if (downloadButtons.length === 0) return;
+
+      const DOWNLOAD_ICON_PATH =
+        '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />' +
+        '<polyline points="7 10 12 15 17 10" />' +
+        '<line x1="12" y1="15" x2="12" y2="3" />';
+      const SPINNER_ICON_PATH =
+        '<circle cx="12" cy="12" r="9" stroke-opacity="0.28" />' +
+        '<path d="M21 12a9 9 0 0 0-9-9" />';
+      const CHECK_ICON_PATH = '<polyline points="20 6 9 17 4 12" />';
+
+      let isDownloading = false;
+      let resetTimer = null;
+
+      function formatMb(bytes) {
+        return (bytes / (1000 * 1000)).toFixed(1);
+      }
+
+      function setButtonProgress(percent, labelText, stateClass, iconMarkup) {
+        downloadButtons.forEach(function (btn) {
+          const fill = btn.querySelector('.btn-progress-fill');
+          const label = btn.querySelector('.btn-download-label');
+          const icon = btn.querySelector('.btn-download-icon');
+          btn.classList.remove('is-downloading', 'is-complete');
+          if (stateClass) btn.classList.add(stateClass);
+          if (fill) fill.style.width = Math.max(0, Math.min(100, percent)) + '%';
+          if (label) label.textContent = labelText;
+          if (icon && iconMarkup) icon.innerHTML = iconMarkup;
+        });
+      }
+
+      function resetButtons() {
+        isDownloading = false;
+        downloadButtons.forEach(function (btn) {
+          const fill = btn.querySelector('.btn-progress-fill');
+          const label = btn.querySelector('.btn-download-label');
+          const icon = btn.querySelector('.btn-download-icon');
+          btn.classList.remove('is-downloading', 'is-complete');
+          if (fill) fill.style.width = '0%';
+          if (label) {
+            label.textContent =
+              btn.getAttribute('data-default-label') || 'Download APK';
+          }
+          if (icon) icon.innerHTML = DOWNLOAD_ICON_PATH;
+        });
+      }
+
+      function triggerBlobDownload(blob, filename) {
+        const blobUrl = URL.createObjectURL(blob);
+        const tempLink = document.createElement('a');
+        tempLink.href = blobUrl;
+        tempLink.download = filename;
+        tempLink.style.display = 'none';
+        document.body.appendChild(tempLink);
+        tempLink.click();
+        document.body.removeChild(tempLink);
+        window.setTimeout(function () {
+          URL.revokeObjectURL(blobUrl);
+        }, 10000);
+      }
+
+      function fallbackNativeDownload(url, filename) {
+        const tempLink = document.createElement('a');
+        tempLink.href = url;
+        tempLink.download = filename;
+        tempLink.style.display = 'none';
+        document.body.appendChild(tempLink);
+        tempLink.click();
+        document.body.removeChild(tempLink);
+      }
+
+      async function handleApkDownload(event) {
+        const anchor = event.currentTarget;
+        const url = anchor.getAttribute('href');
+        const filename = anchor.getAttribute('download') || 'MediScan-AI-v1.0.0.apk';
+
+        if (!window.fetch || !window.ReadableStream || window.location.protocol === 'file:') {
+          return;
+        }
+
+        event.preventDefault();
+        if (isDownloading) return;
+
+        if (resetTimer) {
+          window.clearTimeout(resetTimer);
+          resetTimer = null;
+        }
+
+        isDownloading = true;
+        setButtonProgress(
+          4,
+          'Starting download... 0%',
+          'is-downloading',
+          SPINNER_ICON_PATH
+        );
+
+        try {
+          const response = await fetch(url);
+          if (!response.ok || !response.body) {
+            throw new Error('HTTP ' + response.status);
+          }
+
+          const headerLength = Number(response.headers.get('Content-Length'));
+          const totalBytes =
+            Number.isFinite(headerLength) && headerLength > 0
+              ? headerLength
+              : KNOWN_APK_BYTES;
+
+          const reader = response.body.getReader();
+          const chunks = [];
+          let receivedBytes = 0;
+
+          while (true) {
+            const result = await reader.read();
+            if (result.done) break;
+            if (result.value) {
+              chunks.push(result.value);
+              receivedBytes += result.value.byteLength;
+              const pct = Math.min(
+                99,
+                Math.round((receivedBytes / totalBytes) * 100)
+              );
+              setButtonProgress(
+                pct,
+                'Downloading ' +
+                  pct +
+                  '% (' +
+                  formatMb(receivedBytes) +
+                  ' / ' +
+                  formatMb(totalBytes) +
+                  ' MB)',
+                'is-downloading',
+                SPINNER_ICON_PATH
+              );
+            }
+          }
+
+          const apkBlob = new Blob(chunks, {
+            type: 'application/vnd.android.package-archive',
+          });
+          setButtonProgress(
+            100,
+            'Downloaded (' + formatMb(apkBlob.size || totalBytes) + ' MB)',
+            'is-complete',
+            CHECK_ICON_PATH
+          );
+          triggerBlobDownload(apkBlob, filename);
+
+          resetTimer = window.setTimeout(resetButtons, 3500);
+        } catch (_err) {
+          resetButtons();
+          fallbackNativeDownload(url, filename);
+        }
+      }
+
+      downloadButtons.forEach(function (btn) {
+        btn.addEventListener('click', handleApkDownload);
       });
     })();
   </script>
