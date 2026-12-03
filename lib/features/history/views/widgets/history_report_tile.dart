@@ -60,7 +60,7 @@ class HistoryReportTile extends StatelessWidget {
                     Expanded(
                       child: CommonText(
                         report.displayTitle,
-                        fontSize: 13.5.sp,
+                        fontSize: 12.5.sp,
                         fontWeight: FontWeight.w600,
                         maxLines: 1,
                       ),
@@ -74,7 +74,7 @@ class HistoryReportTile extends StatelessWidget {
                 SizedBox(height: 3.h),
                 CommonText(
                   '${report.documentType.label} • ${report.formattedCreatedAt}',
-                  fontSize: 11.sp,
+                  fontSize: 10.5.sp,
                   color: AppColors.textSecondary,
                   maxLines: 1,
                 ),
@@ -82,7 +82,7 @@ class HistoryReportTile extends StatelessWidget {
                   SizedBox(height: 4.h),
                   CommonText(
                     report.summary,
-                    fontSize: 12.sp,
+                    fontSize: 11.sp,
                     color: AppColors.textSecondary,
                     maxLines: 2,
                   ),

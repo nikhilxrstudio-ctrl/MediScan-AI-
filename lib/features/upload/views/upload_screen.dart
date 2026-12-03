@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../app/routes/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimensions.dart';
 import '../../../common/enums/app_status.dart';
@@ -306,6 +307,7 @@ class UploadScreen extends GetView<UploadController> {
       mode: mode,
       quota: quota,
       onSwitchToOtherMode: () => controller.switchScanMode(targetOtherMode),
+      onUpgrade: () => Get.toNamed<void>(AppRoutes.paywall),
     );
   }
 }

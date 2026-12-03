@@ -103,6 +103,7 @@ class HomeController extends GetxController
       if (tabController.index == 1 && Get.isRegistered<SettingsController>()) {
         final settings = Get.find<SettingsController>();
         settings.syncNotificationPermission();
+        settings.syncProPlan();
         settings.syncDailyUsageQuota();
       }
     }

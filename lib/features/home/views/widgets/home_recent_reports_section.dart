@@ -41,7 +41,7 @@ class HomeRecentReportsSection extends StatelessWidget {
           children: <Widget>[
             CommonText(
               'Recent Reports',
-              fontSize: 12.5.sp,
+              fontSize: 11.5.sp,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
             ),
@@ -54,7 +54,7 @@ class HomeRecentReportsSection extends StatelessWidget {
               ),
               child: CommonText(
                 'See All',
-                fontSize: 11.5.sp,
+                fontSize: 11.sp,
                 fontWeight: FontWeight.w600,
                 color: AppColors.primary,
               ),

@@ -28,7 +28,7 @@ class SettingsLanguageCard extends StatelessWidget {
       children: <Widget>[
         CommonText(
           'Language Settings',
-          fontSize: 12.5.sp,
+          fontSize: 11.5.sp,
           fontWeight: FontWeight.w600,
         ),
         SizedBox(height: 8.h),
@@ -63,13 +63,13 @@ class SettingsLanguageCard extends StatelessWidget {
                   children: <Widget>[
                     CommonText(
                       'Report Output Language',
-                      fontSize: 13.5.sp,
+                      fontSize: 12.5.sp,
                       fontWeight: FontWeight.w600,
                     ),
                     SizedBox(height: 2.h),
                     CommonText(
                       selectedLanguage.displayLabel,
-                      fontSize: 12.sp,
+                      fontSize: 11.sp,
                       color: AppColors.primary,
                       fontWeight: FontWeight.w500,
                     ),

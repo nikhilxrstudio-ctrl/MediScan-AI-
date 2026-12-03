@@ -9,7 +9,7 @@ import '../../../../common/widgets/common_text.dart';
 import '../../../../data/models/daily_usage_quota.dart';
 
 /// Displays daily scan counts and live progress bars separately for Medical
-/// Reports (3/day) and Medicine Packs (5/day), along with next reset countdown.
+/// Reports and Medicine Packs, scaling dynamically with the user's active plan.
 class SettingsDailyUsageCard extends StatelessWidget {
   const SettingsDailyUsageCard({
     super.key,
@@ -20,12 +20,16 @@ class SettingsDailyUsageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final footerText = quota.isUnlimited
+        ? 'Unlimited daily scans active with MediVault Premium'
+        : 'Resets daily at 12:00 AM • Refreshes in ${quota.formatTimeUntilReset()}';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         CommonText(
           'Daily Scan Limits',
-          fontSize: 12.5.sp,
+          fontSize: 11.5.sp,
           fontWeight: FontWeight.w600,
         ),
         SizedBox(height: 8.h),
@@ -42,6 +46,7 @@ class SettingsDailyUsageCard extends StatelessWidget {
                 remaining: quota.reportRemaining,
                 progress: quota.reportProgress,
                 isReached: quota.hasReachedReportLimit,
+                isUnlimited: quota.isUnlimited,
               ),
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 12.h),
@@ -58,28 +63,38 @@ class SettingsDailyUsageCard extends StatelessWidget {
                 remaining: quota.medicineRemaining,
                 progress: quota.medicineProgress,
                 isReached: quota.hasReachedMedicineLimit,
+                isUnlimited: quota.isUnlimited,
               ),
               SizedBox(height: 12.h),
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryTint.withValues(alpha: 0.55),
+                  color: (quota.isUnlimited
+                          ? AppColors.successTint
+                          : AppColors.primaryTint)
+                      .withValues(alpha: 0.72),
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
                 ),
                 child: Row(
                   children: <Widget>[
                     Icon(
-                      CupertinoIcons.clock,
+                      quota.isUnlimited
+                          ? CupertinoIcons.checkmark_seal_fill
+                          : CupertinoIcons.clock,
                       size: 14.sp,
-                      color: AppColors.primary,
+                      color: quota.isUnlimited
+                          ? AppColors.success
+                          : AppColors.primary,
                     ),
                     SizedBox(width: 7.w),
                     Expanded(
                       child: CommonText(
-                        'Resets daily at 12:00 AM • Refreshes in ${quota.formatTimeUntilReset()}',
-                        fontSize: 11.sp,
+                        footerText,
+                        fontSize: 10.5.sp,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.textSecondary,
+                        color: quota.isUnlimited
+                            ? AppColors.success
+                            : AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -102,6 +117,7 @@ class _QuotaProgressRow extends StatelessWidget {
     required this.remaining,
     required this.progress,
     required this.isReached,
+    required this.isUnlimited,
   });
 
   final IconData icon;
@@ -111,12 +127,22 @@ class _QuotaProgressRow extends StatelessWidget {
   final int remaining;
   final double progress;
   final bool isReached;
+  final bool isUnlimited;
 
   @override
   Widget build(BuildContext context) {
-    final accent = isReached ? AppColors.error : AppColors.primary;
-    final badgeBg = isReached ? AppColors.errorTint : AppColors.primaryTint;
-    final badgeText = isReached ? 'Limit reached' : '$remaining left';
+    final accent = isUnlimited
+        ? AppColors.success
+        : (isReached ? AppColors.error : AppColors.primary);
+    final badgeBg = isUnlimited
+        ? AppColors.successTint
+        : (isReached ? AppColors.errorTint : AppColors.primaryTint);
+    final badgeText = isUnlimited
+        ? 'Unlimited'
+        : (isReached ? 'Limit reached' : '$remaining left');
+    final usedLabel = isUnlimited
+        ? '$used used today • Unlimited'
+        : '$used of $limit used today';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -141,13 +167,13 @@ class _QuotaProgressRow extends StatelessWidget {
                 children: <Widget>[
                   CommonText(
                     title,
-                    fontSize: 13.sp,
+                    fontSize: 12.5.sp,
                     fontWeight: FontWeight.w600,
                   ),
                   SizedBox(height: 1.h),
                   CommonText(
-                    '$used of $limit used today',
-                    fontSize: 11.sp,
+                    usedLabel,
+                    fontSize: 10.5.sp,
                     color: AppColors.textSecondary,
                   ),
                 ],

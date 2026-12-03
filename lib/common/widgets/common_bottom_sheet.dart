@@ -6,7 +6,8 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_dimensions.dart';
 import 'common_text.dart';
 
-/// Standard bottom-sheet foundation with header, handle bar, and safe padding.
+/// Standard bottom-sheet foundation with header, handle bar, top breathing
+/// space, and keyboard-safe scroll constraints.
 class CommonBottomSheet extends StatelessWidget {
   const CommonBottomSheet({
     super.key,
@@ -42,43 +43,61 @@ class CommonBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppDimensions.lg,
-          12.h,
-          AppDimensions.lg,
-          AppDimensions.lg,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Center(
-              child: Container(
-                width: 40.w,
-                height: 4.h,
-                decoration: BoxDecoration(
-                  color: AppColors.border,
-                  borderRadius: BorderRadius.circular(4.r),
-                ),
+    // Get.bottomSheet already pads the sheet above MediaQuery.viewInsets.bottom
+    // and strips padding.top, so use viewPadding.top + 56.h against the
+    // remaining route height to always keep visible background space at the top.
+    final viewPaddingTop = MediaQuery.viewPaddingOf(context).top;
+    final topReserve = viewPaddingTop + 56.h;
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final maxSheetHeight = (constraints.maxHeight - topReserve).clamp(
+          180.0,
+          constraints.maxHeight,
+        );
+
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxSheetHeight),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppDimensions.lg,
+                12.h,
+                AppDimensions.lg,
+                AppDimensions.lg,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Center(
+                    child: Container(
+                      width: 40.w,
+                      height: 4.h,
+                      decoration: BoxDecoration(
+                        color: AppColors.border,
+                        borderRadius: BorderRadius.circular(4.r),
+                      ),
+                    ),
+                  ),
+                  if (title != null) ...<Widget>[
+                    SizedBox(height: 14.h),
+                    CommonText(
+                      title!,
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ],
+                  SizedBox(height: 12.h),
+                  Flexible(child: child),
+                ],
               ),
             ),
-            if (title != null) ...<Widget>[
-              SizedBox(height: 14.h),
-              CommonText(
-                title!,
-                fontSize: 15.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
-            ],
-            SizedBox(height: 12.h),
-            child,
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

@@ -98,6 +98,7 @@ class SettingsController extends GetxController
   String? _downloadedApkPath;
   Worker? _reportsWorker;
   Worker? _usageWorker;
+  Worker? _subscriptionWorker;
 
   bool get isNotificationGranted =>
       notificationState.value == NotificationPermissionUiState.granted &&
@@ -120,6 +121,13 @@ class SettingsController extends GetxController
       _repository.usageVersion,
       (_) => syncDailyUsageQuota(),
     );
+    final storage = _resolveStorageService();
+    if (storage != null) {
+      _subscriptionWorker = ever<int>(storage.subscriptionVersion, (_) {
+        syncProPlan();
+        syncDailyUsageQuota();
+      });
+    }
   }
 
   @override
@@ -138,6 +146,7 @@ class SettingsController extends GetxController
     disposeScrollCollapse();
     _reportsWorker?.dispose();
     _usageWorker?.dispose();
+    _subscriptionWorker?.dispose();
     super.onClose();
   }
 

@@ -35,9 +35,12 @@ abstract final class AppConstants {
   static const int maxMedicineSideImages = 4;
   static const int maxMedicineTotalSizeBytes = 25 * 1024 * 1024;
 
-  /// Daily scan quotas (auto-refresh each local calendar day at 12:00 AM).
+  /// Daily scan quotas by plan tier (auto-refresh each local day at 12:00 AM).
   static const int dailyReportScanLimit = 3;
   static const int dailyMedicineScanLimit = 5;
+  static const int plusDailyReportScanLimit = 15;
+  static const int plusDailyMedicineScanLimit = 25;
+  static const int premiumUnlimitedQuotaValue = 999999;
 
   /// Hosted app release manifest & fallback raw manifest for in-app updates.
   static const String versionManifestUrl =

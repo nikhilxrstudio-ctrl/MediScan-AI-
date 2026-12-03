@@ -12,6 +12,7 @@ import 'package:mediscan_ai/common/enums/app_status.dart';
 import 'package:mediscan_ai/common/enums/document_type.dart';
 import 'package:mediscan_ai/common/enums/report_language.dart';
 import 'package:mediscan_ai/common/enums/upload_scan_mode.dart';
+import 'package:mediscan_ai/common/widgets/common_bottom_sheet.dart';
 import 'package:mediscan_ai/common/widgets/common_button.dart';
 import 'package:mediscan_ai/common/widgets/common_card.dart';
 import 'package:mediscan_ai/core/config/ai_config.dart';
@@ -1471,6 +1472,40 @@ void main() {
       expect(quota.medicineUsed, 5);
       expect(quota.hasReachedMedicineLimit, isTrue);
 
+      // Buying MediVault Plus immediately raises daily limits to 15 reports / 25 medicines.
+      await storage.saveStripeSubscriptionDetails(
+        planId: 'plus_monthly',
+        subscriptionId: 'sub_plus_1',
+        expiresAt: clock.add(const Duration(days: 30)),
+      );
+      final plusQuota = storage.getDailyUsageQuota();
+      expect(plusQuota.reportLimit, 15);
+      expect(plusQuota.reportRemaining, 12);
+      expect(plusQuota.hasReachedReportLimit, isFalse);
+      expect(plusQuota.medicineLimit, 25);
+      expect(plusQuota.medicineRemaining, 20);
+      expect(plusQuota.hasReachedMedicineLimit, isFalse);
+      expect(plusQuota.isUnlimited, isFalse);
+
+      // Upgrading to MediVault Premium grants unlimited daily scans immediately.
+      await storage.saveStripeSubscriptionDetails(
+        planId: 'premium_yearly',
+        subscriptionId: 'sub_plus_1',
+        expiresAt: clock.add(const Duration(days: 365)),
+      );
+      final premiumQuota = storage.getDailyUsageQuota();
+      expect(premiumQuota.isUnlimited, isTrue);
+      expect(premiumQuota.hasReachedReportLimit, isFalse);
+      expect(premiumQuota.hasReachedMedicineLimit, isFalse);
+
+      // Canceling immediately reverts daily limits back to Free (3 reports / 5 medicines).
+      await storage.clearProSubscription();
+      final canceledQuota = storage.getDailyUsageQuota();
+      expect(canceledQuota.reportLimit, 3);
+      expect(canceledQuota.medicineLimit, 5);
+      expect(canceledQuota.hasReachedReportLimit, isTrue);
+      expect(canceledQuota.hasReachedMedicineLimit, isTrue);
+
       // Advance clock across midnight -> both counters automatically refresh to 0!
       clock = DateTime(2026, 12, 4, 0, 1);
       final refreshed = storage.getDailyUsageQuota();
@@ -1546,6 +1581,12 @@ void main() {
         nextResetAt: DateTime.now().add(const Duration(hours: 6, minutes: 15)),
       );
 
+      final unlimitedQuota = DailyUsageQuota.forPlan(
+        reportUsed: 4,
+        medicineUsed: 7,
+        nextResetAt: DateTime.now().add(const Duration(hours: 6)),
+        activePlanId: 'premium_yearly',
+      );
       await tester.pumpWidget(
         ScreenUtilInit(
           designSize: AppConstants.designSize,
@@ -1560,6 +1601,7 @@ void main() {
                       mode: UploadScanMode.report,
                       quota: quota,
                       onSwitchToOtherMode: () {},
+                      onUpgrade: () {},
                     ),
                   ],
                 ),
@@ -1570,6 +1612,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.text('Upgrade for More Scans'), findsOneWidget);
       expect(find.text('Daily Scan Limits'), findsOneWidget);
       expect(find.text('3 of 3 used today'), findsOneWidget);
       expect(find.text('2 of 5 used today'), findsOneWidget);
@@ -1577,6 +1620,25 @@ void main() {
       expect(find.text('3 left'), findsOneWidget);
       expect(find.text('Daily Report Limit Reached'), findsOneWidget);
       expect(find.text('Scan Medicine Pack (3 left)'), findsOneWidget);
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: AppConstants.designSize,
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: Scaffold(
+              body: SettingsDailyUsageCard(quota: unlimitedQuota),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Unlimited'), findsNWidgets(2));
+      expect(
+        find.text('Unlimited daily scans active with MediVault Premium'),
+        findsOneWidget,
+      );
     },
   );
 
@@ -2015,6 +2077,21 @@ void main() {
       expect(find.text('Card Details'), findsOneWidget);
       expect(find.text('Pay ₹99 Securely'), findsOneWidget);
 
+      // Simulating an open software keyboard keeps top background space and zero overflow.
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+
+      final sheetRect = tester.getRect(find.byType(CommonBottomSheet));
+      expect(sheetRect.top, greaterThanOrEqualTo(56.0));
+      expect(sheetRect.bottom, lessThanOrEqualTo(812.0 - 300.0));
+
+      await tester.ensureVisible(find.text('Pay ₹99 Securely'));
+      await tester.pumpAndSettle();
+
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+
       await tester.enterText(
         find.byType(TextFormField).at(0),
         'Nikhil Patel',
@@ -2158,15 +2235,51 @@ void main() {
         customerEmail: 'nikhil@example.com',
       );
       expect(restored, isTrue);
+    },
+  );
 
-      // App-launch sync prefetches live Start & End dates before opening ActivePlanScreen.
+  testWidgets(
+    'SettingsActivePlanCard and ActivePlanScreen display actual dates and cancel subscription',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(375, 812);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      Get.reset();
+      addTearDown(Get.reset);
+
+      final storage = _FakeProStorageService();
+      final fakeStripe = _FakeStripePaymentService();
+      final repo = MedicalReportRepository(
+        aiService: AiService(apiClient: ApiClient()),
+        storageService: storage,
+        documentExtractionService: DocumentExtractionService(),
+      );
+      final settingsController = Get.put<SettingsController>(
+        SettingsController(
+          repository: repo,
+          storageService: storage,
+          readPermissionStatus: () async => PermissionStatus.granted,
+        ),
+      );
+      expect(settingsController.dailyQuota.value.reportLimit, 3);
+      expect(settingsController.dailyQuota.value.medicineLimit, 5);
+
       final startedSample = DateTime(2026, 12, 3, 17, 30);
+      final expirySample = DateTime(2027, 1, 3, 17, 30);
+
       await storage.saveStripeSubscriptionDetails(
         planId: 'plus_monthly',
         subscriptionId: 'sub_test_123',
         customerEmail: 'nikhil@example.com',
         expiresAt: expirySample,
       );
+      expect(settingsController.isProActive, isTrue);
+      expect(settingsController.dailyQuota.value.reportLimit, 15);
+      expect(settingsController.dailyQuota.value.medicineLimit, 25);
       fakeStripe.lastPlanId = 'plus_monthly';
       fakeStripe.nextVerifyStartedAt = startedSample;
       fakeStripe.nextVerifyExpiresAt = expirySample;
@@ -2244,6 +2357,9 @@ void main() {
 
       expect(fakeStripe.lastCanceledSubscriptionId, 'sub_test_123');
       expect(storage.isProActive(), isFalse);
+      expect(settingsController.isProActive, isFalse);
+      expect(settingsController.dailyQuota.value.reportLimit, 3);
+      expect(settingsController.dailyQuota.value.medicineLimit, 5);
       expect(find.text('Start Date & Time'), findsNothing);
     },
   );
@@ -2315,11 +2431,20 @@ class _FakeProStorageService extends StorageService {
   DateTime? _expiresAt;
 
   @override
+  ReportLanguage getReportLanguage() => ReportLanguage.english;
+
+  @override
   String getProSubscriptionPlanId() => _planId;
 
   @override
-  Future<bool> setProSubscriptionPlanId(String? planId) async {
+  Future<bool> setProSubscriptionPlanId(
+    String? planId, {
+    bool notify = true,
+  }) async {
     _planId = planId?.trim() ?? '';
+    if (notify) {
+      subscriptionVersion.value++;
+    }
     return true;
   }
 
@@ -2366,6 +2491,7 @@ class _FakeProStorageService extends StorageService {
     if (expiresAt != null) {
       _expiresAt = expiresAt;
     }
+    subscriptionVersion.value++;
   }
 
   @override
@@ -2374,6 +2500,7 @@ class _FakeProStorageService extends StorageService {
     _subId = '';
     _startedAt = null;
     _expiresAt = null;
+    subscriptionVersion.value++;
   }
 }
 

@@ -66,6 +66,8 @@ class HomeTabView extends GetView<HomeController> {
                         CommonPageTitleHeader(
                           title: AppConstants.appName,
                           subtitle: AppConstants.appTagline,
+                          titleFontSize: 21.sp,
+                          subtitleFontSize: 11.sp,
                           isCollapsed: controller.showCollapsedTitle.value,
                         ),
                         SizedBox(height: 18.h),

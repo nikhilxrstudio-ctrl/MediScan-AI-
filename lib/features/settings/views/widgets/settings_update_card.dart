@@ -40,7 +40,7 @@ class SettingsUpdateCard extends StatelessWidget {
       children: <Widget>[
         CommonText(
           'App Updates',
-          fontSize: 12.5.sp,
+          fontSize: 11.5.sp,
           fontWeight: FontWeight.w600,
         ),
         SizedBox(height: 8.h),
@@ -75,13 +75,13 @@ class SettingsUpdateCard extends StatelessWidget {
                       children: <Widget>[
                         CommonText(
                           'Version & In-App Update',
-                          fontSize: 13.5.sp,
+                          fontSize: 12.5.sp,
                           fontWeight: FontWeight.w600,
                         ),
                         SizedBox(height: 2.h),
                         CommonText(
                           'Installed: $installedVersionLabel',
-                          fontSize: 11.5.sp,
+                          fontSize: 11.sp,
                           color: AppColors.textSecondary,
                         ),
                       ],
@@ -110,7 +110,7 @@ class SettingsUpdateCard extends StatelessWidget {
                 SizedBox(height: 6.h),
                 CommonText(
                   'Checking latest MediVault AI release...',
-                  fontSize: 11.5.sp,
+                  fontSize: 11.sp,
                   color: AppColors.textSecondary,
                 ),
               ],
@@ -140,14 +140,14 @@ class SettingsUpdateCard extends StatelessWidget {
                             children: <Widget>[
                               CommonText(
                                 'Update Available: ${latestUpdate!.versionTitle}',
-                                fontSize: 12.5.sp,
+                                fontSize: 11.5.sp,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.textPrimary,
                               ),
                               SizedBox(height: 2.h),
                               CommonText(
                                 '${latestUpdate!.displayVersion} • ${latestUpdate!.formattedSize}',
-                                fontSize: 11.sp,
+                                fontSize: 10.5.sp,
                                 color: AppColors.textSecondary,
                               ),
                             ],
@@ -202,7 +202,7 @@ class SettingsUpdateCard extends StatelessWidget {
                       Expanded(
                         child: CommonText(
                           'All up to date • $installedVersionLabel',
-                          fontSize: 12.sp,
+                          fontSize: 11.sp,
                           fontWeight: FontWeight.w600,
                           color: AppColors.success,
                         ),
@@ -240,7 +240,7 @@ class SettingsUpdateCard extends StatelessWidget {
                         title: 'Update Now (${latestUpdate!.displayVersion})',
                         icon: CupertinoIcons.arrow_down_circle_fill,
                         height: 44.h,
-                        fontSize: 13.5.sp,
+                        fontSize: 12.5.sp,
                         onPressed: onPreviewUpdate,
                       ),
                     ),
@@ -279,7 +279,7 @@ class SettingsUpdateCard extends StatelessWidget {
                   icon: CupertinoIcons.arrow_clockwise,
                   isLoading: isChecking,
                   height: 44.h,
-                  fontSize: 13.5.sp,
+                  fontSize: 12.5.sp,
                   onPressed: isChecking ? null : onCheckForUpdates,
                 ),
             ],

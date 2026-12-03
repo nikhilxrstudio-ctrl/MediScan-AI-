@@ -53,7 +53,7 @@ class SettingsActivePlanCard extends StatelessWidget {
               children: <Widget>[
                 CommonText(
                   'Current Plan Details',
-                  fontSize: 13.5.sp,
+                  fontSize: 12.5.sp,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
                   maxLines: 1,
@@ -61,7 +61,7 @@ class SettingsActivePlanCard extends StatelessWidget {
                 SizedBox(height: 2.h),
                 CommonText(
                   subtitle,
-                  fontSize: 12.sp,
+                  fontSize: 11.sp,
                   fontWeight: FontWeight.w500,
                   color: AppColors.success,
                   maxLines: 1,

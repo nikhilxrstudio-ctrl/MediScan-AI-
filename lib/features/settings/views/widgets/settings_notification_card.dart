@@ -35,7 +35,7 @@ class SettingsNotificationCard extends StatelessWidget {
       children: <Widget>[
         CommonText(
           'Notification Settings',
-          fontSize: 12.5.sp,
+          fontSize: 11.5.sp,
           fontWeight: FontWeight.w600,
         ),
         SizedBox(height: 8.h),
@@ -70,13 +70,13 @@ class SettingsNotificationCard extends StatelessWidget {
                   children: <Widget>[
                     CommonText(
                       'Allow Notifications',
-                      fontSize: 13.5.sp,
+                      fontSize: 12.5.sp,
                       fontWeight: FontWeight.w600,
                     ),
                     SizedBox(height: 2.h),
                     CommonText(
                       statusLabel,
-                      fontSize: 11.5.sp,
+                      fontSize: 11.sp,
                       color: statusColor,
                       fontWeight: FontWeight.w500,
                     ),

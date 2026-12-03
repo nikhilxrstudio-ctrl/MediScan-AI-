@@ -133,9 +133,7 @@ class _StripeCheckoutSheetState extends State<StripeCheckoutSheet> {
     final price = widget.tier.priceFor(widget.cycle);
 
     return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
-      ),
+      physics: const ClampingScrollPhysics(),
       child: Form(
         key: _formKey,
         child: Column(
@@ -472,9 +470,7 @@ class _StripeRestoreSheetState extends State<StripeRestoreSheet> {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
-      ),
+      physics: const ClampingScrollPhysics(),
       child: Form(
         key: _formKey,
         child: Column(

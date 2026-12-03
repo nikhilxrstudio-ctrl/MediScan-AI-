@@ -31,6 +31,7 @@ class StorageService extends GetxService {
   final String? _bundledApiKey;
   final DateTime Function() _nowProvider;
   SharedPreferences? _preferences;
+  final RxInt subscriptionVersion = 0.obs;
   String? _cachedGeminiApiKey;
   String? _quotaReportDateKey;
   int _quotaReportCount = 0;
@@ -129,18 +130,19 @@ class StorageService extends GetxService {
     return getDailyUsageQuota();
   }
 
-  /// Returns current daily report & medicine scan counts, automatically
-  /// refreshing counters to 0 whenever a new local day begins.
+  /// Returns current daily report & medicine scan counts scaled by active
+  /// subscription tier, automatically resetting counters at local midnight.
   DailyUsageQuota getDailyUsageQuota() {
     final now = _nowProvider().toLocal();
     if (_refreshQuotaIfNewDay(now)) {
       _persistDailyQuota();
     }
     final nextMidnight = DateTime(now.year, now.month, now.day + 1);
-    return DailyUsageQuota(
+    return DailyUsageQuota.forPlan(
       reportUsed: _quotaReportCount,
       medicineUsed: _quotaMedicineCount,
       nextResetAt: nextMidnight,
+      activePlanId: getProSubscriptionPlanId(),
     );
   }
 
@@ -276,8 +278,10 @@ class StorageService extends GetxService {
   }
 
   String getProSubscriptionPlanId() {
+    final prefs = _preferences;
+    if (prefs == null) return '';
     final planId =
-        (_prefs.getString(AppConstants.proSubscriptionPlanKey) ?? '').trim();
+        (prefs.getString(AppConstants.proSubscriptionPlanKey) ?? '').trim();
     if (planId.isEmpty) return '';
     final expiresAt = getProSubscriptionExpiresAt();
     if (expiresAt != null && !expiresAt.isAfter(_nowProvider())) {
@@ -286,12 +290,18 @@ class StorageService extends GetxService {
     return planId;
   }
 
-  Future<bool> setProSubscriptionPlanId(String? planId) {
+  Future<bool> setProSubscriptionPlanId(
+    String? planId, {
+    bool notify = true,
+  }) async {
     final normalized = planId?.trim() ?? '';
-    if (normalized.isEmpty) {
-      return _prefs.remove(AppConstants.proSubscriptionPlanKey);
+    final ok = normalized.isEmpty
+        ? await _prefs.remove(AppConstants.proSubscriptionPlanKey)
+        : await _prefs.setString(AppConstants.proSubscriptionPlanKey, normalized);
+    if (notify) {
+      subscriptionVersion.value++;
     }
-    return _prefs.setString(AppConstants.proSubscriptionPlanKey, normalized);
+    return ok;
   }
 
   bool isProActive() => getProSubscriptionPlanId().isNotEmpty;
@@ -315,7 +325,7 @@ class StorageService extends GetxService {
   }
 
   DateTime? getProSubscriptionExpiresAt() {
-    final ms = _prefs.getInt(AppConstants.proExpiresAtMsKey);
+    final ms = _preferences?.getInt(AppConstants.proExpiresAtMsKey);
     if (ms == null || ms <= 0) return null;
     return DateTime.fromMillisecondsSinceEpoch(ms);
   }
@@ -328,7 +338,7 @@ class StorageService extends GetxService {
     DateTime? startedAt,
     DateTime? expiresAt,
   }) async {
-    await setProSubscriptionPlanId(planId);
+    await setProSubscriptionPlanId(planId, notify: false);
     final normalizedSubId = subscriptionId?.trim() ?? '';
     if (normalizedSubId.isNotEmpty) {
       await _prefs.setString(AppConstants.proSubscriptionIdKey, normalizedSubId);
@@ -353,6 +363,7 @@ class StorageService extends GetxService {
         expiresAt.millisecondsSinceEpoch,
       );
     }
+    subscriptionVersion.value++;
   }
 
   Future<void> clearProSubscription() async {
@@ -362,5 +373,6 @@ class StorageService extends GetxService {
       _prefs.remove(AppConstants.proStartedAtMsKey),
       _prefs.remove(AppConstants.proExpiresAtMsKey),
     ]);
+    subscriptionVersion.value++;
   }
 }

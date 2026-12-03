@@ -18,22 +18,26 @@ class DailyScanLimitBottomSheet extends StatelessWidget {
     required this.mode,
     required this.quota,
     this.onSwitchToOtherMode,
+    this.onUpgrade,
   });
 
   final UploadScanMode mode;
   final DailyUsageQuota quota;
   final VoidCallback? onSwitchToOtherMode;
+  final VoidCallback? onUpgrade;
 
   static Future<void> show({
     required UploadScanMode mode,
     required DailyUsageQuota quota,
     VoidCallback? onSwitchToOtherMode,
+    VoidCallback? onUpgrade,
   }) {
     return CommonBottomSheet.show<void>(
       child: DailyScanLimitBottomSheet(
         mode: mode,
         quota: quota,
         onSwitchToOtherMode: onSwitchToOtherMode,
+        onUpgrade: onUpgrade,
       ),
     );
   }
@@ -134,10 +138,26 @@ class DailyScanLimitBottomSheet extends StatelessWidget {
           ),
         ),
         SizedBox(height: 18.h),
-        CommonButton(
-          title: 'Got It',
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        if (onUpgrade != null) ...<Widget>[
+          CommonButton(
+            title: 'Upgrade for More Scans',
+            icon: CupertinoIcons.sparkles,
+            onPressed: () {
+              Navigator.of(context).pop();
+              onUpgrade!();
+            },
+          ),
+          SizedBox(height: 10.h),
+          CommonButton(
+            title: 'Got It',
+            variant: CommonButtonVariant.secondary,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ] else
+          CommonButton(
+            title: 'Got It',
+            onPressed: () => Navigator.of(context).pop(),
+          ),
         if (otherHasRemaining && onSwitchToOtherMode != null) ...<Widget>[
           SizedBox(height: 10.h),
           CommonButton(

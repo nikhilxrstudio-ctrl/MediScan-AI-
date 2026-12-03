@@ -38,13 +38,13 @@ class HomeActionSection extends StatelessWidget {
               children: <Widget>[
                 Icon(
                   CupertinoIcons.sparkles,
-                  size: 13.sp,
+                  size: 12.sp,
                   color: AppColors.primary,
                 ),
                 SizedBox(width: 6.w),
                 CommonText(
                   'AI Medical Assistant',
-                  fontSize: 11.sp,
+                  fontSize: 10.sp,
                   fontWeight: FontWeight.w600,
                   color: AppColors.primary,
                 ),
@@ -54,16 +54,16 @@ class HomeActionSection extends StatelessWidget {
           SizedBox(height: 12.h),
           CommonText(
             'Analyze Reports & Medicines',
-            fontSize: 16.sp,
+            fontSize: 14.sp,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
           ),
           SizedBox(height: 6.h),
           CommonText(
             'Upload a prescription/lab report, or scan 2+ sides of a medicine pack for purpose, usage, area & side effects.',
-            fontSize: 12.5.sp,
+            fontSize: 11.sp,
             color: AppColors.textSecondary,
-            height: 1.45,
+            height: 1.4,
           ),
           SizedBox(height: 16.h),
           Row(
@@ -72,7 +72,8 @@ class HomeActionSection extends StatelessWidget {
                 child: CommonButton(
                   title: 'Upload Report',
                   svgIconPath: AssetConstants.icUploadMedia,
-                  fontSize: 12.5.sp,
+                  fontSize: 12.sp,
+                  height: 42.h,
                   horizontalPadding: 10.w,
                   onPressed: onUploadTap,
                 ),
@@ -83,14 +84,16 @@ class HomeActionSection extends StatelessWidget {
                     ? CommonButton(
                         title: 'Scan Medicine',
                         icon: CupertinoIcons.bandage,
-                        fontSize: 12.5.sp,
+                        fontSize: 12.sp,
+                        height: 42.h,
                         horizontalPadding: 10.w,
                         onPressed: onScanMedicineTap,
                       )
                     : CommonButton(
                         title: 'View History',
                         svgIconPath: AssetConstants.icHistory,
-                        fontSize: 12.5.sp,
+                        fontSize: 12.sp,
+                        height: 42.h,
                         horizontalPadding: 12.w,
                         variant: CommonButtonVariant.secondary,
                         onPressed: onHistoryTap,
@@ -103,7 +106,8 @@ class HomeActionSection extends StatelessWidget {
             CommonButton(
               title: 'View History',
               svgIconPath: AssetConstants.icHistory,
-              fontSize: 12.5.sp,
+              fontSize: 12.sp,
+              height: 42.h,
               horizontalPadding: 12.w,
               variant: CommonButtonVariant.secondary,
               onPressed: onHistoryTap,
