@@ -68,6 +68,20 @@ import UIKit
         }
       }
 
+    case "openExternalUrl":
+      let rawUrl = ((args?["url"] as? String) ?? "")
+        .trimmingCharacters(in: .whitespacesAndNewlines)
+      guard let url = URL(string: rawUrl),
+            url.scheme == "https" || url.scheme == "http" else {
+        result(false)
+        return
+      }
+      DispatchQueue.main.async {
+        UIApplication.shared.open(url, options: [:]) { opened in
+          result(opened)
+        }
+      }
+
     default:
       result(FlutterMethodNotImplemented)
     }

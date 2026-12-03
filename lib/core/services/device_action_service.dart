@@ -75,4 +75,29 @@ class DeviceActionService {
       return false;
     }
   }
+
+  /// Opens an external HTTP(S) URL in the device's default browser.
+  Future<bool> openExternalUrl(String rawUrl) async {
+    final uri = Uri.tryParse(rawUrl.trim());
+    if (uri == null || (uri.scheme != 'https' && uri.scheme != 'http')) {
+      return false;
+    }
+
+    try {
+      final launched = await _channel.invokeMethod<bool>(
+        'openExternalUrl',
+        <String, dynamic>{'url': uri.toString()},
+      );
+      return launched ?? false;
+    } on MissingPluginException {
+      return false;
+    } catch (error) {
+      AppLogger.error(
+        'Failed to open external URL',
+        tag: 'DeviceAction',
+        error: error,
+      );
+      return false;
+    }
+  }
 }

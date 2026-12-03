@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../common/enums/report_language.dart';
+import '../../core/config/ai_config.dart';
 import '../../core/network/api_exceptions.dart';
 import '../../core/services/storage_service.dart';
 import '../../core/utils/file_utils.dart';
@@ -47,6 +48,7 @@ class MedicalReportRepository {
   final Uuid _uuid;
   final List<MedicalReportModel> _fallbackReports = <MedicalReportModel>[];
   final RxInt reportsVersion = 0.obs;
+  final RxInt apiKeyVersion = 0.obs;
 
   ReportLanguage getSelectedReportLanguage() {
     return _storageService?.getReportLanguage() ?? ReportLanguage.english;
@@ -54,6 +56,32 @@ class MedicalReportRepository {
 
   Future<void> setSelectedReportLanguage(ReportLanguage language) async {
     await _storageService?.setReportLanguage(language);
+  }
+
+  bool hasConfiguredGeminiApiKey() {
+    final userKey = _storageService?.getUserGeminiApiKey();
+    return AiConfig.resolveApiKey(userKey).isNotEmpty;
+  }
+
+  bool hasUserGeminiApiKey() {
+    return _storageService?.hasUserGeminiApiKey() ?? false;
+  }
+
+  bool get hasBuiltInDeveloperApiKey => AiConfig.isConfigured;
+
+  String getMaskedUserGeminiApiKey() {
+    final userKey = _storageService?.getUserGeminiApiKey() ?? '';
+    return AiConfig.maskApiKey(userKey);
+  }
+
+  Future<void> saveUserGeminiApiKey(String apiKey) async {
+    await _storageService?.saveUserGeminiApiKey(apiKey);
+    apiKeyVersion.value++;
+  }
+
+  Future<void> clearUserGeminiApiKey() async {
+    await _storageService?.clearUserGeminiApiKey();
+    apiKeyVersion.value++;
   }
 
   /// Pre-AI duplicate check extracting recipe text & document region locally
@@ -124,6 +152,7 @@ class MedicalReportRepository {
         filePath: filePath,
         mimeType: mimeType,
         outputLanguage: targetLanguage,
+        apiKey: _storageService?.getUserGeminiApiKey(),
         onSendProgress: onUploadProgress,
         cancelToken: cancelToken,
       );

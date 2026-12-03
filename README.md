@@ -8,7 +8,7 @@
   <p>
     <a href="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/"><strong>Live Showcase Website</strong></a>
     &nbsp;&bull;&nbsp;
-    <a href="docs/downloads/MediScan-AI-v1.0.0.apk"><strong>Download Android APK (v1.0.0+1 &bull; 17.8 MB)</strong></a>
+    <a href="docs/downloads/MediScan-AI-v1.0.1.apk"><strong>Download Android APK (v1.0.1+2 &bull; 18.1 MB)</strong></a>
     &nbsp;&bull;&nbsp;
     <a href="CHANGELOG.md"><strong>Changelog</strong></a>
   </p>
@@ -91,17 +91,17 @@
 
 ---
 
-## Download & Release (`v1.0.0+1`)
+## Download & Release (`v1.0.1+2`)
 
 Download the compact, R8-optimized Android release APK (`arm64-v8a`):
 
 | Release Tag | Version | File | Size | SHA-256 |
 | :---: | :---: | --- | :---: | --- |
-| `v1.0.0+1` | `1.0.0+1` | [MediScan-AI-v1.0.0.apk](docs/downloads/MediScan-AI-v1.0.0.apk) | `17.8 MB` | `91d2a089ed5585034db1394478f272e228a555bf6311ba4c2dd2008b8e8f7bf8` |
+| `v1.0.1+2` | `1.0.1+2` | [MediScan-AI-v1.0.1.apk](docs/downloads/MediScan-AI-v1.0.1.apk) | `18.1 MB` | `c33bcebb36f7bcc9555a0152a841ecd01e2c5640c2feb6bff65c1aa594ca61c9` |
 
-- **Website Direct Download:** `https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediScan-AI-v1.0.0.apk`
+- **Website Direct Download:** `https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediScan-AI-v1.0.1.apk`
 - **Release Notes:** See [CHANGELOG.md](CHANGELOG.md) or the **Changelog** section on the showcase website.
-- **Note:** The public release APK is built without an embedded developer Gemini API key for security. Build from source with your own key (below) to run live Gemini API requests.
+- **Note:** The public release APK keeps the developer's Gemini API key private. Simply enter your own free Google Gemini API key once in **Settings -> Gemini API Key** (or when prompted on your first report scan) — it is encrypted on-device with `FlutterSecureStorage` and never shared publicly.
 
 ---
 
@@ -215,15 +215,15 @@ fvm flutter run --dart-define-from-file=.env.json
 
 ### 4. Versioning, Release Tagging & Small APK Build
 
-MediScan AI tracks app versions in `pubspec.yaml` using `MAJOR.MINOR.PATCH+BUILD` (starting at `1.0.0+1`) paired with Git tags (`v1.0.0+1`) and [CHANGELOG.md](CHANGELOG.md):
+MediScan AI tracks app versions in `pubspec.yaml` using `MAJOR.MINOR.PATCH+BUILD` (starting at `1.0.0+1`, currently `1.0.1+2`) paired with Git tags (e.g., `v1.0.1+2`) and [CHANGELOG.md](CHANGELOG.md):
 
 ```bash
 # Build compact arm64-v8a release APK (R8 shrunk, obfuscated, compressed native libs)
-fvm flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/debug_symbols --dart-define=GEMINI_API_KEY=your_gemini_api_key
+fvm flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/debug_symbols --dart-define=GEMINI_API_KEY=
 
 # Tag and push a release
-git tag -a v1.0.0+1 -m "Release v1.0.0+1"
-git push origin v1.0.0+1
+git tag -a v1.0.1+2 -m "Release v1.0.1+2"
+git push origin v1.0.1+2
 ```
 
 ---

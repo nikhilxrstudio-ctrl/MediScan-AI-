@@ -28,4 +28,22 @@ abstract final class AiConfig {
   );
 
   static bool get isConfigured => apiKey.trim().isNotEmpty;
+
+  /// Resolves the active Gemini API key, preferring a user-provided key stored
+  /// securely on-device before falling back to compile-time configuration.
+  static String resolveApiKey(String? userApiKey) {
+    final custom = userApiKey?.trim() ?? '';
+    if (custom.isNotEmpty) {
+      return custom;
+    }
+    return apiKey.trim();
+  }
+
+  /// Masks an API key for safe on-screen display (e.g. `AIza••••••wxyz`).
+  static String maskApiKey(String rawKey) {
+    final trimmed = rawKey.trim();
+    if (trimmed.isEmpty) return '';
+    if (trimmed.length <= 8) return '••••••••';
+    return '${trimmed.substring(0, 4)}••••••${trimmed.substring(trimmed.length - 4)}';
+  }
 }

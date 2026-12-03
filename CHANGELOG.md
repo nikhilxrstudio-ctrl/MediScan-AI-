@@ -6,6 +6,16 @@ The format follows Semantic Versioning (`MAJOR.MINOR.PATCH+BUILD`), matching `pu
 
 ---
 
+## [1.0.1+2] — 2026-12-03
+
+**Tag:** `v1.0.1+2` | **Android APK:** [`MediScan-AI-v1.0.1.apk`](docs/downloads/MediScan-AI-v1.0.1.apk) (`18.1 MB`, `arm64-v8a`)
+
+### Added
+- **In-App Encrypted Gemini API Key Setup:** Public APK users can now enter and manage their own personal Google Gemini API key directly in Settings or automatically when scanning a report (`GeminiApiKeyBottomSheet` backed by `FlutterSecureStorage`).
+- **Google AI Studio Shortcut & Auto-Resume Flow:** Added native browser launch for creating a free Gemini API key and automatic retry/resume of pending report analysis right after saving or updating a key, without exposing or bundling developer API keys in public builds.
+
+---
+
 ## [1.0.0+1] — 2026-12-02
 
 **Tag:** `v1.0.0+1` | **Android APK:** [`MediScan-AI-v1.0.0.apk`](docs/downloads/MediScan-AI-v1.0.0.apk) (`17.8 MB`, `arm64-v8a`)

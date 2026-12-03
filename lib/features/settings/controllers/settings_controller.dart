@@ -46,8 +46,12 @@ class SettingsController extends GetxController
   final RxBool isUpdatingNotification = false.obs;
   final Rx<AppStatus> reportsStatus = AppStatus.initial.obs;
   final RxList<MedicalReportModel> reports = <MedicalReportModel>[].obs;
+  final RxBool hasUserApiKey = false.obs;
+  final RxBool hasConfiguredApiKey = false.obs;
+  final RxString maskedApiKey = ''.obs;
 
   Worker? _reportsWorker;
+  Worker? _apiKeyWorker;
 
   bool get isNotificationGranted =>
       notificationState.value == NotificationPermissionUiState.granted &&
@@ -61,8 +65,10 @@ class SettingsController extends GetxController
     selectedLanguage.value = _repository.getSelectedReportLanguage();
     isMutedInApp.value = _resolveNotificationService()?.isMutedByUser ?? false;
     syncNotificationPermission();
+    _syncApiKeyState();
     loadReports();
     _reportsWorker = ever<int>(_repository.reportsVersion, (_) => loadReports());
+    _apiKeyWorker = ever<int>(_repository.apiKeyVersion, (_) => _syncApiKeyState());
   }
 
   @override
@@ -77,7 +83,24 @@ class SettingsController extends GetxController
     WidgetsBinding.instance.removeObserver(this);
     disposeScrollCollapse();
     _reportsWorker?.dispose();
+    _apiKeyWorker?.dispose();
     super.onClose();
+  }
+
+  void _syncApiKeyState() {
+    hasUserApiKey.value = _repository.hasUserGeminiApiKey();
+    hasConfiguredApiKey.value = _repository.hasConfiguredGeminiApiKey();
+    maskedApiKey.value = _repository.getMaskedUserGeminiApiKey();
+  }
+
+  Future<void> saveGeminiApiKey(String apiKey) async {
+    await _repository.saveUserGeminiApiKey(apiKey);
+    _syncApiKeyState();
+  }
+
+  Future<void> clearGeminiApiKey() async {
+    await _repository.clearUserGeminiApiKey();
+    _syncApiKeyState();
   }
 
   Future<void> selectLanguage(ReportLanguage language) async {

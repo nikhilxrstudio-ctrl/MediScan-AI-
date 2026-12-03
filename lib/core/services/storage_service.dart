@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,7 +8,7 @@ import '../constants/app_constants.dart';
 import '../utils/logger.dart';
 
 /// Centralized local persistence wrapper for non-sensitive preferences and
-/// encrypted secure key-value storage.
+/// encrypted key-value storage.
 class StorageService extends GetxService {
   StorageService({
     FlutterSecureStorage? secureStorage,
@@ -19,9 +20,11 @@ class StorageService extends GetxService {
 
   final FlutterSecureStorage _secureStorage;
   SharedPreferences? _preferences;
+  String? _cachedGeminiApiKey;
 
   Future<StorageService> init() async {
     _preferences = await SharedPreferences.getInstance();
+    await loadUserGeminiApiKey();
     AppLogger.info('StorageService initialized', tag: 'Storage');
     return this;
   }
@@ -57,7 +60,45 @@ class StorageService extends GetxService {
 
   Future<void> clearAll() async {
     await _prefs.clear();
+    _cachedGeminiApiKey = null;
     await _secureStorage.deleteAll();
+  }
+
+  /// Loads any user-supplied Gemini API key from encrypted storage into memory.
+  Future<String> loadUserGeminiApiKey() async {
+    try {
+      final stored = await _secureStorage.read(
+        key: AppConstants.geminiApiKeySecureKey,
+      );
+      _cachedGeminiApiKey = stored?.trim();
+    } on MissingPluginException {
+      _cachedGeminiApiKey = null;
+    } on PlatformException {
+      _cachedGeminiApiKey = null;
+    }
+    return _cachedGeminiApiKey ?? '';
+  }
+
+  String getUserGeminiApiKey() => _cachedGeminiApiKey?.trim() ?? '';
+
+  bool hasUserGeminiApiKey() => getUserGeminiApiKey().isNotEmpty;
+
+  Future<void> saveUserGeminiApiKey(String apiKey) async {
+    final trimmed = apiKey.trim();
+    if (trimmed.isEmpty) {
+      await clearUserGeminiApiKey();
+      return;
+    }
+    await _secureStorage.write(
+      key: AppConstants.geminiApiKeySecureKey,
+      value: trimmed,
+    );
+    _cachedGeminiApiKey = trimmed;
+  }
+
+  Future<void> clearUserGeminiApiKey() async {
+    _cachedGeminiApiKey = null;
+    await _secureStorage.delete(key: AppConstants.geminiApiKeySecureKey);
   }
 
   ReportLanguage getReportLanguage() {

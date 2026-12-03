@@ -32,10 +32,12 @@ class AiService {
     required String filePath,
     required String mimeType,
     ReportLanguage outputLanguage = ReportLanguage.english,
+    String? apiKey,
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
   }) async {
-    if (!AiConfig.isConfigured) {
+    final effectiveApiKey = AiConfig.resolveApiKey(apiKey);
+    if (effectiveApiKey.isEmpty) {
       throw const ConfigurationException();
     }
 
@@ -56,7 +58,7 @@ class AiService {
       ApiConstants.generateContentPath(AiConfig.modelName),
       data: requestBody,
       headers: <String, dynamic>{
-        'x-goog-api-key': AiConfig.apiKey,
+        'x-goog-api-key': effectiveApiKey,
       },
       onSendProgress: onSendProgress,
       cancelToken: cancelToken,

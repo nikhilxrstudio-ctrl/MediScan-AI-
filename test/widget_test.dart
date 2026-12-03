@@ -13,6 +13,8 @@ import 'package:mediscan_ai/common/enums/document_type.dart';
 import 'package:mediscan_ai/common/enums/report_language.dart';
 import 'package:mediscan_ai/common/widgets/common_button.dart';
 import 'package:mediscan_ai/common/widgets/common_card.dart';
+import 'package:mediscan_ai/common/widgets/gemini_api_key_bottom_sheet.dart';
+import 'package:mediscan_ai/core/config/ai_config.dart';
 import 'package:mediscan_ai/core/constants/api_constants.dart';
 import 'package:mediscan_ai/core/constants/app_constants.dart';
 import 'package:mediscan_ai/core/constants/medical_analysis_prompt.dart';
@@ -21,6 +23,7 @@ import 'package:mediscan_ai/core/database/database_migrations.dart';
 import 'package:mediscan_ai/core/network/api_client.dart';
 import 'package:mediscan_ai/core/network/api_exceptions.dart';
 import 'package:mediscan_ai/core/services/device_action_service.dart';
+import 'package:mediscan_ai/core/services/notification_service.dart';
 import 'package:mediscan_ai/core/utils/checkup_date_utils.dart';
 import 'package:mediscan_ai/core/utils/duplicate_matcher.dart';
 import 'package:mediscan_ai/core/utils/file_utils.dart';
@@ -41,7 +44,9 @@ import 'package:mediscan_ai/features/notification_permission/views/notification_
 import 'package:mediscan_ai/features/onboarding/controllers/onboarding_controller.dart';
 import 'package:mediscan_ai/features/onboarding/views/onboarding_screen.dart';
 import 'package:mediscan_ai/features/settings/controllers/settings_controller.dart';
+import 'package:mediscan_ai/features/settings/views/widgets/settings_api_key_card.dart';
 import 'package:mediscan_ai/features/settings/views/widgets/settings_notification_card.dart';
+import 'package:mediscan_ai/features/upload/controllers/upload_controller.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 void main() {
@@ -960,4 +965,259 @@ void main() {
       analysisController.onClose();
     },
   );
+
+  test('AiConfig resolves user key priority and masks sensitive values', () {
+    expect(
+      AiConfig.resolveApiKey('  AIzaUserCustomKey1234567890  '),
+      'AIzaUserCustomKey1234567890',
+    );
+    expect(AiConfig.resolveApiKey('   '), AiConfig.apiKey.trim());
+    expect(AiConfig.maskApiKey('AIzaSyD-1234567890-WXYZ'), 'AIza••••••WXYZ');
+    expect(AiConfig.maskApiKey('shortkey'), '••••••••');
+    expect(AiConfig.maskApiKey('   '), '');
+  });
+
+  testWidgets('SettingsApiKeyCard renders configured, built-in, and missing states', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: AppConstants.designSize,
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: Column(
+              children: <Widget>[
+                SettingsApiKeyCard(
+                  hasUserKey: false,
+                  hasConfiguredKey: false,
+                  maskedKey: '',
+                  onTap: () {},
+                ),
+                SettingsApiKeyCard(
+                  hasUserKey: false,
+                  hasConfiguredKey: true,
+                  maskedKey: '',
+                  onTap: () {},
+                ),
+                SettingsApiKeyCard(
+                  hasUserKey: true,
+                  hasConfiguredKey: true,
+                  maskedKey: 'AIza••••••••WXYZ',
+                  onTap: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Not configured — tap to add API key'), findsOneWidget);
+    expect(find.text('Using built-in developer key'), findsOneWidget);
+    expect(find.text('Custom key saved (AIza••••••••WXYZ)'), findsOneWidget);
+  });
+
+  testWidgets('GeminiApiKeyBottomSheet validates and saves trimmed API key', (
+    tester,
+  ) async {
+    var savedKey = '';
+    var openedStudio = false;
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: AppConstants.designSize,
+        builder: (_, _) => GetMaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: GeminiApiKeyBottomSheet(
+              onSaveKey: (key) async => savedKey = key,
+              onOpenAiStudio: () async => openedStudio = true,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Save & Continue'));
+    await tester.pump();
+    expect(find.text('Please enter your Gemini API key.'), findsOneWidget);
+    expect(savedKey, isEmpty);
+
+    await tester.enterText(find.byType(TextFormField), '  short  ');
+    await tester.tap(find.text('Save & Continue'));
+    await tester.pump();
+    expect(
+      find.text('Enter a valid Gemini API key without spaces.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Get a free Gemini API key in Google AI Studio'));
+    await tester.pump();
+    expect(openedStudio, isTrue);
+
+    await tester.enterText(
+      find.byType(TextFormField),
+      '  AIzaSyTestCustomGeminiKey123456  ',
+    );
+    await tester.tap(find.text('Save & Continue'));
+    await tester.pumpAndSettle();
+    expect(savedKey, 'AIzaSyTestCustomGeminiKey123456');
+  });
+
+  test(
+    'UploadController prompts for missing API key, retries on auth failure, and resumes analysis',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      Get.testMode = true;
+      final tempDir = await Directory.systemTemp.createTemp('mediscan_upload_');
+      final sampleImage = File('${tempDir.path}/sample_rx.png');
+      final canvas = img.Image(width: 8, height: 8);
+      img.fill(canvas, color: img.ColorRgb8(245, 240, 255));
+      await sampleImage.writeAsBytes(img.encodePng(canvas));
+
+      try {
+        final repo = _FakeUploadApiKeyRepository(
+          initialHasKey: false,
+          failFirstWithUnauthorized: true,
+        );
+        final notifications = _FakeUploadNotificationService();
+        final controller = UploadController(
+          repository: repo,
+          notificationService: notifications,
+        );
+        controller.selectedFilePath.value = sampleImage.path;
+
+        // 1. User dismisses API key prompt -> returns cleanly without failing.
+        var promptCount = 0;
+        await controller.analyzeReport(
+          onApiKeyRequired: ({reason}) async {
+            promptCount++;
+            return false;
+          },
+        );
+        expect(promptCount, 1);
+        expect(controller.status.value, AppStatus.initial);
+        expect(repo.analyzeCalls, 0);
+
+        // 2. User provides a key on prompt -> hits UnauthorizedException once ->
+        // re-prompts with error reason -> saves new key -> analysis completes.
+        String? capturedReason;
+        await controller.analyzeReport(
+          onApiKeyRequired: ({reason}) async {
+            promptCount++;
+            capturedReason = reason;
+            await repo.saveUserGeminiApiKey(
+              reason == null
+                  ? 'AIzaSyFirstInvalidKey1234567890'
+                  : 'AIzaSyValidUpdatedKey1234567890',
+            );
+            return true;
+          },
+        );
+
+        expect(promptCount, 3);
+        expect(capturedReason, contains('Invalid key'));
+        expect(repo.analyzeCalls, 2);
+        expect(controller.status.value, AppStatus.success);
+        expect(notifications.completedCount, 1);
+      } finally {
+        Get.reset();
+        await tempDir.delete(recursive: true);
+      }
+    },
+  );
+}
+
+class _FakeUploadNotificationService extends NotificationService {
+  int completedCount = 0;
+
+  @override
+  Future<bool> ensurePermission() async => true;
+
+  @override
+  Future<void> showAnalysisCompletedNotification({
+    required String reportTitle,
+    String? reportId,
+  }) async {
+    completedCount++;
+  }
+
+  @override
+  Future<void> showAnalysisFailedNotification({required String reason}) async {}
+}
+
+class _FakeUploadApiKeyRepository extends MedicalReportRepository {
+  _FakeUploadApiKeyRepository({
+    required bool initialHasKey,
+    this.failFirstWithUnauthorized = false,
+  }) : _hasKey = initialHasKey,
+       super(
+         aiService: AiService(apiClient: ApiClient()),
+         documentExtractionService: DocumentExtractionService(),
+       );
+
+  bool _hasKey;
+  bool failFirstWithUnauthorized;
+  int analyzeCalls = 0;
+  String _storedKey = '';
+
+  @override
+  bool hasConfiguredGeminiApiKey() => _hasKey;
+
+  @override
+  bool hasUserGeminiApiKey() => _storedKey.isNotEmpty;
+
+  @override
+  String getMaskedUserGeminiApiKey() => AiConfig.maskApiKey(_storedKey);
+
+  @override
+  Future<void> saveUserGeminiApiKey(String apiKey) async {
+    _storedKey = apiKey.trim();
+    _hasKey = _storedKey.isNotEmpty;
+  }
+
+  @override
+  Future<void> clearUserGeminiApiKey() async {
+    _storedKey = '';
+    _hasKey = false;
+  }
+
+  @override
+  Future<MedicalReportModel?> findExistingReportForFile({
+    required String filePath,
+    ReportLanguage? outputLanguage,
+  }) async {
+    return null;
+  }
+
+  @override
+  Future<AnalyzeDocumentOutcome> analyzeDocumentWithDuplicateCheck({
+    required String filePath,
+    ReportLanguage? outputLanguage,
+    ProgressCallback? onUploadProgress,
+    CancelToken? cancelToken,
+  }) async {
+    analyzeCalls++;
+    if (failFirstWithUnauthorized) {
+      failFirstWithUnauthorized = false;
+      throw UnauthorizedException(message: 'Invalid key — check Gemini API key');
+    }
+
+    final report = MedicalReportModel(
+      id: 'fake-report-1',
+      fileName: 'sample_rx.png',
+      mimeType: 'image/png',
+      fileSizeBytes: 120,
+      localFilePath: filePath,
+      createdAt: DateTime(2026, 12, 3),
+      analysis: const AiAnalysisModel(
+        documentType: DocumentType.prescription,
+        documentSummary: 'OK',
+      ),
+    );
+    return AnalyzeDocumentOutcome(report: report, isDuplicate: false);
+  }
 }

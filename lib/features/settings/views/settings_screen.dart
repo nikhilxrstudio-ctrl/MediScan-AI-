@@ -7,8 +7,10 @@ import '../../../app/theme/app_dimensions.dart';
 import '../../../common/enums/notification_permission_state.dart';
 import '../../../common/widgets/common_app_bar.dart';
 import '../../../common/widgets/common_top_backdrop.dart';
+import '../../../common/widgets/gemini_api_key_bottom_sheet.dart';
 import '../../../common/widgets/notification_prompt_bottom_sheet.dart';
 import '../controllers/settings_controller.dart';
+import 'widgets/settings_api_key_card.dart';
 import 'widgets/settings_history_section.dart';
 import 'widgets/settings_language_card.dart';
 import 'widgets/settings_notification_card.dart';
@@ -81,6 +83,15 @@ class SettingsScreen extends GetView<SettingsController> {
                 ),
                 SizedBox(height: 16.h),
                 Obx(
+                  () => SettingsApiKeyCard(
+                    hasUserKey: controller.hasUserApiKey.value,
+                    hasConfiguredKey: controller.hasConfiguredApiKey.value,
+                    maskedKey: controller.maskedApiKey.value,
+                    onTap: _openApiKeySheet,
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                Obx(
                   () => SettingsHistorySection(
                     status: controller.reportsStatus.value,
                     reportCount: controller.reports.length,
@@ -92,6 +103,17 @@ class SettingsScreen extends GetView<SettingsController> {
           ),
         ),
       ),
+    );
+  }
+
+  Future<void> _openApiKeySheet() {
+    return GeminiApiKeyBottomSheet.show(
+      hasUserKey: controller.hasUserApiKey.value,
+      maskedCurrentKey: controller.maskedApiKey.value,
+      onSaveKey: controller.saveGeminiApiKey,
+      onClearKey: controller.hasUserApiKey.value
+          ? controller.clearGeminiApiKey
+          : null,
     );
   }
 }

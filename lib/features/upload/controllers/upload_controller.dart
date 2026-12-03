@@ -99,8 +99,18 @@ class UploadController extends GetxController with ScrollCollapseMixin {
     }
   }
 
+  bool get hasUserGeminiApiKey => _repository.hasUserGeminiApiKey();
+
+  String get maskedGeminiApiKey => _repository.getMaskedUserGeminiApiKey();
+
+  Future<void> saveGeminiApiKey(String apiKey) =>
+      _repository.saveUserGeminiApiKey(apiKey);
+
+  Future<void> clearGeminiApiKey() => _repository.clearUserGeminiApiKey();
+
   Future<void> analyzeReport({
     ValueChanged<MedicalReportModel>? onDuplicateFound,
+    Future<bool> Function({String? reason})? onApiKeyRequired,
   }) async {
     if (status.value.isLoading) {
       return;
@@ -130,6 +140,16 @@ class UploadController extends GetxController with ScrollCollapseMixin {
         return;
       }
 
+      if (onApiKeyRequired != null &&
+          !_repository.hasConfiguredGeminiApiKey()) {
+        status.value = AppStatus.initial;
+        final configured = await onApiKeyRequired();
+        if (!configured) {
+          return;
+        }
+        status.value = AppStatus.loading;
+      }
+
       await _notificationService.ensurePermission();
 
       final outcome = await _repository.analyzeDocumentWithDuplicateCheck(
@@ -157,6 +177,18 @@ class UploadController extends GetxController with ScrollCollapseMixin {
 
       Get.toNamed<void>(AppRoutes.analysis, arguments: report);
     } on ApiException catch (e) {
+      if (onApiKeyRequired != null &&
+          (e is ConfigurationException || e is UnauthorizedException)) {
+        status.value = AppStatus.initial;
+        final updated = await onApiKeyRequired(reason: e.message);
+        if (updated) {
+          await analyzeReport(
+            onDuplicateFound: onDuplicateFound,
+            onApiKeyRequired: onApiKeyRequired,
+          );
+          return;
+        }
+      }
       errorMessage.value = e.message;
       status.value = AppStatus.error;
       await _notificationService.showAnalysisFailedNotification(

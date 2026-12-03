@@ -54,6 +54,16 @@ class MainActivity : FlutterActivity() {
                     result.success(launchDialer(phoneNumber))
                 }
 
+                "openExternalUrl" -> {
+                    val url = call.argument<String>("url").orEmpty().trim()
+                    if (!url.startsWith("https://") && !url.startsWith("http://")) {
+                        result.success(false)
+                        return@setMethodCallHandler
+                    }
+
+                    result.success(tryStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))))
+                }
+
                 else -> result.notImplemented()
             }
         }
