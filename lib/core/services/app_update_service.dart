@@ -58,19 +58,7 @@ class AppUpdateService {
   /// Fetches the live release manifest and checks if a newer version exists.
   Future<AppUpdateCheckResult> checkForUpdates() async {
     final installed = await getInstalledAppInfo();
-    final response = await _dio.get<dynamic>(
-      _manifestUrl,
-      queryParameters: <String, dynamic>{
-        't': DateTime.now().millisecondsSinceEpoch,
-      },
-      options: Options(
-        responseType: ResponseType.json,
-        headers: const <String, String>{
-          'Cache-Control': 'no-cache',
-          'Pragma': 'no-cache',
-        },
-      ),
-    );
+    final response = await _fetchManifestResponse();
 
     final rawData = response.data;
     final Map<String, dynamic> map;
@@ -103,6 +91,40 @@ class AppUpdateService {
       latest: latest,
       isUpdateAvailable: isNewer,
     );
+  }
+
+  Future<Response<dynamic>> _fetchManifestResponse() async {
+    final options = Options(
+      responseType: ResponseType.json,
+      headers: const <String, String>{
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
+      },
+    );
+    final query = <String, dynamic>{
+      't': DateTime.now().millisecondsSinceEpoch,
+    };
+
+    try {
+      return await _dio.get<dynamic>(
+        _manifestUrl,
+        queryParameters: query,
+        options: options,
+      );
+    } on DioException catch (primaryError) {
+      if (_manifestUrl != AppConstants.versionManifestUrl) {
+        rethrow;
+      }
+      AppLogger.warning(
+        'Primary manifest fetch failed ($primaryError), trying raw fallback.',
+        tag: 'AppUpdate',
+      );
+      return _dio.get<dynamic>(
+        AppConstants.fallbackVersionManifestUrl,
+        queryParameters: query,
+        options: options,
+      );
+    }
   }
 
   /// Downloads the target APK into the FileProvider cache folder and returns its

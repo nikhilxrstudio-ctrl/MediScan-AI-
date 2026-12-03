@@ -97,7 +97,7 @@ Download the compact, R8-optimized Android release APK (`arm64-v8a`, zero embedd
 
 | Release Tag | Version | File | Size | SHA-256 |
 | :---: | :---: | --- | :---: | --- |
-| `v1.0.6+7` | `1.0.6+7` | [MediVault-AI-v1.0.6.apk](docs/downloads/MediVault-AI-v1.0.6.apk) | `17.9 MB` | `99aadd76a52975241321dd9f20c735a8cd1e502822fbd6c20bbe5513eabc5cd6` |
+| `v1.0.6+7` | `1.0.6+7` | [MediVault-AI-v1.0.6.apk](docs/downloads/MediVault-AI-v1.0.6.apk) | `17.9 MB` | `ccdcda3679920a7a231681bf641086c23043bd465746ca5b31ab19d9f2ce2731` |
 
 - **Website Direct Download:** `https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediVault-AI-v1.0.6.apk`
 - **Live Update Manifest:** `https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/version.json` (used by **Settings -> Check for Updates** & in-app APK updater)

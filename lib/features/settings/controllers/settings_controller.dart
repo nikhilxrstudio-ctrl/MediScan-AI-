@@ -188,7 +188,6 @@ class SettingsController extends GetxController
           statusMessage: updateSheetStatusMessage.value,
           onPrimaryAction: startInAppUpdate,
           onCancelDownload: cancelInAppUpdateDownload,
-          onOpenWebsite: openUpdateWebsite,
         ),
       ),
     );
@@ -242,12 +241,12 @@ class SettingsController extends GetxController
       AppLogger.warning('Update download failed: $error', tag: 'AppUpdate');
       updateStage.value = AppUpdateInstallStage.error;
       updateSheetStatusMessage.value =
-          'Download failed. Check your connection and try again or open the website.';
+          'Download failed. Please check your internet connection and tap Retry In-App Update.';
     } catch (error) {
       AppLogger.warning('In-app update failed: $error', tag: 'AppUpdate');
       updateStage.value = AppUpdateInstallStage.error;
       updateSheetStatusMessage.value =
-          'Unable to complete in-app update ($error). You can download from the website instead.';
+          'Unable to complete in-app update ($error). Please tap Retry In-App Update.';
     } finally {
       if (identical(_downloadCancelToken, cancelToken)) {
         _downloadCancelToken = null;
@@ -272,11 +271,11 @@ class SettingsController extends GetxController
       case ApkInstallResult.unsupported:
         updateStage.value = AppUpdateInstallStage.error;
         updateSheetStatusMessage.value =
-            'Direct APK install is supported on Android devices. Use the website download link below.';
+            'Direct APK install is supported on Android devices only.';
       case ApkInstallResult.failed:
         updateStage.value = AppUpdateInstallStage.error;
         updateSheetStatusMessage.value =
-            'Could not launch the Android installer. Please tap Retry or open the website.';
+            'Could not launch the Android installer. Please tap Retry In-App Update.';
     }
   }
 

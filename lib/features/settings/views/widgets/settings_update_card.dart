@@ -114,7 +114,9 @@ class SettingsUpdateCard extends StatelessWidget {
                   color: AppColors.textSecondary,
                 ),
               ],
-              if (!isChecking && latestUpdate != null) ...<Widget>[
+              if (!isChecking &&
+                  isUpdateAvailable &&
+                  latestUpdate != null) ...<Widget>[
                 SizedBox(height: 12.h),
                 InkWell(
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
@@ -122,16 +124,12 @@ class SettingsUpdateCard extends StatelessWidget {
                   child: Container(
                     padding: EdgeInsets.all(11.w),
                     decoration: BoxDecoration(
-                      color: isUpdateAvailable
-                          ? AppColors.primaryTint.withValues(alpha: 0.72)
-                          : AppColors.background,
+                      color: AppColors.primaryTint.withValues(alpha: 0.72),
                       borderRadius: BorderRadius.circular(
                         AppDimensions.radiusMd,
                       ),
                       border: Border.all(
-                        color: isUpdateAvailable
-                            ? AppColors.primary.withValues(alpha: 0.28)
-                            : AppColors.border,
+                        color: AppColors.primary.withValues(alpha: 0.28),
                       ),
                     ),
                     child: Row(
@@ -141,9 +139,7 @@ class SettingsUpdateCard extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               CommonText(
-                                isUpdateAvailable
-                                    ? 'Update Ready: ${latestUpdate!.versionTitle}'
-                                    : 'Latest Preview: ${latestUpdate!.versionTitle}',
+                                'Update Available: ${latestUpdate!.versionTitle}',
                                 fontSize: 12.5.sp,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.textPrimary,
@@ -162,7 +158,7 @@ class SettingsUpdateCard extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             CommonText(
-                              isUpdateAvailable ? 'Update' : 'Preview',
+                              'Update',
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w600,
                               color: AppColors.primary,
@@ -177,6 +173,41 @@ class SettingsUpdateCard extends StatelessWidget {
                         ),
                       ],
                     ),
+                  ),
+                ),
+              ] else if (!isChecking && hasChecked) ...<Widget>[
+                SizedBox(height: 12.h),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 11.w,
+                    vertical: 9.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.successTint,
+                    borderRadius: BorderRadius.circular(
+                      AppDimensions.radiusMd,
+                    ),
+                    border: Border.all(
+                      color: AppColors.success.withValues(alpha: 0.28),
+                    ),
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        CupertinoIcons.checkmark_seal_fill,
+                        size: 16.sp,
+                        color: AppColors.success,
+                      ),
+                      SizedBox(width: 8.w),
+                      Expanded(
+                        child: CommonText(
+                          'All up to date • $installedVersionLabel',
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.success,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -206,7 +237,7 @@ class SettingsUpdateCard extends StatelessWidget {
                   children: <Widget>[
                     Expanded(
                       child: CommonButton(
-                        title: 'Update (${latestUpdate!.displayVersion})',
+                        title: 'Update Now (${latestUpdate!.displayVersion})',
                         icon: CupertinoIcons.arrow_down_circle_fill,
                         height: 44.h,
                         fontSize: 13.5.sp,
@@ -314,7 +345,7 @@ class _StatusPill extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppDimensions.radiusPill),
         ),
         child: CommonText(
-          'Up to date',
+          'All up to date',
           fontSize: 11.sp,
           fontWeight: FontWeight.w600,
           color: AppColors.success,

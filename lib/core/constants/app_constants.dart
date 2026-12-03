@@ -39,9 +39,11 @@ abstract final class AppConstants {
   static const int dailyReportScanLimit = 3;
   static const int dailyMedicineScanLimit = 5;
 
-  /// Hosted app release manifest & fallback download page for in-app updates.
+  /// Hosted app release manifest & fallback raw manifest for in-app updates.
   static const String versionManifestUrl =
       'https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/version.json';
+  static const String fallbackVersionManifestUrl =
+      'https://raw.githubusercontent.com/nikhilxrstudio-ctrl/MediScan-AI-/main/docs/version.json';
   static const String fallbackWebsiteDownloadUrl =
       'https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#download';
   static const String defaultVersionName = '1.0.6';

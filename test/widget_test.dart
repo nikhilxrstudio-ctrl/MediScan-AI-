@@ -1676,7 +1676,7 @@ void main() {
   );
 
   testWidgets(
-    'SettingsUpdateCard and AppUpdateBottomSheet render checking, available, and progress states',
+    'SettingsUpdateCard and AppUpdateBottomSheet render up-to-date, available, and in-app download progress states',
     (tester) async {
       const update = AppUpdateInfo(
         latestVersion: '1.0.6',
@@ -1701,6 +1701,15 @@ void main() {
                 child: Column(
                   children: <Widget>[
                     SettingsUpdateCard(
+                      installedVersionLabel: 'v1.0.6 (7)',
+                      isChecking: false,
+                      hasChecked: true,
+                      isUpdateAvailable: false,
+                      latestUpdate: update,
+                      onCheckForUpdates: () {},
+                      onPreviewUpdate: () {},
+                    ),
+                    SettingsUpdateCard(
                       installedVersionLabel: 'v1.0.5 (6)',
                       isChecking: false,
                       hasChecked: true,
@@ -1719,7 +1728,6 @@ void main() {
                       totalBytes: 19922944,
                       onPrimaryAction: () {},
                       onCancelDownload: () {},
-                      onOpenWebsite: () {},
                     ),
                   ],
                 ),
@@ -1730,12 +1738,13 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('App Updates'), findsOneWidget);
+      expect(find.text('All up to date • v1.0.6 (7)'), findsOneWidget);
       expect(find.text('v1.0.6 New'), findsOneWidget);
-      expect(find.text('Update Ready: MediVault AI v1.0.6'), findsOneWidget);
+      expect(find.text('Update Available: MediVault AI v1.0.6'), findsOneWidget);
       expect(find.text('What’s New in MediVault AI v1.0.6'), findsOneWidget);
       expect(find.text('50%'), findsOneWidget);
       expect(find.text('Cancel Download'), findsOneWidget);
+      expect(find.text('Open Download Page in Browser'), findsNothing);
     },
   );
 }

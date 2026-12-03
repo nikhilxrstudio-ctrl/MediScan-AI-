@@ -18,7 +18,7 @@ enum AppUpdateInstallStage {
   error,
 }
 
-/// Interactive bottom sheet showing the latest version preview, release notes,
+/// Interactive bottom sheet showing the new version name, release notes,
 /// live APK download progress, and direct Android in-app installation CTA.
 class AppUpdateBottomSheet extends StatelessWidget {
   const AppUpdateBottomSheet({
@@ -33,7 +33,6 @@ class AppUpdateBottomSheet extends StatelessWidget {
     this.statusMessage,
     required this.onPrimaryAction,
     required this.onCancelDownload,
-    required this.onOpenWebsite,
     this.onClose,
   });
 
@@ -47,7 +46,6 @@ class AppUpdateBottomSheet extends StatelessWidget {
   final String? statusMessage;
   final VoidCallback onPrimaryAction;
   final VoidCallback onCancelDownload;
-  final VoidCallback onOpenWebsite;
   final VoidCallback? onClose;
 
   static Future<void> show({
@@ -55,7 +53,7 @@ class AppUpdateBottomSheet extends StatelessWidget {
     bool isDismissible = true,
   }) {
     return CommonBottomSheet.show<void>(
-      title: 'App Update & Version Preview',
+      title: 'Update Available',
       isDismissible: isDismissible,
       enableDrag: isDismissible,
       child: builder(),
@@ -217,16 +215,6 @@ class AppUpdateBottomSheet extends StatelessWidget {
               icon: CupertinoIcons.check_mark_circled_solid,
               onPressed: onClose ?? () => Navigator.of(context).maybePop(),
             ),
-          SizedBox(height: 10.h),
-          CommonButton(
-            title: 'Open Download Page in Browser',
-            variant: CommonButtonVariant.secondary,
-            icon: CupertinoIcons.globe,
-            height: 44.h,
-            onPressed: stage == AppUpdateInstallStage.downloading
-                ? null
-                : onOpenWebsite,
-          ),
         ],
       ),
     );
