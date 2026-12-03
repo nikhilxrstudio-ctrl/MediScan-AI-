@@ -81,4 +81,29 @@
       if (e.key === 'Escape') closeMenu();
     });
   }
+
+  var scrollTopBtn = document.querySelector('.scroll-top-btn');
+  if (!scrollTopBtn && document.body) {
+    scrollTopBtn = document.createElement('button');
+    scrollTopBtn.type = 'button';
+    scrollTopBtn.className = 'scroll-top-btn';
+    scrollTopBtn.setAttribute('aria-label', 'Back to top');
+    scrollTopBtn.setAttribute('title', 'Back to top');
+    scrollTopBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<line x1="12" y1="19" x2="12" y2="5" />' +
+      '<polyline points="5 12 12 5 19 12" />' +
+      '</svg>';
+    document.body.appendChild(scrollTopBtn);
+  }
+  if (scrollTopBtn) {
+    function syncScrollTopBtn() {
+      scrollTopBtn.classList.toggle('is-visible', window.scrollY > 420);
+    }
+    syncScrollTopBtn();
+    window.addEventListener('scroll', syncScrollTopBtn, { passive: true });
+    scrollTopBtn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
 })();
