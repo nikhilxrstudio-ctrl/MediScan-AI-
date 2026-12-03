@@ -6,6 +6,16 @@ The format follows Semantic Versioning (`MAJOR.MINOR.PATCH+BUILD`), matching `pu
 
 ---
 
+## [1.0.4+5] — 2026-12-03
+
+**Tag:** `v1.0.4+5` | **Android APK:** [`MediVault-AI-v1.0.4.apk`](docs/downloads/MediVault-AI-v1.0.4.apk) (`17.8 MB`, `arm64-v8a`)
+
+### Changed & Secured
+- **Rebranded to MediVault AI:** Updated the app name, Android/iOS manifests, showcase website, and docs to **MediVault AI**.
+- **Cloudflare Worker Proxy Architecture (Zero Client API Keys):** Added [`backend/cloudflare-worker/`](backend/cloudflare-worker/README.md) (`https://medivault-ai-proxy.nikhilxrstudio.workers.dev`) storing `GEMINI_API_KEY` solely as a server-side encrypted secret so public APKs contain zero API keys and work seamlessly for all users.
+
+---
+
 ## [1.0.3+4] — 2026-12-03
 
 **Tag:** `v1.0.3+4` | **Android APK:** [`MediScan-AI-v1.0.3.apk`](docs/downloads/MediScan-AI-v1.0.3.apk) (`17.8 MB`, `arm64-v8a`)

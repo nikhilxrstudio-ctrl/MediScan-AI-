@@ -1163,7 +1163,22 @@
         </p>
 
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#download">APK Pending Proxy Setup</a>
+          <a
+            class="btn btn-primary btn-download js-apk-download"
+            href="downloads/MediVault-AI-v1.0.4.apk"
+            download="MediVault-AI-v1.0.4.apk"
+            data-default-label="Download APK (17.8 MB)"
+          >
+            <span class="btn-progress-fill" aria-hidden="true"></span>
+            <span class="btn-download-content">
+              <svg class="btn-download-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span class="btn-download-label">Download APK (17.8 MB)</span>
+            </span>
+          </a>
           <a class="btn btn-secondary" href="#screenshots">Explore App Screens</a>
         </div>
 
@@ -1467,7 +1482,7 @@
             <div class="download-top">
               <img src="assets/app_logo_rounded.png" alt="MediVault AI Logo" />
               <div>
-                <span class="release-tag-pill">Tag: v1.0.3+4 &bull; Latest Release</span>
+                <span class="release-tag-pill">Tag: v1.0.4+5 &bull; Latest Release</span>
                 <h3>MediVault AI Android APK</h3>
               </div>
             </div>
@@ -1479,7 +1494,7 @@
             <div class="apk-meta-grid">
               <div class="apk-meta-item">
                 <span class="apk-meta-label">Version</span>
-                <span class="apk-meta-value">1.0.3+4</span>
+                <span class="apk-meta-value">1.0.4+5</span>
               </div>
               <div class="apk-meta-item">
                 <span class="apk-meta-label">APK Size</span>
@@ -1496,11 +1511,24 @@
             </div>
 
             <div class="download-actions">
-              <span class="btn btn-secondary" style="cursor: default;">
-                APK Rebuild Pending Cloudflare Proxy URL
-              </span>
+              <a
+                class="btn btn-primary btn-download js-apk-download"
+                href="downloads/MediVault-AI-v1.0.4.apk"
+                download="MediVault-AI-v1.0.4.apk"
+                data-default-label="Download MediVault-AI-v1.0.4.apk"
+              >
+                <span class="btn-progress-fill" aria-hidden="true"></span>
+                <span class="btn-download-content">
+                  <svg class="btn-download-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span class="btn-download-label">Download MediVault-AI-v1.0.4.apk</span>
+                </span>
+              </a>
               <p class="download-note">
-                To keep Gemini API keys off client APKs and GitHub, the public APK download is temporarily paused while deploying the Cloudflare Worker proxy (`backend/cloudflare-worker/`).
+                Zero API keys are stored in this APK — AI scans route cleanly through our encrypted Cloudflare Worker backend. Enable &ldquo;Install unknown apps&rdquo; on Android to sideload.
               </p>
             </div>
           </article>
@@ -1509,14 +1537,17 @@
             <div class="changelog-header">
               <div class="changelog-version">
                 <h3>Changelog</h3>
-                <span class="release-tag-pill">v1.0.3+4</span>
+                <span class="release-tag-pill">v1.0.4+5</span>
               </div>
               <span class="changelog-date">December 3, 2026</span>
             </div>
 
             <ul class="changelog-list">
               <li>
-                <span><strong>v1.0.3+4 &mdash; Ready-to-Scan Encrypted Keystore Storage:</strong> Syncs the app&rsquo;s Gemini credentials cleanly into encrypted <code>FlutterSecureStorage</code> on startup and removes manual API key prompts from Settings and Upload so all users can scan right away.</span>
+                <span><strong>v1.0.4+5 &mdash; MediVault AI Rebrand &amp; Cloudflare Worker AI Proxy:</strong> Rebranded app to <strong>MediVault AI</strong> and moved Gemini requests behind a server-side Cloudflare Worker proxy so public APKs contain zero API keys and work immediately for all users.</span>
+              </li>
+              <li>
+                <span><strong>v1.0.3+4 &mdash; Ready-to-Scan Streamlined Experience:</strong> Removed manual API key prompts from Settings and Upload so users can scan right away.</span>
               </li>
               <li>
                 <span><strong>v1.0.2+3 &mdash; Multi-Side Medicine Package Scan:</strong> Upload at least 2 side photos of any medicine box, strip, bottle, or tube (front, back, &amp; optional extra angles) to inspect its purpose, treated health issues, exact body area/route, step-by-step usage guide, side effects, and precautions.</span>
@@ -1793,7 +1824,7 @@
     })();
 
     (function () {
-      const KNOWN_APK_BYTES = 17840816;
+      const KNOWN_APK_BYTES = 17841108;
       const downloadButtons = Array.prototype.slice.call(
         document.querySelectorAll('.js-apk-download')
       );
@@ -1871,7 +1902,7 @@
       async function handleApkDownload(event) {
         const anchor = event.currentTarget;
         const url = anchor.getAttribute('href');
-        const filename = anchor.getAttribute('download') || 'MediScan-AI-v1.0.3.apk';
+        const filename = anchor.getAttribute('download') || 'MediVault-AI-v1.0.4.apk';
 
         if (!window.fetch || !window.ReadableStream || window.location.protocol === 'file:') {
           return;

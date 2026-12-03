@@ -8,7 +8,7 @@
   <p>
     <a href="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/"><strong>Live Showcase Website</strong></a>
     &nbsp;&bull;&nbsp;
-    <a href="backend/cloudflare-worker/README.md"><strong>Backend Proxy Setup (Cloudflare Worker)</strong></a>
+    <a href="docs/downloads/MediVault-AI-v1.0.4.apk"><strong>Download Android APK (v1.0.4+5 &bull; 17.8 MB)</strong></a>
     &nbsp;&bull;&nbsp;
     <a href="CHANGELOG.md"><strong>Changelog</strong></a>
   </p>
@@ -91,9 +91,17 @@
 
 ---
 
-## Download & Release (`v1.0.3+4`)
+## Download & Release (`v1.0.4+5`)
 
-The previous public APK was removed so no API key is ever bundled inside GitHub binaries. Once the Cloudflare Worker proxy in [`backend/cloudflare-worker/`](backend/cloudflare-worker/README.md) is deployed, build the key-free APK with `--dart-define=AI_PROXY_URL=...`!
+Download the compact, R8-optimized Android release APK (`arm64-v8a`, zero embedded API keys — powered by the Cloudflare Worker proxy):
+
+| Release Tag | Version | File | Size | SHA-256 |
+| :---: | :---: | --- | :---: | --- |
+| `v1.0.4+5` | `1.0.4+5` | [MediVault-AI-v1.0.4.apk](docs/downloads/MediVault-AI-v1.0.4.apk) | `17.8 MB` | `30295c0b82f7a3e574a31efe1967655c333f0fd4f02c2e3ebe327f902c70eb56` |
+
+- **Website Direct Download:** `https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediVault-AI-v1.0.4.apk`
+- **Cloudflare Proxy Endpoint:** `https://medivault-ai-proxy.nikhilxrstudio.workers.dev` (server-side `GEMINI_API_KEY` encrypted secret)
+- **Release Notes:** See [CHANGELOG.md](CHANGELOG.md) or the **Changelog** section on the showcase website.
 
 ---
 
@@ -190,11 +198,11 @@ For quick local-only IDE testing without the Worker, set a key inside gitignored
 
 ### 4. Versioning, Release Tagging & Small APK Build
 
-MediVault AI tracks app versions in `pubspec.yaml` using `MAJOR.MINOR.PATCH+BUILD` (starting at `1.0.0+1`, currently `1.0.3+4`) paired with Git tags (e.g., `v1.0.3+4`) and [CHANGELOG.md](CHANGELOG.md):
+MediVault AI tracks app versions in `pubspec.yaml` using `MAJOR.MINOR.PATCH+BUILD` (starting at `1.0.0+1`, currently `1.0.4+5`) paired with Git tags (e.g., `v1.0.4+5`) and [CHANGELOG.md](CHANGELOG.md):
 
 ```bash
 # Build compact arm64-v8a release APK pointing to your Cloudflare Worker proxy (ZERO secrets inside APK)
-fvm flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/debug_symbols --dart-define=GEMINI_API_KEY= --dart-define=AI_PROXY_URL=https://medivault-ai-proxy.<your-subdomain>.workers.dev
+fvm flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/debug_symbols --dart-define=GEMINI_API_KEY= --dart-define=AI_PROXY_URL=https://medivault-ai-proxy.nikhilxrstudio.workers.dev
 ```
 
 ---

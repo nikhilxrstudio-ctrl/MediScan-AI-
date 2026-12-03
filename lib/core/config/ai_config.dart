@@ -18,12 +18,11 @@ abstract final class AiConfig {
     defaultValue: 'gemini-3.5-flash-lite',
   );
 
-  /// Optional Cloudflare Worker / backend proxy URL configured via
-  /// `--dart-define=AI_PROXY_URL=https://medivault-ai-proxy.<subdomain>.workers.dev`.
-  /// When set, the app sends zero API keys from the mobile device.
+  /// Cloudflare Worker backend proxy URL (safe public endpoint; zero API keys
+  /// are bundled in the app). Override via `--dart-define=AI_PROXY_URL=...`.
   static const String proxyBaseUrl = String.fromEnvironment(
     'AI_PROXY_URL',
-    defaultValue: '',
+    defaultValue: 'https://medivault-ai-proxy.nikhilxrstudio.workers.dev',
   );
 
   /// Uses `--dart-define=GEMINI_API_KEY=...` for local development when provided,
