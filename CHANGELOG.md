@@ -6,6 +6,16 @@ The format follows Semantic Versioning (`MAJOR.MINOR.PATCH+BUILD`), matching `pu
 
 ---
 
+## [1.0.6+7] — 2026-12-03
+
+**Tag:** `v1.0.6+7` | **Android APK:** [`MediVault-AI-v1.0.6.apk`](docs/downloads/MediVault-AI-v1.0.6.apk) (`17.9 MB`, `arm64-v8a`)
+
+### Added
+- **In-App Check for Updates (`SettingsUpdateCard`):** Added an App Updates card in Settings that reads the native installed build (`getAppInfo`), checks [`docs/version.json`](docs/version.json) with live checking progress, and previews the latest hosted release.
+- **Version Preview Sheet & Direct Android Update (`AppUpdateBottomSheet`):** Displays current vs. latest version name, release notes, APK size, live in-app download progress (`Dio.download` into app update cache), and triggers native Android `FileProvider` APK installation (`REQUEST_INSTALL_PACKAGES`) with Android 8+ Unknown Sources permission guidance.
+
+---
+
 ## [1.0.5+6] — 2026-12-03
 
 **Tag:** `v1.0.5+6` | **Android APK:** [`MediVault-AI-v1.0.5.apk`](docs/downloads/MediVault-AI-v1.0.5.apk) (`17.9 MB`, `arm64-v8a`)

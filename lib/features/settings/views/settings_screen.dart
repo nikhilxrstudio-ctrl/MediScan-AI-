@@ -13,6 +13,7 @@ import 'widgets/settings_daily_usage_card.dart';
 import 'widgets/settings_history_section.dart';
 import 'widgets/settings_language_card.dart';
 import 'widgets/settings_notification_card.dart';
+import 'widgets/settings_update_card.dart';
 
 class SettingsScreen extends GetView<SettingsController> {
   const SettingsScreen({super.key});
@@ -84,6 +85,20 @@ class SettingsScreen extends GetView<SettingsController> {
                 Obx(
                   () => SettingsDailyUsageCard(
                     quota: controller.dailyQuota.value,
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                Obx(
+                  () => SettingsUpdateCard(
+                    installedVersionLabel:
+                        controller.installedVersionLabel.value,
+                    isChecking: controller.isCheckingUpdate.value,
+                    hasChecked: controller.hasCheckedUpdate.value,
+                    isUpdateAvailable: controller.isUpdateAvailable.value,
+                    latestUpdate: controller.latestUpdate.value,
+                    errorMessage: controller.updateErrorMessage.value,
+                    onCheckForUpdates: () => controller.checkForUpdates(),
+                    onPreviewUpdate: controller.openUpdatePreviewSheet,
                   ),
                 ),
                 SizedBox(height: 16.h),

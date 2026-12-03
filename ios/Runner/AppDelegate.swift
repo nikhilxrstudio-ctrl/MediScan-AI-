@@ -82,6 +82,21 @@ import UIKit
         }
       }
 
+    case "getAppInfo":
+      let versionName = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0.0"
+      let buildRaw = (Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? "1"
+      let buildNumber = Int(buildRaw) ?? 1
+      result([
+        "versionName": versionName,
+        "buildNumber": buildNumber,
+      ])
+
+    case "getUpdatesDirectory":
+      result(nil)
+
+    case "installApk":
+      result("UNSUPPORTED")
+
     default:
       result(FlutterMethodNotImplemented)
     }

@@ -1165,8 +1165,8 @@
         <div class="hero-actions">
           <a
             class="btn btn-primary btn-download js-apk-download"
-            href="downloads/MediVault-AI-v1.0.5.apk"
-            download="MediVault-AI-v1.0.5.apk"
+            href="downloads/MediVault-AI-v1.0.6.apk"
+            download="MediVault-AI-v1.0.6.apk"
             data-default-label="Download APK (17.9 MB)"
           >
             <span class="btn-progress-fill" aria-hidden="true"></span>
@@ -1482,7 +1482,7 @@
             <div class="download-top">
               <img src="assets/app_logo_rounded.png" alt="MediVault AI Logo" />
               <div>
-                <span class="release-tag-pill">Tag: v1.0.5+6 &bull; Latest Release</span>
+                <span class="release-tag-pill">Tag: v1.0.6+7 &bull; Latest Release</span>
                 <h3>MediVault AI Android APK</h3>
               </div>
             </div>
@@ -1494,7 +1494,7 @@
             <div class="apk-meta-grid">
               <div class="apk-meta-item">
                 <span class="apk-meta-label">Version</span>
-                <span class="apk-meta-value">1.0.5+6</span>
+                <span class="apk-meta-value">1.0.6+7</span>
               </div>
               <div class="apk-meta-item">
                 <span class="apk-meta-label">APK Size</span>
@@ -1513,9 +1513,9 @@
             <div class="download-actions">
               <a
                 class="btn btn-primary btn-download js-apk-download"
-                href="downloads/MediVault-AI-v1.0.5.apk"
-                download="MediVault-AI-v1.0.5.apk"
-                data-default-label="Download MediVault-AI-v1.0.5.apk"
+                href="downloads/MediVault-AI-v1.0.6.apk"
+                download="MediVault-AI-v1.0.6.apk"
+                data-default-label="Download MediVault-AI-v1.0.6.apk"
               >
                 <span class="btn-progress-fill" aria-hidden="true"></span>
                 <span class="btn-download-content">
@@ -1524,7 +1524,7 @@
                     <polyline points="7 10 12 15 17 10" />
                     <line x1="12" y1="15" x2="12" y2="3" />
                   </svg>
-                  <span class="btn-download-label">Download MediVault-AI-v1.0.5.apk</span>
+                  <span class="btn-download-label">Download MediVault-AI-v1.0.6.apk</span>
                 </span>
               </a>
               <p class="download-note">
@@ -1537,12 +1537,15 @@
             <div class="changelog-header">
               <div class="changelog-version">
                 <h3>Changelog</h3>
-                <span class="release-tag-pill">v1.0.5+6</span>
+                <span class="release-tag-pill">v1.0.6+7</span>
               </div>
               <span class="changelog-date">December 3, 2026</span>
             </div>
 
             <ul class="changelog-list">
+              <li>
+                <span><strong>v1.0.6+7 &mdash; In-App Check for Updates &amp; Direct APK Installer:</strong> Added Settings Update Checker with live checking progress, Latest Version Preview card &amp; bottom sheet, release notes, live APK download progress bar, and direct Android FileProvider installation powered by <code>version.json</code>.</span>
+              </li>
               <li>
                 <span><strong>v1.0.5+6 &mdash; Daily Scan Limits &amp; Smooth Tab Transitions:</strong> Added daily usage quotas (3 Medical Reports &amp; 5 Medicine Packs per day) with automatic daily midnight refresh, separate live progress bars in Settings, limit alert bottom sheet, and sliding Upload tabs with single-line headers.</span>
               </li>
@@ -1905,7 +1908,7 @@
       async function handleApkDownload(event) {
         const anchor = event.currentTarget;
         const url = anchor.getAttribute('href');
-        const filename = anchor.getAttribute('download') || 'MediVault-AI-v1.0.5.apk';
+        const filename = anchor.getAttribute('download') || 'MediVault-AI-v1.0.6.apk';
 
         if (!window.fetch || !window.ReadableStream || window.location.protocol === 'file:') {
           return;

@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 
 import '../../core/database/app_database.dart';
 import '../../core/network/api_client.dart';
+import '../../core/services/app_update_service.dart';
 import '../../core/services/device_action_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/storage_service.dart';
@@ -22,6 +23,13 @@ class InitialBinding extends Bindings {
 
     Get.lazyPut<DeviceActionService>(
       () => DeviceActionService(),
+      fenix: true,
+    );
+
+    Get.lazyPut<AppUpdateService>(
+      () => AppUpdateService(
+        deviceActionService: Get.find<DeviceActionService>(),
+      ),
       fenix: true,
     );
 
@@ -59,6 +67,7 @@ class InitialBinding extends Bindings {
       () => SettingsController(
         repository: Get.find<MedicalReportRepository>(),
         notificationService: Get.find<NotificationService>(),
+        appUpdateService: Get.find<AppUpdateService>(),
       ),
       fenix: true,
     );

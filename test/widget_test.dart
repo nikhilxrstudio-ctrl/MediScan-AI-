@@ -22,6 +22,7 @@ import 'package:mediscan_ai/core/database/database_constants.dart';
 import 'package:mediscan_ai/core/database/database_migrations.dart';
 import 'package:mediscan_ai/core/network/api_client.dart';
 import 'package:mediscan_ai/core/network/api_exceptions.dart';
+import 'package:mediscan_ai/core/services/app_update_service.dart';
 import 'package:mediscan_ai/core/services/device_action_service.dart';
 import 'package:mediscan_ai/core/services/notification_service.dart';
 import 'package:mediscan_ai/core/services/storage_service.dart';
@@ -32,6 +33,7 @@ import 'package:mediscan_ai/core/utils/image_hash_utils.dart';
 import 'package:mediscan_ai/core/utils/recipe_fingerprint_utils.dart';
 import 'package:mediscan_ai/core/utils/validators.dart';
 import 'package:mediscan_ai/data/models/ai_analysis_model.dart';
+import 'package:mediscan_ai/data/models/app_update_info.dart';
 import 'package:mediscan_ai/data/models/daily_usage_quota.dart';
 import 'package:mediscan_ai/data/models/medical_report_model.dart';
 import 'package:mediscan_ai/data/models/medicine_model.dart';
@@ -49,8 +51,10 @@ import 'package:mediscan_ai/features/notification_permission/views/notification_
 import 'package:mediscan_ai/features/onboarding/controllers/onboarding_controller.dart';
 import 'package:mediscan_ai/features/onboarding/views/onboarding_screen.dart';
 import 'package:mediscan_ai/features/settings/controllers/settings_controller.dart';
+import 'package:mediscan_ai/features/settings/views/widgets/app_update_bottom_sheet.dart';
 import 'package:mediscan_ai/features/settings/views/widgets/settings_daily_usage_card.dart';
 import 'package:mediscan_ai/features/settings/views/widgets/settings_notification_card.dart';
+import 'package:mediscan_ai/features/settings/views/widgets/settings_update_card.dart';
 import 'package:mediscan_ai/features/upload/controllers/upload_controller.dart';
 import 'package:mediscan_ai/features/upload/views/upload_screen.dart';
 import 'package:mediscan_ai/features/upload/views/widgets/daily_scan_limit_bottom_sheet.dart';
@@ -1561,6 +1565,177 @@ void main() {
       expect(find.text('3 left'), findsOneWidget);
       expect(find.text('Daily Report Limit Reached'), findsOneWidget);
       expect(find.text('Scan Medicine Pack (3 left)'), findsOneWidget);
+    },
+  );
+
+  test(
+    'AppUpdateInfo compares semantic versions and build numbers accurately',
+    () {
+      final update = AppUpdateInfo.fromJson(<String, dynamic>{
+        'latest_version': '1.0.6',
+        'build_number': 7,
+        'version_tag': 'v1.0.6+7',
+        'version_name': 'MediVault AI v1.0.6',
+        'apk_url': 'https://example.com/MediVault-AI-v1.0.6.apk',
+        'apk_size_bytes': 20971520,
+        'release_notes': <String>[
+          'Added in-app update checker and installer',
+        ],
+      });
+
+      expect(update.displayVersion, 'v1.0.6 (7)');
+      expect(update.formattedSize, '20.0 MB');
+      expect(
+        update.isNewerThan(currentVersion: '1.0.5', currentBuild: 6),
+        isTrue,
+      );
+      expect(
+        update.isNewerThan(currentVersion: '1.0.6', currentBuild: 6),
+        isTrue,
+      );
+      expect(
+        update.isNewerThan(currentVersion: '1.0.6', currentBuild: 7),
+        isFalse,
+      );
+      expect(
+        update.isNewerThan(currentVersion: '1.1.0', currentBuild: 1),
+        isFalse,
+      );
+    },
+  );
+
+  test(
+    'AppUpdateService checks manifest against native app version',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      const testChannel = MethodChannel(
+        'com.example.mediscan_ai/device_actions_update_test',
+      );
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+        testChannel,
+        (MethodCall methodCall) async {
+          if (methodCall.method == 'getAppInfo') {
+            return <String, dynamic>{
+              'versionName': '1.0.5',
+              'buildNumber': 6,
+            };
+          }
+          if (methodCall.method == 'installApk') {
+            return 'PERMISSION_REQUIRED';
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(testChannel, null),
+      );
+
+      final dio = Dio();
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            handler.resolve(
+              Response<dynamic>(
+                requestOptions: options,
+                statusCode: 200,
+                data: <String, dynamic>{
+                  'latest_version': '1.0.6',
+                  'build_number': 7,
+                  'version_tag': 'v1.0.6+7',
+                  'version_name': 'MediVault AI v1.0.6',
+                  'apk_url': 'https://example.com/MediVault-AI-v1.0.6.apk',
+                  'apk_size_bytes': 19922944,
+                  'released_at': 'Dec 3, 2026',
+                  'release_notes': <String>[
+                    'Direct in-app check for updates and installer',
+                  ],
+                },
+              ),
+            );
+          },
+        ),
+      );
+
+      final service = AppUpdateService(
+        deviceActionService: DeviceActionService(channel: testChannel),
+        dio: dio,
+        manifestUrl: 'https://example.com/version.json',
+      );
+
+      final result = await service.checkForUpdates();
+      expect(result.installed.displayLabel, 'v1.0.5 (6)');
+      expect(result.isUpdateAvailable, isTrue);
+      expect(result.latest.versionTitle, 'MediVault AI v1.0.6');
+      expect(
+        await service.installDownloadedApk('/tmp/fake.apk'),
+        ApkInstallResult.permissionRequired,
+      );
+    },
+  );
+
+  testWidgets(
+    'SettingsUpdateCard and AppUpdateBottomSheet render checking, available, and progress states',
+    (tester) async {
+      const update = AppUpdateInfo(
+        latestVersion: '1.0.6',
+        buildNumber: 7,
+        versionTag: 'v1.0.6+7',
+        versionTitle: 'MediVault AI v1.0.6',
+        apkUrl: 'https://example.com/MediVault-AI-v1.0.6.apk',
+        apkSizeBytes: 19922944,
+        releasedAt: 'Dec 3, 2026',
+        releaseNotes: <String>[
+          'Direct in-app check for updates and installer',
+        ],
+      );
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: AppConstants.designSize,
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: Column(
+                  children: <Widget>[
+                    SettingsUpdateCard(
+                      installedVersionLabel: 'v1.0.5 (6)',
+                      isChecking: false,
+                      hasChecked: true,
+                      isUpdateAvailable: true,
+                      latestUpdate: update,
+                      onCheckForUpdates: () {},
+                      onPreviewUpdate: () {},
+                    ),
+                    AppUpdateBottomSheet(
+                      installedVersionLabel: 'v1.0.5 (6)',
+                      update: update,
+                      isUpdateAvailable: true,
+                      stage: AppUpdateInstallStage.downloading,
+                      downloadProgress: 0.5,
+                      downloadedBytes: 9961472,
+                      totalBytes: 19922944,
+                      onPrimaryAction: () {},
+                      onCancelDownload: () {},
+                      onOpenWebsite: () {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('App Updates'), findsOneWidget);
+      expect(find.text('v1.0.6 New'), findsOneWidget);
+      expect(find.text('Update Ready: MediVault AI v1.0.6'), findsOneWidget);
+      expect(find.text('What’s New in MediVault AI v1.0.6'), findsOneWidget);
+      expect(find.text('50%'), findsOneWidget);
+      expect(find.text('Cancel Download'), findsOneWidget);
     },
   );
 }
