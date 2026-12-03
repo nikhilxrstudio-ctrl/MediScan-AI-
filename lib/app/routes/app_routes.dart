@@ -9,4 +9,5 @@ abstract final class AppRoutes {
   static const String history = '/history';
   static const String settings = '/settings';
   static const String paywall = '/paywall';
+  static const String activePlan = '/active-plan';
 }

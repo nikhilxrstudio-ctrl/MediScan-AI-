@@ -257,6 +257,28 @@ function inferPlanIdFromSubscription(subscription) {
   return '';
 }
 
+function extractSubscriptionPeriod(subscription) {
+  const firstItem =
+    subscription &&
+    subscription.items &&
+    Array.isArray(subscription.items.data) &&
+    subscription.items.data[0];
+
+  const currentPeriodStart =
+    (subscription && subscription.current_period_start) ||
+    (firstItem && firstItem.current_period_start) ||
+    (subscription && subscription.start_date) ||
+    (subscription && subscription.created) ||
+    null;
+
+  const currentPeriodEnd =
+    (subscription && subscription.current_period_end) ||
+    (firstItem && firstItem.current_period_end) ||
+    null;
+
+  return { currentPeriodStart, currentPeriodEnd };
+}
+
 function isSubscriptionActive(subscription) {
   if (!subscription) return false;
   if (subscription.status === 'active' || subscription.status === 'trialing') {
@@ -310,6 +332,74 @@ async function handleCreateSubscription(request, env) {
       params: [['customer', customer.id]],
     });
     const priceId = await resolveStripePriceId(env, stripeSecretKey, spec);
+    const currentSubscriptionId = String(
+      (parsed && parsed.current_subscription_id) || '',
+    ).trim();
+
+    if (currentSubscriptionId) {
+      try {
+        const existingSub = await stripeRequest(
+          stripeSecretKey,
+          `/subscriptions/${encodeURIComponent(currentSubscriptionId)}`,
+          { method: 'GET' },
+        );
+        const existingItemId =
+          existingSub &&
+          existingSub.items &&
+          Array.isArray(existingSub.items.data) &&
+          existingSub.items.data[0] &&
+          existingSub.items.data[0].id;
+
+        if (existingItemId && isSubscriptionActive(existingSub)) {
+          const updatedSub = await stripeRequest(
+            stripeSecretKey,
+            `/subscriptions/${encodeURIComponent(currentSubscriptionId)}`,
+            {
+              method: 'POST',
+              params: [
+                ['items[0][id]', existingItemId],
+                ['items[0][price]', priceId],
+                ['proration_behavior', 'always_invoice'],
+                ['payment_behavior', 'pending_if_incomplete'],
+                ['metadata[plan_id]', planId],
+                ['metadata[app]', 'MediVault AI'],
+                ['expand[]', 'latest_invoice.payment_intent'],
+              ],
+            },
+          );
+          const updatedSecret =
+            updatedSub &&
+            updatedSub.latest_invoice &&
+            updatedSub.latest_invoice.payment_intent &&
+            updatedSub.latest_invoice.payment_intent.client_secret;
+          const piStatus =
+            updatedSub &&
+            updatedSub.latest_invoice &&
+            updatedSub.latest_invoice.payment_intent &&
+            updatedSub.latest_invoice.payment_intent.status;
+          const alreadyPaid =
+            !updatedSecret ||
+            piStatus === 'succeeded' ||
+            updatedSub.status === 'active';
+
+          const updatedPeriod = extractSubscriptionPeriod(updatedSub);
+          return jsonResponse({
+            subscriptionId: updatedSub.id,
+            customerId: updatedSub.customer,
+            ephemeralKey: ephemeralKey.secret,
+            paymentIntentClientSecret: updatedSecret || '',
+            alreadyPaid,
+            currentPeriodStart: updatedPeriod.currentPeriodStart,
+            currentPeriodEnd: updatedPeriod.currentPeriodEnd,
+            planId,
+            currency: spec.currency,
+            unitAmount: spec.unitAmount,
+          });
+        }
+      } catch {
+        // Fall back to creating a fresh subscription if the prior one is unavailable.
+      }
+    }
 
     const subscription = await stripeRequest(stripeSecretKey, '/subscriptions', {
       method: 'POST',
@@ -342,11 +432,15 @@ async function handleCreateSubscription(request, env) {
       );
     }
 
+    const createdPeriod = extractSubscriptionPeriod(subscription);
     return jsonResponse({
       subscriptionId: subscription.id,
       customerId: customer.id,
       ephemeralKey: ephemeralKey.secret,
       paymentIntentClientSecret: clientSecret,
+      alreadyPaid: false,
+      currentPeriodStart: createdPeriod.currentPeriodStart,
+      currentPeriodEnd: createdPeriod.currentPeriodEnd,
       planId,
       currency: spec.currency,
       unitAmount: spec.unitAmount,
@@ -396,12 +490,15 @@ async function handleVerifySubscription(request, env) {
         },
       );
       const active = isSubscriptionActive(subscription);
+      const period = extractSubscriptionPeriod(subscription);
       return jsonResponse({
         active,
         subscriptionId: subscription.id,
         customerId: subscription.customer,
         planId: inferPlanIdFromSubscription(subscription),
         status: subscription.status,
+        currentPeriodStart: period.currentPeriodStart,
+        currentPeriodEnd: period.currentPeriodEnd,
       });
     }
 
@@ -427,12 +524,15 @@ async function handleVerifySubscription(request, env) {
         const subList = Array.isArray(subs && subs.data) ? subs.data : [];
         const match = subList.find((sub) => isSubscriptionActive(sub));
         if (match) {
+          const period = extractSubscriptionPeriod(match);
           return jsonResponse({
             active: true,
             subscriptionId: match.id,
             customerId: customer.id,
             planId: inferPlanIdFromSubscription(match),
             status: match.status,
+            currentPeriodStart: period.currentPeriodStart,
+            currentPeriodEnd: period.currentPeriodEnd,
           });
         }
       }
@@ -452,6 +552,99 @@ async function handleVerifySubscription(request, env) {
       {
         error: {
           message: err.message || 'Unable to verify Stripe subscription.',
+        },
+      },
+      err.status || 502,
+    );
+  }
+}
+
+async function handleCancelSubscription(request, env) {
+  const stripeSecretKey = (env.STRIPE_SECRET_KEY || '').trim();
+  if (!stripeSecretKey) {
+    return jsonResponse(
+      {
+        error: {
+          message:
+            'Server STRIPE_SECRET_KEY secret is not configured on this Worker.',
+        },
+      },
+      500,
+    );
+  }
+
+  const { parsed, error } = await readJsonBody(request, 64 * 1024);
+  if (error) return error;
+
+  let subscriptionId = String((parsed && parsed.subscription_id) || '').trim();
+  const customerEmail = String((parsed && parsed.customer_email) || '')
+    .trim()
+    .toLowerCase();
+
+  try {
+    if (!subscriptionId && customerEmail) {
+      const customers = await stripeRequest(stripeSecretKey, '/customers', {
+        method: 'GET',
+        params: [
+          ['email', customerEmail],
+          ['limit', '5'],
+        ],
+      });
+      const list = Array.isArray(customers && customers.data)
+        ? customers.data
+        : [];
+      for (const customer of list) {
+        const subs = await stripeRequest(stripeSecretKey, '/subscriptions', {
+          method: 'GET',
+          params: [
+            ['customer', customer.id],
+            ['limit', '10'],
+          ],
+        });
+        const subList = Array.isArray(subs && subs.data) ? subs.data : [];
+        const match = subList.find((sub) => isSubscriptionActive(sub));
+        if (match && match.id) {
+          subscriptionId = match.id;
+          break;
+        }
+      }
+    }
+
+    if (!subscriptionId) {
+      return jsonResponse({
+        canceled: true,
+        subscriptionId: '',
+        status: 'canceled',
+      });
+    }
+
+    try {
+      const canceledSub = await stripeRequest(
+        stripeSecretKey,
+        `/subscriptions/${encodeURIComponent(subscriptionId)}`,
+        { method: 'DELETE' },
+      );
+      return jsonResponse({
+        canceled: true,
+        subscriptionId: canceledSub.id || subscriptionId,
+        status: canceledSub.status || 'canceled',
+      });
+    } catch (err) {
+      const msg = String((err && err.message) || '').toLowerCase();
+      if (err.status === 404 || msg.includes('already canceled') || msg.includes('no such subscription')) {
+        return jsonResponse({
+          canceled: true,
+          subscriptionId,
+          status: 'canceled',
+        });
+      }
+      throw err;
+    }
+  } catch (err) {
+    return jsonResponse(
+      {
+        error: {
+          message: err.message || 'Unable to cancel Stripe subscription.',
         },
       },
       err.status || 502,
@@ -487,6 +680,10 @@ export default {
 
     if (url.pathname === '/stripe/verify-subscription') {
       return handleVerifySubscription(request, env);
+    }
+
+    if (url.pathname === '/stripe/cancel-subscription') {
+      return handleCancelSubscription(request, env);
     }
 
     const apiKey = (env.GEMINI_API_KEY || '').trim();

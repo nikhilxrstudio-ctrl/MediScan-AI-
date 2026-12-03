@@ -54,10 +54,13 @@ import 'package:mediscan_ai/features/notification_permission/controllers/notific
 import 'package:mediscan_ai/features/notification_permission/views/notification_permission_screen.dart';
 import 'package:mediscan_ai/features/onboarding/controllers/onboarding_controller.dart';
 import 'package:mediscan_ai/features/onboarding/views/onboarding_screen.dart';
+import 'package:mediscan_ai/features/paywall/controllers/active_plan_controller.dart';
 import 'package:mediscan_ai/features/paywall/controllers/paywall_controller.dart';
+import 'package:mediscan_ai/features/paywall/views/active_plan_screen.dart';
 import 'package:mediscan_ai/features/paywall/views/paywall_screen.dart';
 import 'package:mediscan_ai/features/settings/controllers/settings_controller.dart';
 import 'package:mediscan_ai/features/settings/views/widgets/app_update_bottom_sheet.dart';
+import 'package:mediscan_ai/features/settings/views/widgets/settings_active_plan_card.dart';
 import 'package:mediscan_ai/features/settings/views/widgets/settings_daily_usage_card.dart';
 import 'package:mediscan_ai/features/settings/views/widgets/settings_notification_card.dart';
 import 'package:mediscan_ai/features/settings/views/widgets/settings_paywall_card.dart';
@@ -1884,6 +1887,8 @@ void main() {
 
       var paywallTapped = 0;
 
+      final expirySample = DateTime(2027, 1, 15, 17, 30);
+
       await tester.pumpWidget(
         ScreenUtilInit(
           designSize: AppConstants.designSize,
@@ -1899,7 +1904,10 @@ void main() {
                   ),
                   SettingsPaywallCard(
                     isProActive: true,
-                    activePlanLabel: 'Yearly Plan',
+                    activePlanLabel: 'MediVault Plus (Monthly)',
+                    activePlanPrice: '₹99/mo',
+                    activePlanExpiresAt: expirySample,
+                    canUpgrade: true,
                     onTap: () {},
                   ),
                 ],
@@ -1910,11 +1918,15 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('MediVault AI Pro'), findsNWidgets(2));
+      expect(find.text('MediVault AI Pro'), findsOneWidget);
+      expect(find.text('MediVault Plus (Monthly)'), findsOneWidget);
       expect(find.text('PRO'), findsOneWidget);
       expect(find.text('ACTIVE'), findsOneWidget);
+      expect(find.text('₹99/mo • Tap to upgrade plan'), findsOneWidget);
       expect(
-        find.text('Yearly Plan active • Unlimited scans'),
+        find.text(
+          'Expires: ${PaywallPlanHelper.formatExpiryDateTime(expirySample)}',
+        ),
         findsOneWidget,
       );
 
@@ -1944,7 +1956,12 @@ void main() {
           designSize: AppConstants.designSize,
           builder: (_, _) => GetMaterialApp(
             theme: AppTheme.lightTheme,
-            home: const PaywallScreen(),
+            home: PaywallScreen(
+              customCardFieldBuilder: (onCompleteChanged) => TextButton(
+                onPressed: () => onCompleteChanged(true),
+                child: const Text('Mock Valid Card'),
+              ),
+            ),
           ),
         ),
       );
@@ -1990,12 +2007,13 @@ void main() {
         findsOneWidget,
       );
 
-      // Tapping CTA opens the custom StripeCheckoutSheet in-app.
+      // Tapping CTA opens the single-step custom StripeCheckoutSheet in-app.
       await tester.tap(find.text('Continue with Plus • ₹99/mo'));
       await tester.pumpAndSettle();
 
       expect(find.text('Complete Subscription'), findsOneWidget);
-      expect(find.text('Pay ₹99 via Stripe'), findsOneWidget);
+      expect(find.text('Card Details'), findsOneWidget);
+      expect(find.text('Pay ₹99 Securely'), findsOneWidget);
 
       await tester.enterText(
         find.byType(TextFormField).at(0),
@@ -2005,13 +2023,29 @@ void main() {
         find.byType(TextFormField).at(1),
         'nikhil@example.com',
       );
-      await tester.tap(find.text('Pay ₹99 via Stripe'));
+
+      // Tapping Pay before completing card details shows inline validation error.
+      await tester.tap(find.text('Pay ₹99 Securely'));
+      await tester.pump();
+      expect(
+        find.text(
+          'Please enter a valid card number, expiry (MM/YY), and CVC.',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Mock Valid Card'));
+      await tester.pump();
+
+      await tester.tap(find.text('Pay ₹99 Securely'));
       await tester.pumpAndSettle();
 
       expect(fakeStripe.lastPlanId, 'plus_monthly');
       expect(fakeStripe.lastCustomerEmail, 'nikhil@example.com');
       expect(paywallController.isProActive, isTrue);
       expect(paywallController.activePlanId.value, 'plus_monthly');
+      expect(paywallController.activePlanStartedAt.value, isNotNull);
+      expect(paywallController.activePlanExpiresAt.value, isNotNull);
       expect(
         PaywallPlanHelper.formatPlanLabel(paywallController.activePlanId.value),
         'MediVault Plus (Monthly)',
@@ -2020,11 +2054,197 @@ void main() {
       expect(storage.getProSubscriptionPlanId(), 'plus_monthly');
       expect(storage.getProSubscriptionId(), 'sub_test_123');
       expect(storage.getProCustomerEmail(), 'nikhil@example.com');
+      expect(storage.getProSubscriptionStartedAt(), isNotNull);
+      expect(storage.getProSubscriptionExpiresAt(), isNotNull);
+
+      // Verify strict Yearly-only upgrade rules (no Monthly or downgrades once subscribed).
+      expect(
+        PaywallPlanHelper.isUpgradeAllowed(
+          activePlanId: 'plus_monthly',
+          targetTier: PaywallTier.plus,
+          targetCycle: PaywallBillingCycle.yearly,
+        ),
+        isTrue,
+      );
+      expect(
+        PaywallPlanHelper.isUpgradeAllowed(
+          activePlanId: 'plus_monthly',
+          targetTier: PaywallTier.premium,
+          targetCycle: PaywallBillingCycle.monthly,
+        ),
+        isFalse,
+      );
+      expect(
+        PaywallPlanHelper.isUpgradeAllowed(
+          activePlanId: 'plus_monthly',
+          targetTier: PaywallTier.premium,
+          targetCycle: PaywallBillingCycle.yearly,
+        ),
+        isTrue,
+      );
+      expect(
+        PaywallPlanHelper.isUpgradeAllowed(
+          activePlanId: 'plus_yearly',
+          targetTier: PaywallTier.plus,
+          targetCycle: PaywallBillingCycle.monthly,
+        ),
+        isFalse,
+      );
+      expect(
+        PaywallPlanHelper.isUpgradeAllowed(
+          activePlanId: 'premium_monthly',
+          targetTier: PaywallTier.plus,
+          targetCycle: PaywallBillingCycle.yearly,
+        ),
+        isFalse,
+      );
+      expect(
+        PaywallPlanHelper.isUpgradeAllowed(
+          activePlanId: 'premium_monthly',
+          targetTier: PaywallTier.premium,
+          targetCycle: PaywallBillingCycle.yearly,
+        ),
+        isTrue,
+      );
+      expect(PaywallPlanHelper.hasAnyUpgradeAvailable('premium_yearly'), isFalse);
+
+      // Re-rendering PaywallScreen with active plus_monthly hides Monthly cards and shows Yearly upgrade only.
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: AppConstants.designSize,
+          builder: (_, _) => GetMaterialApp(
+            theme: AppTheme.lightTheme,
+            home: PaywallScreen(
+              customCardFieldBuilder: (onCompleteChanged) => TextButton(
+                onPressed: () => onCompleteChanged(true),
+                child: const Text('Mock Valid Card'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Active: MediVault Plus (Monthly)'), findsOneWidget);
+      expect(find.text('Monthly'), findsNothing);
+      expect(find.text('Yearly'), findsOneWidget);
+      expect(find.text('Upgrade to Yearly'), findsOneWidget);
+      expect(find.text('Upgrade to Plus • ₹999/yr'), findsOneWidget);
+
+      await tester.tap(find.text('MediVault Premium'));
+      await tester.pumpAndSettle();
+      expect(find.text('Monthly'), findsNothing);
+      expect(find.text('Upgrade to Yearly'), findsOneWidget);
+      expect(find.text('Upgrade to Premium • ₹1,999/yr'), findsOneWidget);
+
+      // When active plan is Premium Yearly, both tabs disable downgrades cleanly.
+      await storage.saveStripeSubscriptionDetails(
+        planId: 'premium_yearly',
+        subscriptionId: 'sub_test_123',
+        customerEmail: 'nikhil@example.com',
+        startedAt: DateTime(2026, 12, 3, 17, 30),
+        expiresAt: DateTime(2027, 12, 3, 17, 30),
+      );
+      paywallController.onInit();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Current Plan Active'), findsOneWidget);
+      await tester.tap(find.text('MediVault Plus'));
+      await tester.pumpAndSettle();
+      expect(find.text('Included in Your Active Plan'), findsOneWidget);
+      expect(find.text('Upgrade Only • No Downgrades'), findsOneWidget);
 
       final restored = await paywallController.restorePurchase(
         customerEmail: 'nikhil@example.com',
       );
       expect(restored, isTrue);
+
+      // App-launch sync prefetches live Start & End dates before opening ActivePlanScreen.
+      final startedSample = DateTime(2026, 12, 3, 17, 30);
+      await storage.saveStripeSubscriptionDetails(
+        planId: 'plus_monthly',
+        subscriptionId: 'sub_test_123',
+        customerEmail: 'nikhil@example.com',
+        expiresAt: expirySample,
+      );
+      fakeStripe.lastPlanId = 'plus_monthly';
+      fakeStripe.nextVerifyStartedAt = startedSample;
+      fakeStripe.nextVerifyExpiresAt = expirySample;
+
+      final synced = await fakeStripe.syncSubscriptionToStorage(storage);
+      expect(synced, isTrue);
+      expect(storage.getProSubscriptionStartedAt(), startedSample);
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: AppConstants.designSize,
+          builder: (_, _) => GetMaterialApp(
+            theme: AppTheme.lightTheme,
+            home: Scaffold(
+              body: SettingsActivePlanCard(
+                activePlanLabel: 'MediVault Plus (Monthly)',
+                onTap: () {
+                  Get.put<ActivePlanController>(
+                    ActivePlanController(
+                      storageService: storage,
+                      stripePaymentService: fakeStripe,
+                    ),
+                  );
+                  Get.to<void>(() => const ActivePlanScreen());
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Current Plan Details'), findsOneWidget);
+      expect(find.text('MediVault Plus (Monthly)'), findsOneWidget);
+      expect(find.text('ACTIVE'), findsNothing);
+      expect(find.textContaining('Start:'), findsNothing);
+      expect(find.textContaining('End:'), findsNothing);
+
+      await tester.tap(find.text('Current Plan Details'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('Current Plan'), findsWidgets);
+      expect(find.text('Plan Name'), findsOneWidget);
+      expect(find.text('Start Date & Time'), findsOneWidget);
+      expect(find.text('End Date & Time'), findsOneWidget);
+      expect(
+        find.text(PaywallPlanHelper.formatExpiryDateTime(startedSample)),
+        findsOneWidget,
+      );
+      expect(
+        find.text(PaywallPlanHelper.formatExpiryDateTime(expirySample)),
+        findsOneWidget,
+      );
+      expect(find.text('Billing Cycle Progress'), findsOneWidget);
+      expect(find.text('Billing Details'), findsOneWidget);
+      expect(find.text('nikhil@example.com'), findsOneWidget);
+      expect(find.text('Upgrade to Yearly or Premium'), findsOneWidget);
+      expect(find.text('15 Report Scans / Day'), findsNothing);
+      expect(find.text('Unlimited Report & Lab Scans'), findsNothing);
+      expect(find.byType(SingleChildScrollView), findsOneWidget);
+      expect(
+        Get.find<ActivePlanController>().scrollController.position.maxScrollExtent,
+        0.0,
+      );
+      expect(find.text('Cancel Plan'), findsOneWidget);
+      expect(find.text('Done'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel Plan'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cancel Plan?'), findsOneWidget);
+      await tester.tap(find.text('Confirm Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(fakeStripe.lastCanceledSubscriptionId, 'sub_test_123');
+      expect(storage.isProActive(), isFalse);
+      expect(find.text('Start Date & Time'), findsNothing);
     },
   );
 }
@@ -2032,19 +2252,28 @@ void main() {
 class _FakeStripePaymentService extends StripePaymentService {
   String lastPlanId = '';
   String lastCustomerEmail = '';
+  String lastCanceledSubscriptionId = '';
+  DateTime? nextVerifyStartedAt;
+  DateTime? nextVerifyExpiresAt;
 
   @override
-  Future<StripeCheckoutResult> subscribeWithPaymentSheet({
+  Future<void> ensureInitialized() async {}
+
+  @override
+  Future<StripeCheckoutResult> subscribeWithCard({
     required String planId,
     required String customerName,
     required String customerEmail,
+    String? currentSubscriptionId,
   }) async {
     lastPlanId = planId;
     lastCustomerEmail = customerEmail;
     return StripeCheckoutResult.success(
-      subscriptionId: 'sub_test_123',
+      subscriptionId: currentSubscriptionId ?? 'sub_test_123',
       customerId: 'cus_test_123',
       planId: planId,
+      startedAt: DateTime(2026, 12, 3, 17, 30),
+      expiresAt: DateTime(2027, 1, 3, 17, 30),
     );
   }
 
@@ -2056,8 +2285,23 @@ class _FakeStripePaymentService extends StripePaymentService {
     return StripeVerificationResult(
       active: true,
       planId: lastPlanId.isNotEmpty ? lastPlanId : 'plus_monthly',
-      subscriptionId: 'sub_test_123',
+      subscriptionId: subscriptionId ?? 'sub_test_123',
       status: 'active',
+      startedAt: nextVerifyStartedAt ?? DateTime(2026, 12, 3, 17, 30),
+      expiresAt: nextVerifyExpiresAt ?? DateTime(2027, 1, 3, 17, 30),
+    );
+  }
+
+  @override
+  Future<StripeCancellationResult> cancelSubscription({
+    String? subscriptionId,
+    String? customerEmail,
+  }) async {
+    lastCanceledSubscriptionId = subscriptionId ?? '';
+    return StripeCancellationResult(
+      succeeded: true,
+      subscriptionId: lastCanceledSubscriptionId,
+      status: 'canceled',
     );
   }
 }
@@ -2067,6 +2311,8 @@ class _FakeProStorageService extends StorageService {
   String _subId = '';
   String _email = '';
   String _name = '';
+  DateTime? _startedAt;
+  DateTime? _expiresAt;
 
   @override
   String getProSubscriptionPlanId() => _planId;
@@ -2090,11 +2336,19 @@ class _FakeProStorageService extends StorageService {
   String getProCustomerName() => _name;
 
   @override
+  DateTime? getProSubscriptionStartedAt() => _startedAt;
+
+  @override
+  DateTime? getProSubscriptionExpiresAt() => _expiresAt;
+
+  @override
   Future<void> saveStripeSubscriptionDetails({
     required String planId,
     String? subscriptionId,
     String? customerEmail,
     String? customerName,
+    DateTime? startedAt,
+    DateTime? expiresAt,
   }) async {
     _planId = planId.trim();
     if ((subscriptionId ?? '').trim().isNotEmpty) {
@@ -2106,6 +2360,20 @@ class _FakeProStorageService extends StorageService {
     if ((customerName ?? '').trim().isNotEmpty) {
       _name = customerName!.trim();
     }
+    if (startedAt != null) {
+      _startedAt = startedAt;
+    }
+    if (expiresAt != null) {
+      _expiresAt = expiresAt;
+    }
+  }
+
+  @override
+  Future<void> clearProSubscription() async {
+    _planId = '';
+    _subId = '';
+    _startedAt = null;
+    _expiresAt = null;
   }
 }
 

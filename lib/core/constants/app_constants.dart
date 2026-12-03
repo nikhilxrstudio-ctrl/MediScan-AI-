@@ -60,6 +60,8 @@ abstract final class AppConstants {
   static const String proSubscriptionIdKey = 'medivault_pro_subscription_id';
   static const String proCustomerEmailKey = 'medivault_pro_customer_email';
   static const String proCustomerNameKey = 'medivault_pro_customer_name';
+  static const String proStartedAtMsKey = 'medivault_pro_started_at_ms';
+  static const String proExpiresAtMsKey = 'medivault_pro_expires_at_ms';
 
   /// Notification channel identifiers.
   static const String analysisChannelKey = 'mediscan_analysis_channel';

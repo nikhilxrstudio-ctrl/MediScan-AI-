@@ -13,6 +13,7 @@ import 'widgets/settings_daily_usage_card.dart';
 import 'widgets/settings_history_section.dart';
 import 'widgets/settings_language_card.dart';
 import 'widgets/settings_notification_card.dart';
+import 'widgets/settings_active_plan_card.dart';
 import 'widgets/settings_paywall_card.dart';
 import 'widgets/settings_update_card.dart';
 
@@ -60,9 +61,24 @@ class SettingsScreen extends GetView<SettingsController> {
                   () => SettingsPaywallCard(
                     isProActive: controller.isProActive,
                     activePlanLabel: controller.activeProPlanLabel,
+                    activePlanPrice: controller.activeProPriceLabel,
+                    activePlanExpiresAt: controller.activeProExpiresAt.value,
+                    canUpgrade: controller.canUpgradeProPlan,
                     onTap: controller.openPaywall,
                   ),
                 ),
+                Obx(() {
+                  if (!controller.isProActive) {
+                    return const SizedBox.shrink();
+                  }
+                  return Padding(
+                    padding: EdgeInsets.only(top: 12.h),
+                    child: SettingsActivePlanCard(
+                      activePlanLabel: controller.activeProPlanLabel,
+                      onTap: controller.openActivePlan,
+                    ),
+                  );
+                }),
                 SizedBox(height: 16.h),
                 Obx(
                   () => SettingsLanguageCard(

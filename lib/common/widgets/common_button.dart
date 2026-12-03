@@ -84,6 +84,7 @@ class CommonButton extends StatelessWidget {
         onPressed: canTap ? onPressed : null,
         style: ElevatedButton.styleFrom(
           elevation: 0,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           backgroundColor: backgroundColor,
           disabledBackgroundColor: backgroundColor,
           foregroundColor: foregroundColor,

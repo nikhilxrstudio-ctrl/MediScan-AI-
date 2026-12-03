@@ -65,11 +65,19 @@ class SettingsController extends GetxController
   final RxList<MedicalReportModel> reports = <MedicalReportModel>[].obs;
   final Rx<DailyUsageQuota> dailyQuota = DailyUsageQuota.initial().obs;
   final RxString activeProPlanId = ''.obs;
+  final Rxn<DateTime> activeProStartedAt = Rxn<DateTime>();
+  final Rxn<DateTime> activeProExpiresAt = Rxn<DateTime>();
 
   bool get isProActive => activeProPlanId.value.isNotEmpty;
 
   String get activeProPlanLabel =>
       PaywallPlanHelper.formatPlanLabel(activeProPlanId.value);
+
+  String get activeProPriceLabel =>
+      PaywallPlanHelper.priceLabelForId(activeProPlanId.value);
+
+  bool get canUpgradeProPlan =>
+      PaywallPlanHelper.hasAnyUpgradeAvailable(activeProPlanId.value);
 
   final RxString installedVersionLabel =
       '${AppConstants.defaultVersionName}(${AppConstants.defaultBuildNumber})'
@@ -440,13 +448,34 @@ class SettingsController extends GetxController
   }
 
   void syncProPlan() {
-    activeProPlanId.value =
-        _resolveStorageService()?.getProSubscriptionPlanId() ?? '';
+    final storage = _resolveStorageService();
+    final planId = storage?.getProSubscriptionPlanId() ?? '';
+    activeProPlanId.value = planId;
+    final expiresAt = planId.isNotEmpty
+        ? storage?.getProSubscriptionExpiresAt()
+        : null;
+    final storedStart = planId.isNotEmpty
+        ? storage?.getProSubscriptionStartedAt()
+        : null;
+    final parsed = PaywallPlanHelper.decodePlanId(planId);
+    activeProStartedAt.value =
+        storedStart ??
+        (expiresAt != null && parsed != null
+            ? PaywallPlanHelper.inferStartFromExpiry(parsed.cycle, expiresAt)
+            : null);
+    activeProExpiresAt.value = expiresAt;
   }
 
   Future<void> openPaywall() async {
     await Get.toNamed<void>(AppRoutes.paywall);
     syncProPlan();
+    syncDailyUsageQuota();
+  }
+
+  Future<void> openActivePlan() async {
+    await Get.toNamed<void>(AppRoutes.activePlan);
+    syncProPlan();
+    syncDailyUsageQuota();
   }
 
   Future<void> loadReports() async {

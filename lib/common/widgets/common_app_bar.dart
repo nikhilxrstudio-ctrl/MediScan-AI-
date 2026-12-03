@@ -215,6 +215,8 @@ class CommonPageTitleHeader extends StatelessWidget {
     required this.isCollapsed,
     this.isStylishTitle = true,
     this.subtitleMaxLines,
+    this.titleFontSize,
+    this.subtitleFontSize,
   });
 
   final String title;
@@ -222,6 +224,8 @@ class CommonPageTitleHeader extends StatelessWidget {
   final bool isCollapsed;
   final bool isStylishTitle;
   final int? subtitleMaxLines;
+  final double? titleFontSize;
+  final double? subtitleFontSize;
 
   @override
   Widget build(BuildContext context) {

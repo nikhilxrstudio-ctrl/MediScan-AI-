@@ -276,7 +276,14 @@ class StorageService extends GetxService {
   }
 
   String getProSubscriptionPlanId() {
-    return (_prefs.getString(AppConstants.proSubscriptionPlanKey) ?? '').trim();
+    final planId =
+        (_prefs.getString(AppConstants.proSubscriptionPlanKey) ?? '').trim();
+    if (planId.isEmpty) return '';
+    final expiresAt = getProSubscriptionExpiresAt();
+    if (expiresAt != null && !expiresAt.isAfter(_nowProvider())) {
+      return '';
+    }
+    return planId;
   }
 
   Future<bool> setProSubscriptionPlanId(String? planId) {
@@ -301,11 +308,25 @@ class StorageService extends GetxService {
     return (_prefs.getString(AppConstants.proCustomerNameKey) ?? '').trim();
   }
 
+  DateTime? getProSubscriptionStartedAt() {
+    final ms = _prefs.getInt(AppConstants.proStartedAtMsKey);
+    if (ms == null || ms <= 0) return null;
+    return DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  DateTime? getProSubscriptionExpiresAt() {
+    final ms = _prefs.getInt(AppConstants.proExpiresAtMsKey);
+    if (ms == null || ms <= 0) return null;
+    return DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
   Future<void> saveStripeSubscriptionDetails({
     required String planId,
     String? subscriptionId,
     String? customerEmail,
     String? customerName,
+    DateTime? startedAt,
+    DateTime? expiresAt,
   }) async {
     await setProSubscriptionPlanId(planId);
     final normalizedSubId = subscriptionId?.trim() ?? '';
@@ -320,5 +341,26 @@ class StorageService extends GetxService {
     if (normalizedName.isNotEmpty) {
       await _prefs.setString(AppConstants.proCustomerNameKey, normalizedName);
     }
+    if (startedAt != null) {
+      await _prefs.setInt(
+        AppConstants.proStartedAtMsKey,
+        startedAt.millisecondsSinceEpoch,
+      );
+    }
+    if (expiresAt != null) {
+      await _prefs.setInt(
+        AppConstants.proExpiresAtMsKey,
+        expiresAt.millisecondsSinceEpoch,
+      );
+    }
+  }
+
+  Future<void> clearProSubscription() async {
+    await Future.wait<bool>(<Future<bool>>[
+      _prefs.remove(AppConstants.proSubscriptionPlanKey),
+      _prefs.remove(AppConstants.proSubscriptionIdKey),
+      _prefs.remove(AppConstants.proStartedAtMsKey),
+      _prefs.remove(AppConstants.proExpiresAtMsKey),
+    ]);
   }
 }

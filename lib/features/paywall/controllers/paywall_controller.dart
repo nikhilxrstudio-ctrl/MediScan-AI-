@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/services/storage_service.dart';
 import '../../../data/services/stripe_payment_service.dart';
@@ -173,6 +174,130 @@ abstract final class PaywallPlanHelper {
     if (parsed == null) return '';
     return '${parsed.tier.name} (${parsed.cycle.label})';
   }
+
+  static String priceLabelForId(String? planId) {
+    final parsed = decodePlanId(planId);
+    if (parsed == null) return '';
+    final compactPeriod = parsed.cycle.periodSuffix.replaceAll(' ', '');
+    return '${parsed.tier.priceFor(parsed.cycle)}$compactPeriod';
+  }
+
+  static int planRank(PaywallTier tier, PaywallBillingCycle cycle) =>
+      tier.index * 2 + cycle.index;
+
+  static bool isUpgradeAllowed({
+    required String? activePlanId,
+    required PaywallTier targetTier,
+    required PaywallBillingCycle targetCycle,
+  }) {
+    final active = decodePlanId(activePlanId);
+    if (active == null) return true;
+    return targetCycle == PaywallBillingCycle.yearly &&
+        planRank(targetTier, targetCycle) >
+            planRank(active.tier, active.cycle);
+  }
+
+  static bool isTierUpgradeAvailable({
+    required String? activePlanId,
+    required PaywallTier tier,
+  }) {
+    return isUpgradeAllowed(
+      activePlanId: activePlanId,
+      targetTier: tier,
+      targetCycle: PaywallBillingCycle.yearly,
+    );
+  }
+
+  static bool isDowngrade({
+    required String? activePlanId,
+    required PaywallTier targetTier,
+    required PaywallBillingCycle targetCycle,
+  }) {
+    final active = decodePlanId(activePlanId);
+    if (active == null) return false;
+    final targetId = encodePlanId(targetTier, targetCycle);
+    if (targetId == encodePlanId(active.tier, active.cycle)) return false;
+    return !isUpgradeAllowed(
+      activePlanId: activePlanId,
+      targetTier: targetTier,
+      targetCycle: targetCycle,
+    );
+  }
+
+  static bool hasAnyUpgradeAvailable(String? activePlanId) {
+    final active = decodePlanId(activePlanId);
+    if (active == null) return true;
+    return !(active.tier == PaywallTier.premium &&
+        active.cycle == PaywallBillingCycle.yearly);
+  }
+
+  static DateTime defaultExpiryFor(
+    PaywallBillingCycle cycle, [
+    DateTime? now,
+  ]) {
+    final anchor = (now ?? DateTime.now()).toLocal();
+    return cycle == PaywallBillingCycle.yearly
+        ? DateTime(
+            anchor.year + 1,
+            anchor.month,
+            anchor.day,
+            anchor.hour,
+            anchor.minute,
+          )
+        : DateTime(
+            anchor.year,
+            anchor.month + 1,
+            anchor.day,
+            anchor.hour,
+            anchor.minute,
+          );
+  }
+
+  static DateTime inferStartFromExpiry(
+    PaywallBillingCycle cycle,
+    DateTime expiresAt,
+  ) {
+    final anchor = expiresAt.toLocal();
+    return cycle == PaywallBillingCycle.yearly
+        ? DateTime(
+            anchor.year - 1,
+            anchor.month,
+            anchor.day,
+            anchor.hour,
+            anchor.minute,
+          )
+        : DateTime(
+            anchor.year,
+            anchor.month - 1,
+            anchor.day,
+            anchor.hour,
+            anchor.minute,
+          );
+  }
+
+  static String formatExpiryDateTime(DateTime? expiresAt) {
+    if (expiresAt == null) return '';
+    return DateFormat('MMM d, yyyy • h:mm a').format(expiresAt.toLocal());
+  }
+
+  static String formatRemainingLabel(
+    DateTime? expiresAt, [
+    DateTime? referenceNow,
+  ]) {
+    if (expiresAt == null) return '';
+    final now = (referenceNow ?? DateTime.now()).toLocal();
+    final diff = expiresAt.toLocal().difference(now);
+    if (diff.isNegative) return 'Expired';
+    if (diff.inDays >= 1) {
+      final days = diff.inDays;
+      return '$days ${days == 1 ? 'day' : 'days'} left';
+    }
+    if (diff.inHours >= 1) {
+      final hours = diff.inHours;
+      return '${hours}h left';
+    }
+    return 'Expiring soon';
+  }
 }
 
 /// Manages selected tier (`MediVault Plus` / `MediVault Premium`), billing
@@ -190,6 +315,8 @@ class PaywallController extends GetxController {
   final Rx<PaywallTier> selectedTier = PaywallTier.premium.obs;
   final Rx<PaywallBillingCycle> selectedCycle = PaywallBillingCycle.yearly.obs;
   final RxString activePlanId = ''.obs;
+  final Rxn<DateTime> activePlanStartedAt = Rxn<DateTime>();
+  final Rxn<DateTime> activePlanExpiresAt = Rxn<DateTime>();
   final RxString savedCustomerName = ''.obs;
   final RxString savedCustomerEmail = ''.obs;
   final RxBool isProcessing = false.obs;
@@ -201,6 +328,24 @@ class PaywallController extends GetxController {
       PaywallPlanHelper.encodePlanId(selectedTier.value, selectedCycle.value);
 
   bool get isSelectedPlanActive => activePlanId.value == currentSelectedPlanId;
+
+  bool get isSelectedPlanDowngrade => PaywallPlanHelper.isDowngrade(
+    activePlanId: activePlanId.value,
+    targetTier: selectedTier.value,
+    targetCycle: selectedCycle.value,
+  );
+
+  bool get canUpgradeToSelectedPlan => PaywallPlanHelper.isUpgradeAllowed(
+    activePlanId: activePlanId.value,
+    targetTier: selectedTier.value,
+    targetCycle: selectedCycle.value,
+  );
+
+  bool get isSelectedTierUpgradeAvailable =>
+      PaywallPlanHelper.isTierUpgradeAvailable(
+        activePlanId: activePlanId.value,
+        tier: selectedTier.value,
+      );
 
   List<PaywallFeatureItem> get activeFeatures => selectedTier.value.features;
 
@@ -226,26 +371,48 @@ class PaywallController extends GetxController {
     return StripePaymentService();
   }
 
+  void _selectUpgradeTargetForActivePlan(
+    ({PaywallTier tier, PaywallBillingCycle cycle})? parsed,
+  ) {
+    if (parsed == null) return;
+    selectedCycle.value = PaywallBillingCycle.yearly;
+    selectedTier.value =
+        parsed.cycle == PaywallBillingCycle.monthly &&
+            parsed.tier == PaywallTier.plus
+        ? PaywallTier.plus
+        : PaywallTier.premium;
+  }
+
   void _syncStoredPlan() {
     final storage = _resolveStorage();
     final storedId = storage?.getProSubscriptionPlanId() ?? '';
     activePlanId.value = storedId;
+    activePlanStartedAt.value = storedId.isNotEmpty
+        ? storage?.getProSubscriptionStartedAt()
+        : null;
+    activePlanExpiresAt.value = storedId.isNotEmpty
+        ? storage?.getProSubscriptionExpiresAt()
+        : null;
     savedCustomerName.value = storage?.getProCustomerName() ?? '';
     savedCustomerEmail.value = storage?.getProCustomerEmail() ?? '';
-    final parsed = PaywallPlanHelper.decodePlanId(storedId);
-    if (parsed != null) {
-      selectedTier.value = parsed.tier;
-      selectedCycle.value = parsed.cycle;
-    }
+    _selectUpgradeTargetForActivePlan(PaywallPlanHelper.decodePlanId(storedId));
   }
 
   void selectTier(PaywallTier tier) {
     selectedTier.value = tier;
+    if (isProActive) {
+      selectedCycle.value = PaywallBillingCycle.yearly;
+    }
   }
 
   void selectBillingCycle(PaywallBillingCycle cycle) {
+    if (isProActive && cycle != PaywallBillingCycle.yearly) {
+      return;
+    }
     selectedCycle.value = cycle;
   }
+
+  Future<void> prepareStripeSdk() => _resolveStripeService().ensureInitialized();
 
   Future<StripeCheckoutResult> startStripeCheckout({
     required String customerName,
@@ -257,29 +424,50 @@ class PaywallController extends GetxController {
       );
     }
 
+    if (!canUpgradeToSelectedPlan) {
+      return const StripeCheckoutResult.failure(
+        'Only plan upgrades are allowed while your subscription is active.',
+      );
+    }
+
     isProcessing.value = true;
     checkoutError.value = null;
     try {
+      final storage = _resolveStorage();
       final planId = currentSelectedPlanId;
-      final result = await _resolveStripeService().subscribeWithPaymentSheet(
+      final existingSubId = isProActive ? storage?.getProSubscriptionId() : null;
+      final result = await _resolveStripeService().subscribeWithCard(
         planId: planId,
         customerName: customerName,
         customerEmail: customerEmail,
+        currentSubscriptionId: existingSubId,
       );
 
       if (result.succeeded) {
         final finalPlanId = (result.planId ?? '').isNotEmpty
             ? result.planId!
             : planId;
-        await _resolveStorage()?.saveStripeSubscriptionDetails(
+        final finalParsed = PaywallPlanHelper.decodePlanId(finalPlanId);
+        final resolvedStartedAt = result.startedAt ?? DateTime.now();
+        final resolvedExpiresAt =
+            result.expiresAt ??
+            PaywallPlanHelper.defaultExpiryFor(
+              finalParsed?.cycle ?? selectedCycle.value,
+            );
+        await storage?.saveStripeSubscriptionDetails(
           planId: finalPlanId,
           subscriptionId: result.subscriptionId,
           customerEmail: customerEmail.trim(),
           customerName: customerName.trim(),
+          startedAt: resolvedStartedAt,
+          expiresAt: resolvedExpiresAt,
         );
         activePlanId.value = finalPlanId;
+        activePlanStartedAt.value = resolvedStartedAt;
+        activePlanExpiresAt.value = resolvedExpiresAt;
         savedCustomerName.value = customerName.trim();
         savedCustomerEmail.value = customerEmail.trim();
+        _selectUpgradeTargetForActivePlan(finalParsed);
       } else if (!result.cancelled && result.errorMessage != null) {
         checkoutError.value = result.errorMessage;
       }
@@ -306,17 +494,28 @@ class PaywallController extends GetxController {
           customerEmail: emailToVerify.isNotEmpty ? emailToVerify : null,
         );
         if (verification.active && verification.planId.isNotEmpty) {
+          final parsed = PaywallPlanHelper.decodePlanId(verification.planId);
+          final resolvedStartedAt =
+              verification.startedAt ??
+              storage?.getProSubscriptionStartedAt() ??
+              DateTime.now();
+          final resolvedExpiresAt =
+              verification.expiresAt ??
+              storage?.getProSubscriptionExpiresAt() ??
+              (parsed != null
+                  ? PaywallPlanHelper.defaultExpiryFor(parsed.cycle)
+                  : null);
           await storage?.saveStripeSubscriptionDetails(
             planId: verification.planId,
             subscriptionId: verification.subscriptionId,
             customerEmail: emailToVerify,
+            startedAt: resolvedStartedAt,
+            expiresAt: resolvedExpiresAt,
           );
           activePlanId.value = verification.planId;
-          final parsed = PaywallPlanHelper.decodePlanId(verification.planId);
-          if (parsed != null) {
-            selectedTier.value = parsed.tier;
-            selectedCycle.value = parsed.cycle;
-          }
+          activePlanStartedAt.value = resolvedStartedAt;
+          activePlanExpiresAt.value = resolvedExpiresAt;
+          _selectUpgradeTargetForActivePlan(parsed);
           if (emailToVerify.isNotEmpty) {
             savedCustomerEmail.value = emailToVerify;
           }

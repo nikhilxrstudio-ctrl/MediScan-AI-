@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_stripe/flutter_stripe.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
@@ -9,8 +11,12 @@ import '../../../../common/widgets/common_text.dart';
 import '../../../../common/widgets/common_text_field.dart';
 import '../../controllers/paywall_controller.dart';
 
-/// Custom MediVault AI checkout bottom sheet collecting billing details and
-/// launching Stripe's native PaymentSheet cleanly in-app.
+typedef CheckoutCardFieldBuilder = Widget Function(
+  ValueChanged<bool> onCardCompleteChanged,
+);
+
+/// Custom MediVault AI single-step checkout bottom sheet collecting billing
+/// details and encrypted card input via Stripe [CardField] inside MediVault UI.
 class StripeCheckoutSheet extends StatefulWidget {
   const StripeCheckoutSheet({
     super.key,
@@ -18,30 +24,39 @@ class StripeCheckoutSheet extends StatefulWidget {
     required this.cycle,
     required this.initialName,
     required this.initialEmail,
+    required this.onPrepareSdk,
     required this.onConfirmPay,
+    this.cardFieldBuilder,
   });
 
   final PaywallTier tier;
   final PaywallBillingCycle cycle;
   final String initialName;
   final String initialEmail;
+  final Future<void> Function() onPrepareSdk;
   final Future<void> Function(String name, String email) onConfirmPay;
+  final CheckoutCardFieldBuilder? cardFieldBuilder;
 
   static Future<void> show({
     required PaywallTier tier,
     required PaywallBillingCycle cycle,
     required String initialName,
     required String initialEmail,
+    required Future<void> Function() onPrepareSdk,
     required Future<void> Function(String name, String email) onConfirmPay,
+    CheckoutCardFieldBuilder? cardFieldBuilder,
+    String title = 'Complete Subscription',
   }) {
     return CommonBottomSheet.show<void>(
-      title: 'Complete Subscription',
+      title: title,
       child: StripeCheckoutSheet(
         tier: tier,
         cycle: cycle,
         initialName: initialName,
         initialEmail: initialEmail,
+        onPrepareSdk: onPrepareSdk,
         onConfirmPay: onConfirmPay,
+        cardFieldBuilder: cardFieldBuilder,
       ),
     );
   }
@@ -54,6 +69,10 @@ class _StripeCheckoutSheetState extends State<StripeCheckoutSheet> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _emailController;
+  late final Future<void> _sdkReadyFuture;
+
+  bool _isCardComplete = false;
+  String? _cardValidationError;
   bool _isSubmitting = false;
 
   @override
@@ -61,6 +80,7 @@ class _StripeCheckoutSheetState extends State<StripeCheckoutSheet> {
     super.initState();
     _nameController = TextEditingController(text: widget.initialName);
     _emailController = TextEditingController(text: widget.initialEmail);
+    _sdkReadyFuture = widget.onPrepareSdk();
   }
 
   @override
@@ -70,11 +90,31 @@ class _StripeCheckoutSheetState extends State<StripeCheckoutSheet> {
     super.dispose();
   }
 
+  void _onCardCompleteChanged(bool complete) {
+    if (!mounted) return;
+    setState(() {
+      _isCardComplete = complete;
+      if (complete) {
+        _cardValidationError = null;
+      }
+    });
+  }
+
   Future<void> _submit() async {
     if (_isSubmitting) return;
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final formValid = _formKey.currentState?.validate() ?? false;
+    if (!_isCardComplete) {
+      setState(() {
+        _cardValidationError =
+            'Please enter a valid card number, expiry (MM/YY), and CVC.';
+      });
+    }
+    if (!formValid || !_isCardComplete) return;
 
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _cardValidationError = null;
+    });
     try {
       await widget.onConfirmPay(
         _nameController.text.trim(),
@@ -155,7 +195,7 @@ class _StripeCheckoutSheetState extends State<StripeCheckoutSheet> {
                 ],
               ),
             ),
-            SizedBox(height: 14.h),
+            SizedBox(height: 12.h),
             CommonTextField(
               controller: _nameController,
               label: 'Full Name',
@@ -173,13 +213,13 @@ class _StripeCheckoutSheetState extends State<StripeCheckoutSheet> {
                 return null;
               },
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: 10.h),
             CommonTextField(
               controller: _emailController,
               label: 'Email Address',
               hint: 'you@example.com',
               keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.done,
+              textInputAction: TextInputAction.next,
               prefixIcon: Icon(
                 CupertinoIcons.mail,
                 size: 18.sp,
@@ -193,14 +233,156 @@ class _StripeCheckoutSheetState extends State<StripeCheckoutSheet> {
                 return null;
               },
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 12.h),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: CommonText(
+                    'Card Details',
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                    maxLines: 1,
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                Flexible(
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8.w,
+                      vertical: 2.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryTint,
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radiusPill,
+                      ),
+                    ),
+                    child: CommonText(
+                      'Visa • Mastercard • RuPay',
+                      fontSize: 9.5.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                      maxLines: 1,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 6.h),
+            FutureBuilder<void>(
+              future: _sdkReadyFuture,
+              builder: (BuildContext context, AsyncSnapshot<void> snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return Container(
+                    height: 52.h,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.background,
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radiusMd,
+                      ),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: SizedBox(
+                      width: 20.w,
+                      height: 20.w,
+                      child: const CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  );
+                }
+
+                if (snapshot.hasError) {
+                  return Container(
+                    padding: EdgeInsets.all(12.w),
+                    decoration: BoxDecoration(
+                      color: AppColors.errorTint,
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radiusMd,
+                      ),
+                      border: Border.all(
+                        color: AppColors.error.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: CommonText(
+                      'Unable to initialize card input right now. Please try again.',
+                      fontSize: 11.5.sp,
+                      color: AppColors.error,
+                    ),
+                  );
+                }
+
+                if (widget.cardFieldBuilder != null) {
+                  return widget.cardFieldBuilder!(_onCardCompleteChanged);
+                }
+
+                return CardField(
+                  enablePostalCode: false,
+                  countryCode: 'IN',
+                  androidPlatformViewRenderType:
+                      AndroidPlatformViewRenderType.expensiveAndroidView,
+                  cursorColor: AppColors.primary,
+                  style: TextStyle(
+                    fontSize: 13.5.sp,
+                    color: AppColors.textPrimary,
+                  ),
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: AppColors.background,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 12.h,
+                    ),
+                    hintStyle: TextStyle(
+                      fontSize: 13.sp,
+                      color: AppColors.textSecondary,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radiusMd,
+                      ),
+                      borderSide: BorderSide(
+                        color: _cardValidationError != null
+                            ? AppColors.error
+                            : AppColors.border,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radiusMd,
+                      ),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.4,
+                      ),
+                    ),
+                  ),
+                  onCardChanged: (CardFieldInputDetails? details) {
+                    _onCardCompleteChanged(details?.complete ?? false);
+                  },
+                );
+              },
+            ),
+            if (_cardValidationError != null) ...<Widget>[
+              SizedBox(height: 6.h),
+              CommonText(
+                _cardValidationError!,
+                fontSize: 11.sp,
+                color: AppColors.error,
+                fontWeight: FontWeight.w500,
+              ),
+            ],
+            SizedBox(height: 15.h),
             CommonButton(
-              title: 'Pay $price via Stripe',
+              title: 'Pay $price Securely',
               icon: CupertinoIcons.lock_shield_fill,
               isLoading: _isSubmitting,
               onPressed: _submit,
             ),
-            SizedBox(height: 10.h),
+            SizedBox(height: 9.h),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
@@ -212,7 +394,7 @@ class _StripeCheckoutSheetState extends State<StripeCheckoutSheet> {
                 SizedBox(width: 5.w),
                 Flexible(
                   child: CommonText(
-                    'SSL encrypted checkout powered by Stripe',
+                    'SSL encrypted card checkout powered by Stripe',
                     fontSize: 11.sp,
                     color: AppColors.textSecondary,
                     maxLines: 1,
