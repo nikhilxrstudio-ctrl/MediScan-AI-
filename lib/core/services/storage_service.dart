@@ -288,4 +288,37 @@ class StorageService extends GetxService {
   }
 
   bool isProActive() => getProSubscriptionPlanId().isNotEmpty;
+
+  String getProSubscriptionId() {
+    return (_prefs.getString(AppConstants.proSubscriptionIdKey) ?? '').trim();
+  }
+
+  String getProCustomerEmail() {
+    return (_prefs.getString(AppConstants.proCustomerEmailKey) ?? '').trim();
+  }
+
+  String getProCustomerName() {
+    return (_prefs.getString(AppConstants.proCustomerNameKey) ?? '').trim();
+  }
+
+  Future<void> saveStripeSubscriptionDetails({
+    required String planId,
+    String? subscriptionId,
+    String? customerEmail,
+    String? customerName,
+  }) async {
+    await setProSubscriptionPlanId(planId);
+    final normalizedSubId = subscriptionId?.trim() ?? '';
+    if (normalizedSubId.isNotEmpty) {
+      await _prefs.setString(AppConstants.proSubscriptionIdKey, normalizedSubId);
+    }
+    final normalizedEmail = customerEmail?.trim() ?? '';
+    if (normalizedEmail.isNotEmpty) {
+      await _prefs.setString(AppConstants.proCustomerEmailKey, normalizedEmail);
+    }
+    final normalizedName = customerName?.trim() ?? '';
+    if (normalizedName.isNotEmpty) {
+      await _prefs.setString(AppConstants.proCustomerNameKey, normalizedName);
+    }
+  }
 }

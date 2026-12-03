@@ -10,6 +10,7 @@ import '../../data/repositories/medical_report_repository.dart';
 import '../../data/services/ai_service.dart';
 import '../../data/services/document_extraction_service.dart';
 import '../../data/services/local_report_service.dart';
+import '../../data/services/stripe_payment_service.dart';
 import '../../features/settings/controllers/settings_controller.dart';
 
 /// Registers permanent core dependencies, services, and repositories at startup.
@@ -35,6 +36,11 @@ class InitialBinding extends Bindings {
 
     Get.lazyPut<AiService>(
       () => AiService(apiClient: Get.find<ApiClient>()),
+      fenix: true,
+    );
+
+    Get.lazyPut<StripePaymentService>(
+      () => StripePaymentService(),
       fenix: true,
     );
 

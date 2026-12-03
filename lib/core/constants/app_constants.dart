@@ -57,6 +57,9 @@ abstract final class AppConstants {
   static const String geminiApiKeySecureKey = 'mediscan_gemini_api_key_secure';
   static const String dailyScanQuotaStorageKey = 'medivault_daily_scan_quota_v1';
   static const String proSubscriptionPlanKey = 'medivault_pro_subscription_plan';
+  static const String proSubscriptionIdKey = 'medivault_pro_subscription_id';
+  static const String proCustomerEmailKey = 'medivault_pro_customer_email';
+  static const String proCustomerNameKey = 'medivault_pro_customer_name';
 
   /// Notification channel identifiers.
   static const String analysisChannelKey = 'mediscan_analysis_channel';

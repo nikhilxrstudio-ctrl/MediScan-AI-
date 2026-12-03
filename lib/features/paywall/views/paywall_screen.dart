@@ -11,6 +11,7 @@ import '../../../common/widgets/common_card.dart';
 import '../../../common/widgets/common_text.dart';
 import '../../../common/widgets/common_top_backdrop.dart';
 import '../controllers/paywall_controller.dart';
+import 'widgets/stripe_checkout_sheet.dart';
 
 class PaywallScreen extends GetView<PaywallController> {
   const PaywallScreen({super.key});
@@ -288,30 +289,64 @@ class PaywallScreen extends GetView<PaywallController> {
   }
 
   Future<void> _handleSubscribeTap(BuildContext context) async {
-    final planLabel = PaywallPlanHelper.formatPlanLabel(
-      controller.currentSelectedPlanId,
+    final tier = controller.selectedTier.value;
+    final cycle = controller.selectedCycle.value;
+
+    await StripeCheckoutSheet.show(
+      tier: tier,
+      cycle: cycle,
+      initialName: controller.savedCustomerName.value,
+      initialEmail: controller.savedCustomerEmail.value,
+      onConfirmPay: (String name, String email) async {
+        final result = await controller.startStripeCheckout(
+          customerName: name,
+          customerEmail: email,
+        );
+        if (Get.isBottomSheetOpen ?? false) {
+          Get.back<void>();
+        }
+        if (!context.mounted) return;
+        if (result.succeeded) {
+          final planLabel = PaywallPlanHelper.formatPlanLabel(
+            controller.activePlanId.value,
+          );
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            SnackBar(content: Text('$planLabel activated via Stripe.')),
+          );
+          Get.back<void>();
+        } else if (!result.cancelled) {
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            SnackBar(
+              content: Text(
+                result.errorMessage ?? 'Stripe payment could not be completed.',
+              ),
+            ),
+          );
+        }
+      },
     );
-    final activated = await controller.activateSelectedPlan();
-    if (!context.mounted) return;
-    if (activated) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text('$planLabel activated.')),
-      );
-      Get.back<void>();
-    }
   }
 
   Future<void> _handleRestoreTap(BuildContext context) async {
-    final restored = await controller.restorePurchase();
-    if (!context.mounted) return;
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(
-        content: Text(
-          restored
-              ? 'Your MediVault subscription has been restored.'
-              : 'No previous MediVault subscription was found.',
-        ),
-      ),
+    await StripeRestoreSheet.show(
+      initialEmail: controller.savedCustomerEmail.value,
+      onRestore: (String email) async {
+        final restored = await controller.restorePurchase(customerEmail: email);
+        if (Get.isBottomSheetOpen ?? false) {
+          Get.back<void>();
+        }
+        if (!context.mounted) return;
+        final error = controller.checkoutError.value;
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(
+            content: Text(
+              restored
+                  ? 'Your MediVault subscription has been restored.'
+                  : (error ?? 'No active MediVault subscription found for $email.'),
+            ),
+          ),
+        );
+      },
     );
   }
 }

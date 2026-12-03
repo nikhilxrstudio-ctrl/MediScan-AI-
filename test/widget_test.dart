@@ -15,6 +15,7 @@ import 'package:mediscan_ai/common/enums/upload_scan_mode.dart';
 import 'package:mediscan_ai/common/widgets/common_button.dart';
 import 'package:mediscan_ai/common/widgets/common_card.dart';
 import 'package:mediscan_ai/core/config/ai_config.dart';
+import 'package:mediscan_ai/core/config/stripe_config.dart';
 import 'package:mediscan_ai/core/constants/api_constants.dart';
 import 'package:mediscan_ai/core/constants/app_constants.dart';
 import 'package:mediscan_ai/core/constants/medical_analysis_prompt.dart';
@@ -41,6 +42,7 @@ import 'package:mediscan_ai/data/models/patient_information_model.dart';
 import 'package:mediscan_ai/data/repositories/medical_report_repository.dart';
 import 'package:mediscan_ai/data/services/ai_service.dart';
 import 'package:mediscan_ai/data/services/document_extraction_service.dart';
+import 'package:mediscan_ai/data/services/stripe_payment_service.dart';
 import 'package:mediscan_ai/features/analysis/controllers/analysis_controller.dart';
 import 'package:mediscan_ai/features/analysis/views/widgets/analysis_bottom_action_bar.dart';
 import 'package:mediscan_ai/features/analysis/views/widgets/analysis_medicines_section.dart';
@@ -1927,9 +1929,15 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
+      final fakeStripe = _FakeStripePaymentService();
       final paywallController = Get.put<PaywallController>(
-        PaywallController(storageService: storage),
+        PaywallController(
+          storageService: storage,
+          stripePaymentService: fakeStripe,
+        ),
       );
+
+      expect(StripeConfig.isConfigured, isTrue);
 
       await tester.pumpWidget(
         ScreenUtilInit(
@@ -1942,7 +1950,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Top tier tabs, middle dynamic features, bottom billing cards, and CTA appear on one frame without scrolling.
+      // Top tier tabs, middle dynamic features, bottom INR billing cards, and CTA appear on one frame without scrolling.
       expect(find.text('Upgrade MediVault AI'), findsOneWidget);
       expect(find.text('MediVault Plus'), findsOneWidget);
       expect(find.text('MediVault Premium'), findsOneWidget);
@@ -1951,24 +1959,24 @@ void main() {
       expect(find.text('All 10 Languages + Caregiver Kit'), findsOneWidget);
       expect(find.text('Monthly'), findsOneWidget);
       expect(find.text('Yearly'), findsOneWidget);
-      expect(find.text('Save 33%'), findsOneWidget);
-      expect(find.text('\$9.99'), findsOneWidget);
-      expect(find.text('\$79.99'), findsOneWidget);
+      expect(find.text('Save 16%'), findsOneWidget);
+      expect(find.text('₹199'), findsOneWidget);
+      expect(find.text('₹1,999'), findsOneWidget);
       expect(
-        find.text('Continue with Premium • \$79.99/yr'),
+        find.text('Continue with Premium • ₹1,999/yr'),
         findsOneWidget,
       );
 
-      // Selecting MediVault Plus tab updates middle features and bottom billing prices.
+      // Selecting MediVault Plus tab updates middle features and bottom INR billing prices.
       await tester.tap(find.text('MediVault Plus'));
       await tester.pumpAndSettle();
       expect(find.text('MediVault Plus Features'), findsOneWidget);
       expect(find.text('15 Report Scans / Day'), findsOneWidget);
       expect(find.text('Up to 5 Output Languages'), findsOneWidget);
-      expect(find.text('\$4.99'), findsOneWidget);
-      expect(find.text('\$39.99'), findsOneWidget);
+      expect(find.text('₹99'), findsOneWidget);
+      expect(find.text('₹999'), findsOneWidget);
       expect(
-        find.text('Continue with Plus • \$39.99/yr'),
+        find.text('Continue with Plus • ₹999/yr'),
         findsOneWidget,
       );
 
@@ -1978,13 +1986,30 @@ void main() {
       expect(find.text('15 Report Scans / Day'), findsOneWidget);
       expect(find.text('Up to 5 Output Languages'), findsOneWidget);
       expect(
-        find.text('Continue with Plus • \$4.99/mo'),
+        find.text('Continue with Plus • ₹99/mo'),
         findsOneWidget,
       );
 
-      await tester.tap(find.text('Continue with Plus • \$4.99/mo'));
-      await tester.pump();
+      // Tapping CTA opens the custom StripeCheckoutSheet in-app.
+      await tester.tap(find.text('Continue with Plus • ₹99/mo'));
+      await tester.pumpAndSettle();
 
+      expect(find.text('Complete Subscription'), findsOneWidget);
+      expect(find.text('Pay ₹99 via Stripe'), findsOneWidget);
+
+      await tester.enterText(
+        find.byType(TextFormField).at(0),
+        'Nikhil Patel',
+      );
+      await tester.enterText(
+        find.byType(TextFormField).at(1),
+        'nikhil@example.com',
+      );
+      await tester.tap(find.text('Pay ₹99 via Stripe'));
+      await tester.pumpAndSettle();
+
+      expect(fakeStripe.lastPlanId, 'plus_monthly');
+      expect(fakeStripe.lastCustomerEmail, 'nikhil@example.com');
       expect(paywallController.isProActive, isTrue);
       expect(paywallController.activePlanId.value, 'plus_monthly');
       expect(
@@ -1993,15 +2018,55 @@ void main() {
       );
       expect(storage.isProActive(), isTrue);
       expect(storage.getProSubscriptionPlanId(), 'plus_monthly');
+      expect(storage.getProSubscriptionId(), 'sub_test_123');
+      expect(storage.getProCustomerEmail(), 'nikhil@example.com');
 
-      final restored = await paywallController.restorePurchase();
+      final restored = await paywallController.restorePurchase(
+        customerEmail: 'nikhil@example.com',
+      );
       expect(restored, isTrue);
     },
   );
 }
 
+class _FakeStripePaymentService extends StripePaymentService {
+  String lastPlanId = '';
+  String lastCustomerEmail = '';
+
+  @override
+  Future<StripeCheckoutResult> subscribeWithPaymentSheet({
+    required String planId,
+    required String customerName,
+    required String customerEmail,
+  }) async {
+    lastPlanId = planId;
+    lastCustomerEmail = customerEmail;
+    return StripeCheckoutResult.success(
+      subscriptionId: 'sub_test_123',
+      customerId: 'cus_test_123',
+      planId: planId,
+    );
+  }
+
+  @override
+  Future<StripeVerificationResult> verifySubscription({
+    String? subscriptionId,
+    String? customerEmail,
+  }) async {
+    return StripeVerificationResult(
+      active: true,
+      planId: lastPlanId.isNotEmpty ? lastPlanId : 'plus_monthly',
+      subscriptionId: 'sub_test_123',
+      status: 'active',
+    );
+  }
+}
+
 class _FakeProStorageService extends StorageService {
   String _planId = '';
+  String _subId = '';
+  String _email = '';
+  String _name = '';
 
   @override
   String getProSubscriptionPlanId() => _planId;
@@ -2014,6 +2079,34 @@ class _FakeProStorageService extends StorageService {
 
   @override
   bool isProActive() => _planId.isNotEmpty;
+
+  @override
+  String getProSubscriptionId() => _subId;
+
+  @override
+  String getProCustomerEmail() => _email;
+
+  @override
+  String getProCustomerName() => _name;
+
+  @override
+  Future<void> saveStripeSubscriptionDetails({
+    required String planId,
+    String? subscriptionId,
+    String? customerEmail,
+    String? customerName,
+  }) async {
+    _planId = planId.trim();
+    if ((subscriptionId ?? '').trim().isNotEmpty) {
+      _subId = subscriptionId!.trim();
+    }
+    if ((customerEmail ?? '').trim().isNotEmpty) {
+      _email = customerEmail!.trim();
+    }
+    if ((customerName ?? '').trim().isNotEmpty) {
+      _name = customerName!.trim();
+    }
+  }
 }
 
 class _FakeUploadNotificationService extends NotificationService {

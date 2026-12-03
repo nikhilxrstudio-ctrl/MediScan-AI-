@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/storage_service.dart';
+import '../../../data/services/stripe_payment_service.dart';
 
 /// Billing intervals supported across Plus and Premium plans.
 enum PaywallBillingCycle {
@@ -10,7 +11,7 @@ enum PaywallBillingCycle {
     id: 'yearly',
     label: 'Yearly',
     periodSuffix: '/ yr',
-    discountTag: 'Save 33%',
+    discountTag: 'Save 16%',
   );
 
   const PaywallBillingCycle({
@@ -47,15 +48,15 @@ class PaywallFeatureItem {
   final String subtitle;
 }
 
-/// Subscription tiers available on the Paywall screen.
+/// Subscription tiers available on the Paywall screen (INR pricing).
 enum PaywallTier {
   plus(
     id: 'plus',
     name: 'MediVault Plus',
     shortTag: 'Starter',
-    monthlyPrice: '\$4.99',
-    yearlyPrice: '\$39.99',
-    yearlyMonthlyEquivalent: '\$3.33 / mo billed yearly',
+    monthlyPrice: '₹99',
+    yearlyPrice: '₹999',
+    yearlyMonthlyEquivalent: '₹83 / mo billed yearly',
     monthlyCaption: 'Billed every month',
     features: <PaywallFeatureItem>[
       PaywallFeatureItem(
@@ -84,9 +85,9 @@ enum PaywallTier {
     id: 'premium',
     name: 'MediVault Premium',
     shortTag: 'All-Access',
-    monthlyPrice: '\$9.99',
-    yearlyPrice: '\$79.99',
-    yearlyMonthlyEquivalent: '\$6.67 / mo billed yearly',
+    monthlyPrice: '₹199',
+    yearlyPrice: '₹1,999',
+    yearlyMonthlyEquivalent: '₹167 / mo billed yearly',
     monthlyCaption: 'Billed every month',
     features: <PaywallFeatureItem>[
       PaywallFeatureItem(
@@ -175,17 +176,24 @@ abstract final class PaywallPlanHelper {
 }
 
 /// Manages selected tier (`MediVault Plus` / `MediVault Premium`), billing
-/// cycle (`Monthly` / `Yearly`), dynamic features, and local plan persistence.
+/// cycle (`Monthly` / `Yearly`), Stripe PaymentSheet checkout, and restore.
 class PaywallController extends GetxController {
-  PaywallController({StorageService? storageService})
-    : _storageService = storageService;
+  PaywallController({
+    StorageService? storageService,
+    StripePaymentService? stripePaymentService,
+  }) : _storageService = storageService,
+       _stripePaymentService = stripePaymentService;
 
   final StorageService? _storageService;
+  final StripePaymentService? _stripePaymentService;
 
   final Rx<PaywallTier> selectedTier = PaywallTier.premium.obs;
   final Rx<PaywallBillingCycle> selectedCycle = PaywallBillingCycle.yearly.obs;
   final RxString activePlanId = ''.obs;
+  final RxString savedCustomerName = ''.obs;
+  final RxString savedCustomerEmail = ''.obs;
   final RxBool isProcessing = false.obs;
+  final RxnString checkoutError = RxnString();
 
   bool get isProActive => activePlanId.value.isNotEmpty;
 
@@ -210,9 +218,20 @@ class PaywallController extends GetxController {
     return null;
   }
 
+  StripePaymentService _resolveStripeService() {
+    if (_stripePaymentService != null) return _stripePaymentService;
+    if (Get.isRegistered<StripePaymentService>()) {
+      return Get.find<StripePaymentService>();
+    }
+    return StripePaymentService();
+  }
+
   void _syncStoredPlan() {
-    final storedId = _resolveStorage()?.getProSubscriptionPlanId() ?? '';
+    final storage = _resolveStorage();
+    final storedId = storage?.getProSubscriptionPlanId() ?? '';
     activePlanId.value = storedId;
+    savedCustomerName.value = storage?.getProCustomerName() ?? '';
+    savedCustomerEmail.value = storage?.getProCustomerEmail() ?? '';
     final parsed = PaywallPlanHelper.decodePlanId(storedId);
     if (parsed != null) {
       selectedTier.value = parsed.tier;
@@ -228,24 +247,87 @@ class PaywallController extends GetxController {
     selectedCycle.value = cycle;
   }
 
-  Future<bool> activateSelectedPlan() async {
-    if (isProcessing.value) return false;
+  Future<StripeCheckoutResult> startStripeCheckout({
+    required String customerName,
+    required String customerEmail,
+  }) async {
+    if (isProcessing.value) {
+      return const StripeCheckoutResult.failure(
+        'Checkout is already in progress.',
+      );
+    }
+
     isProcessing.value = true;
+    checkoutError.value = null;
     try {
       final planId = currentSelectedPlanId;
-      await _resolveStorage()?.setProSubscriptionPlanId(planId);
-      activePlanId.value = planId;
-      return true;
+      final result = await _resolveStripeService().subscribeWithPaymentSheet(
+        planId: planId,
+        customerName: customerName,
+        customerEmail: customerEmail,
+      );
+
+      if (result.succeeded) {
+        final finalPlanId = (result.planId ?? '').isNotEmpty
+            ? result.planId!
+            : planId;
+        await _resolveStorage()?.saveStripeSubscriptionDetails(
+          planId: finalPlanId,
+          subscriptionId: result.subscriptionId,
+          customerEmail: customerEmail.trim(),
+          customerName: customerName.trim(),
+        );
+        activePlanId.value = finalPlanId;
+        savedCustomerName.value = customerName.trim();
+        savedCustomerEmail.value = customerEmail.trim();
+      } else if (!result.cancelled && result.errorMessage != null) {
+        checkoutError.value = result.errorMessage;
+      }
+
+      return result;
     } finally {
       isProcessing.value = false;
     }
   }
 
-  Future<bool> restorePurchase() async {
+  Future<bool> restorePurchase({String? customerEmail}) async {
     if (isProcessing.value) return false;
     isProcessing.value = true;
+    checkoutError.value = null;
     try {
-      final storedId = _resolveStorage()?.getProSubscriptionPlanId() ?? '';
+      final storage = _resolveStorage();
+      final storedSubId = storage?.getProSubscriptionId() ?? '';
+      final emailToVerify =
+          (customerEmail ?? storage?.getProCustomerEmail() ?? '').trim();
+
+      if (storedSubId.isNotEmpty || emailToVerify.isNotEmpty) {
+        final verification = await _resolveStripeService().verifySubscription(
+          subscriptionId: storedSubId.isNotEmpty ? storedSubId : null,
+          customerEmail: emailToVerify.isNotEmpty ? emailToVerify : null,
+        );
+        if (verification.active && verification.planId.isNotEmpty) {
+          await storage?.saveStripeSubscriptionDetails(
+            planId: verification.planId,
+            subscriptionId: verification.subscriptionId,
+            customerEmail: emailToVerify,
+          );
+          activePlanId.value = verification.planId;
+          final parsed = PaywallPlanHelper.decodePlanId(verification.planId);
+          if (parsed != null) {
+            selectedTier.value = parsed.tier;
+            selectedCycle.value = parsed.cycle;
+          }
+          if (emailToVerify.isNotEmpty) {
+            savedCustomerEmail.value = emailToVerify;
+          }
+          return true;
+        }
+        if (verification.errorMessage != null) {
+          checkoutError.value = verification.errorMessage;
+        }
+      }
+
+      final storedId = storage?.getProSubscriptionPlanId() ?? '';
       activePlanId.value = storedId;
       final parsed = PaywallPlanHelper.decodePlanId(storedId);
       if (parsed != null) {

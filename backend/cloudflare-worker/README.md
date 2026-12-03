@@ -12,10 +12,10 @@ Deploy this tiny Cloudflare Worker so your `GEMINI_API_KEY` stays strictly on th
 4. Click **Edit code**, paste the contents of [`src/index.js`](src/index.js), and click **Deploy**.
 5. Open your Worker's **Settings** -> **Variables and Secrets** -> **Add**:
    - **Type:** `Secret` (encrypted)
-   - **Variable name:** `GEMINI_API_KEY`
-   - **Value:** `<your-new-gemini-api-key>`
+   - **Variable name:** `GEMINI_API_KEY` -> `<your-gemini-api-key>`
+   - **Variable name:** `STRIPE_SECRET_KEY` -> `<your-stripe-secret-key>`
    - Click **Save / Deploy**.
-6. Copy your Worker URL (e.g. `https://medivault-ai-proxy.<your-subdomain>.workers.dev`) and test `<url>/health` in a browser (`"configured": true`).
+6. Copy your Worker URL (e.g. `https://medivault-ai-proxy.<your-subdomain>.workers.dev`) and test `<url>/health` in a browser (`"configured": true`, `"stripe_configured": true`).
 
 ---
 
