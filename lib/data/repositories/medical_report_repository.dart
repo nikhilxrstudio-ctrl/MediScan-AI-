@@ -3,12 +3,14 @@ import 'package:get/get.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../common/enums/report_language.dart';
+import '../../common/enums/upload_scan_mode.dart';
 import '../../core/config/ai_config.dart';
 import '../../core/network/api_exceptions.dart';
 import '../../core/services/storage_service.dart';
 import '../../core/utils/file_utils.dart';
 import '../../core/utils/logger.dart';
 import '../../core/utils/validators.dart';
+import '../models/daily_usage_quota.dart';
 import '../models/medical_report_model.dart';
 import '../services/ai_service.dart';
 import '../services/document_extraction_service.dart';
@@ -48,6 +50,57 @@ class MedicalReportRepository {
   final Uuid _uuid;
   final List<MedicalReportModel> _fallbackReports = <MedicalReportModel>[];
   final RxInt reportsVersion = 0.obs;
+  final RxInt usageVersion = 0.obs;
+
+  String? _fallbackQuotaDate;
+  int _fallbackReportCount = 0;
+  int _fallbackMedicineCount = 0;
+
+  DailyUsageQuota getDailyUsageQuota() {
+    final storage = _storageService;
+    if (storage != null) {
+      return storage.getDailyUsageQuota();
+    }
+    return _readFallbackQuota();
+  }
+
+  bool canScanReportToday() => !getDailyUsageQuota().hasReachedReportLimit;
+
+  bool canScanMedicineToday() => !getDailyUsageQuota().hasReachedMedicineLimit;
+
+  DailyUsageQuota _readFallbackQuota() {
+    final now = DateTime.now().toLocal();
+    final todayKey =
+        '${now.year.toString().padLeft(4, '0')}-'
+        '${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+    if (_fallbackQuotaDate != todayKey) {
+      _fallbackQuotaDate = todayKey;
+      _fallbackReportCount = 0;
+      _fallbackMedicineCount = 0;
+    }
+    return DailyUsageQuota(
+      reportUsed: _fallbackReportCount,
+      medicineUsed: _fallbackMedicineCount,
+      nextResetAt: DateTime(now.year, now.month, now.day + 1),
+    );
+  }
+
+  Future<void> _recordDailyScan(UploadScanMode mode) async {
+    final storage = _storageService;
+    if (storage != null) {
+      await storage.incrementDailyScanCount(mode);
+    } else {
+      _readFallbackQuota();
+      switch (mode) {
+        case UploadScanMode.report:
+          _fallbackReportCount++;
+        case UploadScanMode.medicine:
+          _fallbackMedicineCount++;
+      }
+    }
+    usageVersion.value++;
+  }
 
   ReportLanguage getSelectedReportLanguage() {
     return _storageService?.getReportLanguage() ?? ReportLanguage.english;
@@ -175,6 +228,7 @@ class MedicalReportRepository {
         _fallbackReports.insert(0, report);
       }
 
+      await _recordDailyScan(UploadScanMode.report);
       reportsVersion.value++;
       return AnalyzeDocumentOutcome(report: report, isDuplicate: false);
     } on ApiException {
@@ -309,6 +363,7 @@ class MedicalReportRepository {
         _fallbackReports.insert(0, report);
       }
 
+      await _recordDailyScan(UploadScanMode.medicine);
       reportsVersion.value++;
       return AnalyzeDocumentOutcome(report: report, isDuplicate: false);
     } on ApiException {

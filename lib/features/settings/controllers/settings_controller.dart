@@ -10,6 +10,7 @@ import '../../../common/enums/report_language.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/utils/scroll_collapse_mixin.dart';
+import '../../../data/models/daily_usage_quota.dart';
 import '../../../data/models/medical_report_model.dart';
 import '../../../data/repositories/medical_report_repository.dart';
 
@@ -46,8 +47,10 @@ class SettingsController extends GetxController
   final RxBool isUpdatingNotification = false.obs;
   final Rx<AppStatus> reportsStatus = AppStatus.initial.obs;
   final RxList<MedicalReportModel> reports = <MedicalReportModel>[].obs;
+  final Rx<DailyUsageQuota> dailyQuota = DailyUsageQuota.initial().obs;
 
   Worker? _reportsWorker;
+  Worker? _usageWorker;
 
   bool get isNotificationGranted =>
       notificationState.value == NotificationPermissionUiState.granted &&
@@ -61,14 +64,20 @@ class SettingsController extends GetxController
     selectedLanguage.value = _repository.getSelectedReportLanguage();
     isMutedInApp.value = _resolveNotificationService()?.isMutedByUser ?? false;
     syncNotificationPermission();
+    syncDailyUsageQuota();
     loadReports();
     _reportsWorker = ever<int>(_repository.reportsVersion, (_) => loadReports());
+    _usageWorker = ever<int>(
+      _repository.usageVersion,
+      (_) => syncDailyUsageQuota(),
+    );
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       syncNotificationPermission();
+      syncDailyUsageQuota();
     }
   }
 
@@ -77,7 +86,12 @@ class SettingsController extends GetxController
     WidgetsBinding.instance.removeObserver(this);
     disposeScrollCollapse();
     _reportsWorker?.dispose();
+    _usageWorker?.dispose();
     super.onClose();
+  }
+
+  void syncDailyUsageQuota() {
+    dailyQuota.value = _repository.getDailyUsageQuota();
   }
 
   Future<void> selectLanguage(ReportLanguage language) async {
@@ -196,6 +210,7 @@ class SettingsController extends GetxController
   }
 
   Future<void> refreshSettings() async {
+    syncDailyUsageQuota();
     await Future.wait<void>(<Future<void>>[
       syncNotificationPermission(),
       loadReports(),

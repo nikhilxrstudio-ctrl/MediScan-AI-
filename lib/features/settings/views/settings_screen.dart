@@ -9,6 +9,7 @@ import '../../../common/widgets/common_app_bar.dart';
 import '../../../common/widgets/common_top_backdrop.dart';
 import '../../../common/widgets/notification_prompt_bottom_sheet.dart';
 import '../controllers/settings_controller.dart';
+import 'widgets/settings_daily_usage_card.dart';
 import 'widgets/settings_history_section.dart';
 import 'widgets/settings_language_card.dart';
 import 'widgets/settings_notification_card.dart';
@@ -77,6 +78,12 @@ class SettingsScreen extends GetView<SettingsController> {
                                 NotificationPermissionUiState.permanentlyDenied,
                           ),
                     ),
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                Obx(
+                  () => SettingsDailyUsageCard(
+                    quota: controller.dailyQuota.value,
                   ),
                 ),
                 SizedBox(height: 16.h),

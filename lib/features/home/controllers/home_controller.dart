@@ -101,7 +101,9 @@ class HomeController extends GetxController
     if (currentTabIndex.value != tabController.index) {
       currentTabIndex.value = tabController.index;
       if (tabController.index == 1 && Get.isRegistered<SettingsController>()) {
-        Get.find<SettingsController>().syncNotificationPermission();
+        final settings = Get.find<SettingsController>();
+        settings.syncNotificationPermission();
+        settings.syncDailyUsageQuota();
       }
     }
   }

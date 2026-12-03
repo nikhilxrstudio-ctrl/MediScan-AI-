@@ -32,6 +32,7 @@ import 'package:mediscan_ai/core/utils/image_hash_utils.dart';
 import 'package:mediscan_ai/core/utils/recipe_fingerprint_utils.dart';
 import 'package:mediscan_ai/core/utils/validators.dart';
 import 'package:mediscan_ai/data/models/ai_analysis_model.dart';
+import 'package:mediscan_ai/data/models/daily_usage_quota.dart';
 import 'package:mediscan_ai/data/models/medical_report_model.dart';
 import 'package:mediscan_ai/data/models/medicine_model.dart';
 import 'package:mediscan_ai/data/models/patient_information_model.dart';
@@ -48,9 +49,11 @@ import 'package:mediscan_ai/features/notification_permission/views/notification_
 import 'package:mediscan_ai/features/onboarding/controllers/onboarding_controller.dart';
 import 'package:mediscan_ai/features/onboarding/views/onboarding_screen.dart';
 import 'package:mediscan_ai/features/settings/controllers/settings_controller.dart';
+import 'package:mediscan_ai/features/settings/views/widgets/settings_daily_usage_card.dart';
 import 'package:mediscan_ai/features/settings/views/widgets/settings_notification_card.dart';
 import 'package:mediscan_ai/features/upload/controllers/upload_controller.dart';
 import 'package:mediscan_ai/features/upload/views/upload_screen.dart';
+import 'package:mediscan_ai/features/upload/views/widgets/daily_scan_limit_bottom_sheet.dart';
 import 'package:mediscan_ai/features/upload/views/widgets/medicine_sides_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1394,6 +1397,172 @@ void main() {
       expect(find.text('Analyze Report'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'StorageService enforces 3 report / 5 medicine daily limits and refreshes automatically next day',
+    (tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final secureVault = <String, String>{};
+      const secureChannel = MethodChannel(
+        'plugins.it_nomads.com/flutter_secure_storage',
+      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        secureChannel,
+        (MethodCall call) async {
+          final args = Map<String, dynamic>.from(call.arguments as Map? ?? {});
+          switch (call.method) {
+            case 'read':
+              return secureVault[args['key'] as String?];
+            case 'write':
+              secureVault[args['key'] as String] = args['value'] as String;
+              return null;
+            case 'delete':
+              secureVault.remove(args['key'] as String?);
+              return null;
+            case 'deleteAll':
+              secureVault.clear();
+              return null;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          secureChannel,
+          null,
+        ),
+      );
+
+      var clock = DateTime(2026, 12, 3, 23, 55);
+      final storage = StorageService(nowProvider: () => clock);
+      await storage.init();
+
+      var quota = storage.getDailyUsageQuota();
+      expect(quota.reportUsed, 0);
+      expect(quota.reportLimit, 3);
+      expect(quota.medicineUsed, 0);
+      expect(quota.medicineLimit, 5);
+
+      for (var i = 0; i < 3; i++) {
+        quota = await storage.incrementDailyScanCount(UploadScanMode.report);
+      }
+      for (var i = 0; i < 5; i++) {
+        quota = await storage.incrementDailyScanCount(UploadScanMode.medicine);
+      }
+
+      expect(quota.reportUsed, 3);
+      expect(quota.hasReachedReportLimit, isTrue);
+      expect(quota.medicineUsed, 5);
+      expect(quota.hasReachedMedicineLimit, isTrue);
+
+      // Advance clock across midnight -> both counters automatically refresh to 0!
+      clock = DateTime(2026, 12, 4, 0, 1);
+      final refreshed = storage.getDailyUsageQuota();
+      expect(refreshed.reportUsed, 0);
+      expect(refreshed.reportRemaining, 3);
+      expect(refreshed.hasReachedReportLimit, isFalse);
+      expect(refreshed.medicineUsed, 0);
+      expect(refreshed.medicineRemaining, 5);
+      expect(refreshed.hasReachedMedicineLimit, isFalse);
+
+      // Re-initialize from persisted vault on new day -> stays refreshed cleanly.
+      final reloadedStorage = StorageService(nowProvider: () => clock);
+      final reloadedQuota = await reloadedStorage.loadDailyUsageQuota();
+      expect(reloadedQuota.reportUsed, 0);
+      expect(reloadedQuota.medicineUsed, 0);
+    },
+  );
+
+  test(
+    'UploadController checks daily quota first and triggers onDailyLimitReached when limit is hit',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      Get.testMode = true;
+      final tempDir = await Directory.systemTemp.createTemp('mediscan_quota_');
+      try {
+        final canvas = img.Image(width: 8, height: 8);
+        img.fill(canvas, color: img.ColorRgb8(245, 240, 255));
+        final sampleImage = File('${tempDir.path}/rx.png')
+          ..writeAsBytesSync(img.encodePng(canvas));
+
+        final repo = _FakeUploadApiKeyRepository(
+          initialHasKey: true,
+          quotaOverride: DailyUsageQuota(
+            reportUsed: 3,
+            medicineUsed: 2,
+            nextResetAt: DateTime(2026, 12, 4),
+          ),
+        );
+        final notifications = _FakeUploadNotificationService();
+        final controller = UploadController(
+          repository: repo,
+          notificationService: notifications,
+        );
+        controller.selectedFilePath.value = sampleImage.path;
+
+        UploadScanMode? blockedMode;
+        DailyUsageQuota? blockedQuota;
+        await controller.analyzeReport(
+          onDailyLimitReached: (mode, quota) {
+            blockedMode = mode;
+            blockedQuota = quota;
+          },
+        );
+
+        expect(repo.analyzeCalls, 0);
+        expect(blockedMode, UploadScanMode.report);
+        expect(blockedQuota?.reportUsed, 3);
+        expect(blockedQuota?.medicineRemaining, 3);
+        expect(controller.status.value, AppStatus.initial);
+      } finally {
+        Get.reset();
+        await tempDir.delete(recursive: true);
+      }
+    },
+  );
+
+  testWidgets(
+    'SettingsDailyUsageCard and DailyScanLimitBottomSheet display separate report and medicine limits',
+    (tester) async {
+      final quota = DailyUsageQuota(
+        reportUsed: 3,
+        medicineUsed: 2,
+        nextResetAt: DateTime.now().add(const Duration(hours: 6, minutes: 15)),
+      );
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: AppConstants.designSize,
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: Column(
+                  children: <Widget>[
+                    SettingsDailyUsageCard(quota: quota),
+                    DailyScanLimitBottomSheet(
+                      mode: UploadScanMode.report,
+                      quota: quota,
+                      onSwitchToOtherMode: () {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Daily Scan Limits'), findsOneWidget);
+      expect(find.text('3 of 3 used today'), findsOneWidget);
+      expect(find.text('2 of 5 used today'), findsOneWidget);
+      expect(find.text('Limit reached'), findsOneWidget);
+      expect(find.text('3 left'), findsOneWidget);
+      expect(find.text('Daily Report Limit Reached'), findsOneWidget);
+      expect(find.text('Scan Medicine Pack (3 left)'), findsOneWidget);
+    },
+  );
 }
 
 class _FakeUploadNotificationService extends NotificationService {
@@ -1417,6 +1586,7 @@ class _FakeUploadNotificationService extends NotificationService {
 class _FakeUploadApiKeyRepository extends MedicalReportRepository {
   _FakeUploadApiKeyRepository({
     required bool initialHasKey,
+    this.quotaOverride,
   }) : _hasKey = initialHasKey,
        super(
          aiService: AiService(apiClient: ApiClient()),
@@ -1424,8 +1594,13 @@ class _FakeUploadApiKeyRepository extends MedicalReportRepository {
        );
 
   final bool _hasKey;
+  final DailyUsageQuota? quotaOverride;
   int analyzeCalls = 0;
   int medicineAnalyzeCalls = 0;
+
+  @override
+  DailyUsageQuota getDailyUsageQuota() =>
+      quotaOverride ?? super.getDailyUsageQuota();
 
   @override
   bool hasConfiguredGeminiApiKey() => _hasKey;

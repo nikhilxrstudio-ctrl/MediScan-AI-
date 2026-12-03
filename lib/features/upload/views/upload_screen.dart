@@ -15,8 +15,10 @@ import '../../../common/widgets/common_svg_icon.dart';
 import '../../../common/widgets/common_text.dart';
 import '../../../common/widgets/common_top_backdrop.dart';
 import '../../../core/constants/asset_constants.dart';
+import '../../../data/models/daily_usage_quota.dart';
 import '../../../data/models/medical_report_model.dart';
 import '../controllers/upload_controller.dart';
+import 'widgets/daily_scan_limit_bottom_sheet.dart';
 import 'widgets/duplicate_report_bottom_sheet.dart';
 import 'widgets/medicine_sides_picker.dart';
 import 'widgets/selected_file_preview_card.dart';
@@ -278,6 +280,7 @@ class UploadScreen extends GetView<UploadController> {
                 isEnabled: canSubmit,
                 onPressed: () => controller.analyzeReport(
                   onDuplicateFound: _showDuplicateReportSheet,
+                  onDailyLimitReached: _showDailyLimitSheet,
                 ),
               );
             }),
@@ -292,6 +295,17 @@ class UploadScreen extends GetView<UploadController> {
       report: existingReport,
       languageLabel: controller.selectedLanguageLabel,
       onViewReport: () => controller.openExistingReport(existingReport),
+    );
+  }
+
+  void _showDailyLimitSheet(UploadScanMode mode, DailyUsageQuota quota) {
+    final targetOtherMode = mode == UploadScanMode.report
+        ? UploadScanMode.medicine
+        : UploadScanMode.report;
+    DailyScanLimitBottomSheet.show(
+      mode: mode,
+      quota: quota,
+      onSwitchToOtherMode: () => controller.switchScanMode(targetOtherMode),
     );
   }
 }

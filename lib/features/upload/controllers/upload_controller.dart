@@ -13,6 +13,7 @@ import '../../../core/services/notification_service.dart';
 import '../../../core/utils/file_utils.dart';
 import '../../../core/utils/scroll_collapse_mixin.dart';
 import '../../../core/utils/validators.dart';
+import '../../../data/models/daily_usage_quota.dart';
 import '../../../data/models/medical_report_model.dart';
 import '../../../data/repositories/medical_report_repository.dart';
 
@@ -196,6 +197,8 @@ class UploadController extends GetxController with ScrollCollapseMixin {
 
   Future<void> analyzeReport({
     ValueChanged<MedicalReportModel>? onDuplicateFound,
+    void Function(UploadScanMode mode, DailyUsageQuota quota)?
+    onDailyLimitReached,
   }) async {
     if (status.value.isLoading) {
       return;
@@ -211,6 +214,24 @@ class UploadController extends GetxController with ScrollCollapseMixin {
     if (validationError != null) {
       errorMessage.value = validationError;
       status.value = AppStatus.error;
+      return;
+    }
+
+    final quota = _repository.getDailyUsageQuota();
+    final limitReached = medicineMode
+        ? quota.hasReachedMedicineLimit
+        : quota.hasReachedReportLimit;
+    if (limitReached) {
+      errorMessage.value = null;
+      status.value = AppStatus.initial;
+      if (onDailyLimitReached != null) {
+        onDailyLimitReached(scanMode.value, quota);
+      } else {
+        errorMessage.value = medicineMode
+            ? 'Daily limit reached (${quota.medicineUsed}/${quota.medicineLimit} medicine scans today). Refreshes in ${quota.formatTimeUntilReset()}.'
+            : 'Daily limit reached (${quota.reportUsed}/${quota.reportLimit} report scans today). Refreshes in ${quota.formatTimeUntilReset()}.';
+        status.value = AppStatus.error;
+      }
       return;
     }
 

@@ -1,9 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../common/enums/report_language.dart';
+import '../../common/enums/upload_scan_mode.dart';
+import '../../data/models/daily_usage_quota.dart';
 import '../config/ai_config.dart';
 import '../constants/app_constants.dart';
 import '../utils/logger.dart';
@@ -14,21 +18,29 @@ class StorageService extends GetxService {
   StorageService({
     FlutterSecureStorage? secureStorage,
     String? bundledApiKey,
+    DateTime Function()? nowProvider,
   }) : _secureStorage =
            secureStorage ??
            const FlutterSecureStorage(
              aOptions: AndroidOptions(),
            ),
-       _bundledApiKey = bundledApiKey;
+       _bundledApiKey = bundledApiKey,
+       _nowProvider = nowProvider ?? DateTime.now;
 
   final FlutterSecureStorage _secureStorage;
   final String? _bundledApiKey;
+  final DateTime Function() _nowProvider;
   SharedPreferences? _preferences;
   String? _cachedGeminiApiKey;
+  String? _quotaReportDateKey;
+  int _quotaReportCount = 0;
+  String? _quotaMedicineDateKey;
+  int _quotaMedicineCount = 0;
 
   Future<StorageService> init() async {
     _preferences = await SharedPreferences.getInstance();
     await syncAndLoadGeminiApiKey();
+    await loadDailyUsageQuota();
     AppLogger.info('StorageService initialized', tag: 'Storage');
     return this;
   }
@@ -73,6 +85,133 @@ class StorageService extends GetxService {
       // Ignore platform channel failures.
     }
     await syncAndLoadGeminiApiKey();
+    await _persistDailyQuota();
+  }
+
+  /// Loads persisted daily scan counters, resetting any category whose stored
+  /// local calendar date differs from today.
+  Future<DailyUsageQuota> loadDailyUsageQuota() async {
+    String? rawJson;
+    try {
+      rawJson = await _secureStorage.read(
+        key: AppConstants.dailyScanQuotaStorageKey,
+      );
+    } on MissingPluginException {
+      rawJson = _preferences?.getString(AppConstants.dailyScanQuotaStorageKey);
+    } on PlatformException {
+      rawJson = _preferences?.getString(AppConstants.dailyScanQuotaStorageKey);
+    }
+
+    if ((rawJson == null || rawJson.trim().isEmpty) && _preferences != null) {
+      rawJson = _preferences!.getString(AppConstants.dailyScanQuotaStorageKey);
+    }
+
+    if (rawJson != null && rawJson.trim().isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawJson);
+        if (decoded is Map<String, dynamic>) {
+          _quotaReportDateKey = decoded['report_date'] as String?;
+          _quotaReportCount =
+              (decoded['report_count'] as num?)?.toInt().clamp(0, 999) ?? 0;
+          _quotaMedicineDateKey = decoded['medicine_date'] as String?;
+          _quotaMedicineCount =
+              (decoded['medicine_count'] as num?)?.toInt().clamp(0, 999) ?? 0;
+        }
+      } on FormatException {
+        _resetQuotaMemory();
+      }
+    }
+
+    if (_refreshQuotaIfNewDay()) {
+      await _persistDailyQuota();
+    }
+
+    return getDailyUsageQuota();
+  }
+
+  /// Returns current daily report & medicine scan counts, automatically
+  /// refreshing counters to 0 whenever a new local day begins.
+  DailyUsageQuota getDailyUsageQuota() {
+    final now = _nowProvider().toLocal();
+    if (_refreshQuotaIfNewDay(now)) {
+      _persistDailyQuota();
+    }
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
+    return DailyUsageQuota(
+      reportUsed: _quotaReportCount,
+      medicineUsed: _quotaMedicineCount,
+      nextResetAt: nextMidnight,
+    );
+  }
+
+  /// Records one completed non-duplicate AI scan for [mode] on today's date.
+  Future<DailyUsageQuota> incrementDailyScanCount(UploadScanMode mode) async {
+    final now = _nowProvider().toLocal();
+    _refreshQuotaIfNewDay(now);
+
+    switch (mode) {
+      case UploadScanMode.report:
+        _quotaReportCount++;
+      case UploadScanMode.medicine:
+        _quotaMedicineCount++;
+    }
+
+    await _persistDailyQuota();
+    return getDailyUsageQuota();
+  }
+
+  bool _refreshQuotaIfNewDay([DateTime? referenceNow]) {
+    final now = (referenceNow ?? _nowProvider()).toLocal();
+    final todayKey = _formatDateKey(now);
+    var changed = false;
+
+    if (_quotaReportDateKey != todayKey) {
+      _quotaReportDateKey = todayKey;
+      _quotaReportCount = 0;
+      changed = true;
+    }
+
+    if (_quotaMedicineDateKey != todayKey) {
+      _quotaMedicineDateKey = todayKey;
+      _quotaMedicineCount = 0;
+      changed = true;
+    }
+
+    return changed;
+  }
+
+  void _resetQuotaMemory() {
+    _quotaReportDateKey = null;
+    _quotaReportCount = 0;
+    _quotaMedicineDateKey = null;
+    _quotaMedicineCount = 0;
+  }
+
+  String _formatDateKey(DateTime dt) =>
+      '${dt.year.toString().padLeft(4, '0')}-'
+      '${dt.month.toString().padLeft(2, '0')}-'
+      '${dt.day.toString().padLeft(2, '0')}';
+
+  Future<void> _persistDailyQuota() async {
+    final payload = jsonEncode(<String, Object?>{
+      'report_date': _quotaReportDateKey,
+      'report_count': _quotaReportCount,
+      'medicine_date': _quotaMedicineDateKey,
+      'medicine_count': _quotaMedicineCount,
+    });
+
+    try {
+      await _secureStorage.write(
+        key: AppConstants.dailyScanQuotaStorageKey,
+        value: payload,
+      );
+    } on MissingPluginException {
+      // Ignore in headless tests without secure storage channel.
+    } on PlatformException {
+      // Ignore platform channel failures.
+    }
+
+    await _preferences?.setString(AppConstants.dailyScanQuotaStorageKey, payload);
   }
 
   /// Ensures the app's configured Gemini API key is persisted encrypted inside

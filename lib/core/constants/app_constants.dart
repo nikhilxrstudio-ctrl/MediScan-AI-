@@ -35,12 +35,17 @@ abstract final class AppConstants {
   static const int maxMedicineSideImages = 4;
   static const int maxMedicineTotalSizeBytes = 25 * 1024 * 1024;
 
+  /// Daily scan quotas (auto-refresh each local calendar day at 12:00 AM).
+  static const int dailyReportScanLimit = 3;
+  static const int dailyMedicineScanLimit = 5;
+
   /// Preference keys.
   static const String reportLanguageKey = 'mediscan_report_language';
   static const String onboardingCompletedKey = 'mediscan_onboarding_completed';
   static const String appNotificationsEnabledKey =
       'mediscan_app_notifications_enabled';
   static const String geminiApiKeySecureKey = 'mediscan_gemini_api_key_secure';
+  static const String dailyScanQuotaStorageKey = 'medivault_daily_scan_quota_v1';
 
   /// Notification channel identifiers.
   static const String analysisChannelKey = 'mediscan_analysis_channel';
