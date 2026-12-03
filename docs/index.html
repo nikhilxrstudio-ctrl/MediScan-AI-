@@ -252,8 +252,14 @@
         radial-gradient(circle at 88% 28%, rgba(167, 139, 250, 0.12), transparent 36%);
       color: var(--text-primary);
       line-height: 1.6;
+      padding-top: 74px;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+    }
+
+    section[id],
+    article[id] {
+      scroll-margin-top: 96px;
     }
 
     a {
@@ -273,23 +279,60 @@
       padding: 0 24px;
     }
 
-    /* Sticky Top Nav */
+    /* Fixed Top Nav -> Smooth Floating Rounded Header on Scroll */
     .navbar {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
+      right: 0;
       z-index: 40;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      background: rgba(248, 246, 255, 0.84);
-      border-bottom: 1px solid rgba(233, 228, 245, 0.9);
+      padding: 0;
+      pointer-events: none;
+      transition: padding 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .navbar-inner {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
       height: 74px;
+      padding: 0 max(24px, calc((100vw - 1132px) / 2));
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 20px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(248, 246, 255, 0.86);
+      border: 1px solid transparent;
+      border-bottom-color: rgba(233, 228, 245, 0.9);
+      border-radius: 0;
+      box-shadow: none;
+      transition:
+        max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.34s ease,
+        border-color 0.34s ease,
+        box-shadow 0.34s ease;
+    }
+
+    .navbar.is-scrolled {
+      padding: 14px 20px 0;
+    }
+
+    .navbar.is-scrolled .navbar-inner {
+      max-width: 1140px;
+      height: 64px;
+      padding: 0 22px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-color: rgba(139, 92, 246, 0.22);
+      box-shadow: 0 14px 36px rgba(109, 40, 217, 0.14);
     }
 
     .brand {
@@ -315,7 +358,7 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 28px;
+      gap: 12px;
       list-style: none;
     }
 
@@ -323,11 +366,15 @@
       font-size: 0.93rem;
       font-weight: 500;
       color: var(--text-secondary);
-      transition: color 0.18s ease;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      transition: color 0.18s ease, background-color 0.18s ease;
     }
 
-    .nav-links a:hover {
+    .nav-links a:hover,
+    .nav-links a.active {
       color: var(--primary-deep);
+      background: rgba(139, 92, 246, 0.10);
     }
 
     .btn {
@@ -1490,6 +1537,14 @@
     }
 
     @media (max-width: 720px) {
+      .navbar.is-scrolled {
+        padding: 10px 12px 0;
+      }
+      .navbar.is-scrolled .navbar-inner {
+        height: 60px;
+        padding: 0 16px;
+        border-radius: 18px;
+      }
       .nav-links {
         display: none;
       }
@@ -2643,6 +2698,18 @@
       downloadButtons.forEach(function (btn) {
         btn.addEventListener('click', handleApkDownload);
       });
+    })();
+
+    (function () {
+      const navbar = document.querySelector('.navbar');
+      if (!navbar) return;
+
+      function syncFloatingNavbar() {
+        navbar.classList.toggle('is-scrolled', window.scrollY > 18);
+      }
+
+      syncFloatingNavbar();
+      window.addEventListener('scroll', syncFloatingNavbar, { passive: true });
     })();
   </script>
 </body>
