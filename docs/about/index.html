@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About MediVault AI — Architecture, Mission &amp; Developer Info</title>
+  <meta
+    name="description"
+    content="Learn how MediVault AI works, who built it, how prescriptions and medicine labels are processed safely via our encrypted proxy, and our transparency commitments."
+  />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#8B5CF6" />
+  <link rel="canonical" href="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/about/" />
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="icon" type="image/png" href="../assets/app_logo_rounded.png" />
+  <link rel="stylesheet" href="../assets/subpage.css" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MediVault AI" />
+  <meta property="og:url" content="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/about/" />
+  <meta property="og:title" content="About MediVault AI — Architecture, Mission &amp; Developer Info" />
+  <meta property="og:description" content="Open-source Flutter &amp; Gemini proxy architecture built for readable prescriptions, medicine labels, and offline Android medical records." />
+  <meta property="og:image" content="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/assets/og-banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="About MediVault AI" />
+  <meta name="twitter:description" content="Explore MediVault AI's open architecture, local SQLite storage design, and healthcare safety principles." />
+  <meta name="twitter:image" content="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/assets/og-banner.jpg" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/" },
+            { "@type": "ListItem", "position": 2, "name": "About MediVault AI", "item": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/about/" }
+          ]
+        },
+        {
+          "@type": "AboutPage",
+          "url": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/about/",
+          "name": "About MediVault AI",
+          "isPartOf": { "@id": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#website" }
+        }
+      ]
+    }
+  </script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="../" aria-label="MediVault AI Home">
+        <img src="../assets/app_logo_rounded.png" alt="MediVault AI Logo" width="40" height="40" />
+        <span class="brand-title">MediVault AI</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../ai-prescription-scanner/">Prescription Scanner</a></li>
+        <li><a href="../medical-records/">Medical Records</a></li>
+        <li><a href="../blog/">Blog</a></li>
+        <li><a href="../privacy-policy/">Privacy</a></li>
+        <li><a href="../contact/">Contact</a></li>
+      </ul>
+      <a class="btn btn-primary" href="../#download">Download APK</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../">Home</a>
+      <span>/</span>
+      <span aria-current="page">About MediVault AI</span>
+    </nav>
+
+    <section class="hero-sub">
+      <span class="eyebrow">Transparency &amp; Engineering</span>
+      <h1>About <span>MediVault AI</span></h1>
+      <div class="article-meta">
+        <span>Last updated: December 3, 2026</span>
+        <span>&bull;</span>
+        <span>Developer: Nikhil (nikhilxrstudio-ctrl)</span>
+      </div>
+      <p class="lead">
+        MediVault AI is an Android healthcare clarity application built to help everyday patients and caregivers organize prescriptions, medicine packaging, and diagnostic PDFs in plain language without requiring cloud accounts or complex medical tools.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <div class="grid-2">
+        <article class="mini-card">
+          <h3>Why We Built MediVault AI</h3>
+          <p>
+            Across Indian outpatient clinics and worldwide pharmacies alike, patients often leave consultations holding handwritten notes, packed medicine strips, and technical blood panel PDFs with little explanation in their everyday language.
+          </p>
+          <p>
+            MediVault AI bridges that readability gap across 10 languages while keeping analyzed reports saved locally on the user's phone for offline clinic visits.
+          </p>
+        </article>
+
+        <article class="mini-card">
+          <h3>Developer &amp; Open Architecture</h3>
+          <ul>
+            <li><strong>Maintainer:</strong> Nikhil (<a class="related-link" style="margin-top:0" href="https://github.com/nikhilxrstudio-ctrl" rel="noopener">github.com/nikhilxrstudio-ctrl</a>)</li>
+            <li><strong>Mobile Client:</strong> Flutter + GetX MVVM with local SQLite report storage and Android <code>FileProvider</code> in-app updates.</li>
+            <li><strong>Server-Side AI Proxy:</strong> Uses a Cloudflare Worker proxy (`medivault-ai-proxy`) so zero Gemini API keys exist inside the public APK or source repository.</li>
+            <li><strong>Public Source Repository:</strong> <a class="related-link" style="margin-top:0" href="https://github.com/nikhilxrstudio-ctrl/MediScan-AI-" rel="noopener">GitHub Repository</a></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <div class="disclaimer-box">
+        <h2>Scope &amp; Honest Disclosures</h2>
+        <p>
+          MediVault AI is an educational software project developed independently. It is <strong>not</strong> affiliated with a hospital network, is <strong>not</strong> reviewed on-site by staff physicians, and holds <strong>no</strong> FDA, CE, CDSCO, HIPAA, or ABDM clinical certifications.
+        </p>
+        <p>
+          Every explanation generated by AI should be verified alongside original paper documents with a licensed doctor or pharmacist.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-brand">
+        <img src="../assets/app_logo_rounded.png" alt="MediVault AI Logo" width="28" height="28" />
+        <span>MediVault AI</span>
+      </div>
+      <div class="footer-links">
+        <a href="../">Home</a>
+        <a href="../blog/">Blog</a>
+        <a href="../about/">About</a>
+        <a href="../privacy-policy/">Privacy Policy</a>
+        <a href="../medical-disclaimer/">Medical Disclaimer</a>
+        <a href="../contact/">Contact</a>
+      </div>
+      <p>Educational AI prescription and medical report assistant for Android.</p>
+    </div>
+  </footer>
+</body>
+</html>

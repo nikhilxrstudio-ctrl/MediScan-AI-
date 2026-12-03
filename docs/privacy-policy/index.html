@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy &amp; Local Storage | MediVault AI</title>
+  <meta
+    name="description"
+    content="Read MediVault AI's Privacy Policy: how prescription images and PDFs are stored offline on your device, processed transiently via our encrypted proxy, and protected."
+  />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#8B5CF6" />
+  <link rel="canonical" href="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/privacy-policy/" />
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="icon" type="image/png" href="../assets/app_logo_rounded.png" />
+  <link rel="stylesheet" href="../assets/subpage.css" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MediVault AI" />
+  <meta property="og:url" content="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/privacy-policy/" />
+  <meta property="og:title" content="Privacy Policy &amp; Local Storage | MediVault AI" />
+  <meta property="og:description" content="How MediVault AI handles local SQLite medical history, daily usage counters, and encrypted AI proxy requests." />
+  <meta property="og:image" content="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/assets/og-banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Privacy Policy | MediVault AI" />
+  <meta name="twitter:description" content="Local-first SQLite vault, zero ad trackers, zero embedded client API keys." />
+  <meta name="twitter:image" content="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/assets/og-banner.jpg" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/" },
+            { "@type": "ListItem", "position": 2, "name": "Privacy Policy", "item": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/privacy-policy/" }
+          ]
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/privacy-policy/",
+          "name": "Privacy Policy — MediVault AI",
+          "isPartOf": { "@id": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#website" }
+        }
+      ]
+    }
+  </script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="../" aria-label="MediVault AI Home">
+        <img src="../assets/app_logo_rounded.png" alt="MediVault AI Logo" width="40" height="40" />
+        <span class="brand-title">MediVault AI</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../about/">About</a></li>
+        <li><a href="../medical-records/">Medical Records</a></li>
+        <li><a href="../blog/">Blog</a></li>
+        <li><a href="../medical-disclaimer/">Disclaimer</a></li>
+        <li><a href="../contact/">Contact</a></li>
+      </ul>
+      <a class="btn btn-primary" href="../#download">Download APK</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../">Home</a>
+      <span>/</span>
+      <span aria-current="page">Privacy Policy</span>
+    </nav>
+
+    <section class="hero-sub">
+      <span class="eyebrow">Data Security &amp; Privacy</span>
+      <h1><span>Privacy Policy</span> for MediVault AI</h1>
+      <div class="article-meta">
+        <span>Effective Date: December 3, 2026</span>
+        <span>&bull;</span>
+        <span>Scope: MediVault AI Android App &amp; Documentation Website</span>
+      </div>
+      <p class="lead">
+        Medical prescriptions and laboratory reports contain sensitive personal health details. MediVault AI is built to keep your saved history strictly on your device rather than requiring user accounts or central cloud storage.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <div class="card-surface">
+        <h2>1. Data Stored Locally on Your Android Device</h2>
+        <ul>
+          <li><strong>Analyzed Medical Reports &amp; Medicine Summaries:</strong> Stored locally in an on-device SQLite database so you can browse your report vault offline anytime.</li>
+          <li><strong>Duplicate Protection Fingerprints:</strong> SHA-256 file hashes, image visual hashes, and extracted recipe fingerprints remain locally in SQLite to open previously scanned items without re-sending them.</li>
+          <li><strong>App Preferences &amp; Daily Quota Counters:</strong> Selected output language, notification toggle state, and daily scan counts (resetting automatically each midnight) are stored locally via OS preferences.</li>
+        </ul>
+
+        <h2 style="margin-top:24px;">2. Transient Document Analysis Over HTTPS</h2>
+        <p>
+          When you tap <strong>Analyze Document</strong> or <strong>Analyze Medicine</strong>, the selected image(s) or PDF payload are transmitted securely over HTTPS to MediVault AI's Cloudflare Worker relay (`medivault-ai-proxy.nikhilxrstudio.workers.dev`), which forwards the analysis request server-side to the Google Gemini API using a server-managed secret.
+        </p>
+        <p>
+          Your files are sent solely to perform the requested document analysis. MediVault AI does not sell medical data, inject advertising SDKs, or create user profiles. Standard third-party AI API provider policies apply to transient inference requests processed by Google Gemini.
+        </p>
+
+        <h2 style="margin-top:24px;">3. Permissions &amp; Website Analytics</h2>
+        <ul>
+          <li><strong>Camera / Storage / Photos:</strong> Used only when you actively choose a prescription or medicine image or PDF to analyze.</li>
+          <li><strong>Notifications &amp; Calendar / Phone Dialer:</strong> Notification permissions are requested only on user opt-in; Calendar and Dialer open Android intents only when you tap follow-up checkup or clinic call actions.</li>
+          <li><strong>Website Hosting:</strong> This static website is hosted on GitHub Pages without invasive advertising trackers or login forms.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-brand">
+        <img src="../assets/app_logo_rounded.png" alt="MediVault AI Logo" width="28" height="28" />
+        <span>MediVault AI</span>
+      </div>
+      <div class="footer-links">
+        <a href="../">Home</a>
+        <a href="../blog/">Blog</a>
+        <a href="../about/">About</a>
+        <a href="../privacy-policy/">Privacy Policy</a>
+        <a href="../medical-disclaimer/">Medical Disclaimer</a>
+        <a href="../contact/">Contact</a>
+      </div>
+      <p>Questions about privacy or security? Reach out via our <a style="text-decoration:underline;color:#7C3AED;" href="../contact/">Contact page</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

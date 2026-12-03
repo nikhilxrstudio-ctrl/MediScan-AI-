@@ -44,6 +44,27 @@
           "description": "Use vision AI to interpret prescription photos while flagging unclear handwriting safely for clinician review.",
           "isPartOf": { "@id": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#website" },
           "mainEntity": { "@id": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#app" }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Can MediVault AI decode cursive doctor handwriting from a photo?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes, MediVault AI reads printed and handwritten prescription images and converts abbreviations like OD, BD, TDS, and SOS into plain language, while surfacing any ambiguous script under Unclear Information for doctor confirmation."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why should I still verify sound-alike or look-alike medicine names?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "WHO Medication Without Harm guidance warns that illegible handwriting can make different medicines appear nearly identical. Always ask a qualified doctor or pharmacist to confirm medicine names before use."
+              }
+            }
+          ]
         }
       ]
     }
@@ -60,7 +81,7 @@
         <li><a href="../ai-prescription-scanner/">Prescription Scanner</a></li>
         <li><a href="../ai-medicine-scanner/">Medicine Scanner</a></li>
         <li><a href="../medical-records/">Medical Records</a></li>
-        <li><a href="../medicine-reminder/">Reminders</a></li>
+        <li><a href="../blog/">Blog</a></li>
       </ul>
       <a class="btn btn-primary" href="../#download">Download APK</a>
     </div>
@@ -78,6 +99,11 @@
         <div>
           <span class="eyebrow">Handwritten Prescription Reader</span>
           <h1>Read <span>Handwritten Prescriptions</span> From Any Image</h1>
+          <div class="article-meta">
+            <span>Last updated: December 3, 2026</span>
+            <span>&bull;</span>
+            <span>Safety Standard: <a style="text-decoration:underline;color:#7C3AED;" href="https://www.who.int/initiatives/medication-without-harm" rel="noopener">WHO Patient Safety</a></span>
+          </div>
           <p class="lead">
             Trying to decode medical abbreviations and cursive doctor handwriting shouldn't rely on guesswork. MediVault AI reads prescription photos into structured English or 9 Indian languages—and explicitly flags illegible notes so you know what to double-check.
           </p>
@@ -141,6 +167,26 @@
     </section>
 
     <section class="content-section">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>How does MediVault AI handle illegible cursive words?</summary>
+          <p>Unclear lines are separated into an explicit Unclear Information section and paired with Doctor Consultation Questions rather than silently fabricated.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can I read an English prescription in Hindi, Gujarati, or Tamil?</summary>
+          <p>Yes. Choose any of the 10 supported output languages in Settings to read plain explanations in your familiar language while keeping original medicine strengths clear.</p>
+        </details>
+      </div>
+      <div class="callout-info">
+        <h3>Explore Handwriting &amp; AI Reading Articles</h3>
+        <p>
+          Read <a style="text-decoration:underline;color:#7C3AED;" href="../blog/read-difficult-doctor-handwriting/">How to Read Difficult Doctor Handwriting</a> and <a style="text-decoration:underline;color:#7C3AED;" href="../blog/scan-handwritten-prescription-ai/">How to Scan a Handwritten Prescription Using AI</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="content-section">
       <div class="grid-3">
         <article class="mini-card">
           <h3>AI Medicine Scanner</h3>
@@ -169,12 +215,11 @@
       </div>
       <div class="footer-links">
         <a href="../">Home</a>
-        <a href="../ai-prescription-scanner/">AI Prescription Scanner</a>
-        <a href="../prescription-reader/">Prescription Reader</a>
-        <a href="../ai-medicine-scanner/">AI Medicine Scanner</a>
-        <a href="../medicine-reminder/">Medicine Reminders</a>
-        <a href="../medical-records/">Medical Records</a>
-        <a href="../health-record-manager/">Health Record Manager</a>
+        <a href="../blog/">Blog</a>
+        <a href="../about/">About</a>
+        <a href="../privacy-policy/">Privacy Policy</a>
+        <a href="../medical-disclaimer/">Medical Disclaimer</a>
+        <a href="../contact/">Contact</a>
       </div>
       <p>AI handwriting reader summaries are informational only and must be verified with a qualified clinician or pharmacist.</p>
     </div>

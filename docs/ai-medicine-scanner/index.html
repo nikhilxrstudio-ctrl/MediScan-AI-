@@ -44,6 +44,27 @@
           "description": "Scan multi-side medicine packaging photos with MediVault AI to read ingredients, purpose, application area, usage steps, and precautions.",
           "isPartOf": { "@id": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#website" },
           "mainEntity": { "@id": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#app" }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Why does MediVault AI ask for at least 2 photos of a medicine package?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Pharmaceutical packaging separates brand names on the front from composition, usage warnings, and precautions on the back or side flaps. Scanning 2 to 4 angles combines full label context into one accurate summary."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What types of medicine containers can be scanned?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "You can capture tablet blister strips, cardboard boxes, syrup bottles, ointments, eye or ear drops, and topical tubes up to 25 MB combined image size."
+              }
+            }
+          ]
         }
       ]
     }
@@ -60,7 +81,7 @@
         <li><a href="../ai-prescription-scanner/">Prescription Scanner</a></li>
         <li><a href="../medicine-reminder/">Medicine Reminders</a></li>
         <li><a href="../medical-records/">Medical Records</a></li>
-        <li><a href="../health-record-manager/">Record Manager</a></li>
+        <li><a href="../blog/">Blog</a></li>
       </ul>
       <a class="btn btn-primary" href="../#download">Download APK</a>
     </div>
@@ -78,6 +99,11 @@
         <div>
           <span class="eyebrow">Multi-Side Packaging Analysis</span>
           <h1>AI Medicine Scanner for <span>Strips, Boxes &amp; Bottles</span></h1>
+          <div class="article-meta">
+            <span>Last updated: December 3, 2026</span>
+            <span>&bull;</span>
+            <span>Reference: <a style="text-decoration:underline;color:#7C3AED;" href="https://medlineplus.gov/ency/patientinstructions/000605.htm" rel="noopener">MedlinePlus Medicine Safety</a></span>
+          </div>
           <p class="lead">
             A single photo of the front of a medicine box rarely lists composition or safety precautions. MediVault AI's dedicated Medicine Pack mode analyzes 2 to 4 side images together so you can read ingredients, purpose, route, and warnings clearly.
           </p>
@@ -141,6 +167,26 @@
     </section>
 
     <section class="content-section">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Why does MediVault AI ask for at least 2 photos of a medicine package?</summary>
+          <p>Brand names appear on the front panel while salt composition, application route, and warnings are printed on the back or side flap. Capturing 2 to 4 sides avoids incomplete context.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What types of medicine containers can be scanned?</summary>
+          <p>You can scan tablet blister strips, cardboard boxes, syrup bottles, creams, inhalers, and topical tubes (2 to 4 photos, up to 25 MB total).</p>
+        </details>
+      </div>
+      <div class="callout-info">
+        <h3>Read the Detailed Guide</h3>
+        <p>
+          Learn best practices in <a style="text-decoration:underline;color:#7C3AED;" href="../blog/scan-medicine-packaging-ai/">How to Scan Medicine Packaging Using AI</a> and <a style="text-decoration:underline;color:#7C3AED;" href="../blog/understand-medicine-names-prescription/">How to Understand Medicine Names on a Prescription</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="content-section">
       <div class="grid-3">
         <article class="mini-card">
           <h3>Prescription Reader</h3>
@@ -169,12 +215,11 @@
       </div>
       <div class="footer-links">
         <a href="../">Home</a>
-        <a href="../ai-prescription-scanner/">AI Prescription Scanner</a>
-        <a href="../prescription-reader/">Prescription Reader</a>
-        <a href="../ai-medicine-scanner/">AI Medicine Scanner</a>
-        <a href="../medicine-reminder/">Medicine Reminders</a>
-        <a href="../medical-records/">Medical Records</a>
-        <a href="../health-record-manager/">Health Record Manager</a>
+        <a href="../blog/">Blog</a>
+        <a href="../about/">About</a>
+        <a href="../privacy-policy/">Privacy Policy</a>
+        <a href="../medical-disclaimer/">Medical Disclaimer</a>
+        <a href="../contact/">Contact</a>
       </div>
       <p>Educational medicine packaging assistant. Confirm dosages, allergies, and expiry dates with a licensed pharmacist or doctor.</p>
     </div>

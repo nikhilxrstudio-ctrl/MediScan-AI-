@@ -44,6 +44,27 @@
           "description": "Save and browse prescriptions, pathology PDFs, and medicine scan summaries locally on Android.",
           "isPartOf": { "@id": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#website" },
           "mainEntity": { "@id": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#app" }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Can I view my saved medical records in MediVault AI without internet access?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. All analyzed reports, smart titles, medicine summaries, and lab tables are saved locally on your phone inside an SQLite database so you can open them offline anytime."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does MediVault AI detect duplicate prescriptions and PDFs?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Before consuming a daily scan quota, MediVault AI compares file SHA-256 hashes, image perceptual hashes, and OCR text fingerprints to open existing matching records instantly."
+              }
+            }
+          ]
         }
       ]
     }
@@ -60,7 +81,7 @@
         <li><a href="../ai-prescription-scanner/">Prescription Scanner</a></li>
         <li><a href="../ai-medicine-scanner/">Medicine Scanner</a></li>
         <li><a href="../health-record-manager/">Record Manager</a></li>
-        <li><a href="../medicine-reminder/">Reminders</a></li>
+        <li><a href="../blog/">Blog</a></li>
       </ul>
       <a class="btn btn-primary" href="../#download">Download APK</a>
     </div>
@@ -78,6 +99,11 @@
         <div>
           <span class="eyebrow">Offline Medical Vault</span>
           <h1>Store Your <span>Digital Medical Records</span> Offline on Android</h1>
+          <div class="article-meta">
+            <span>Last updated: December 3, 2026</span>
+            <span>&bull;</span>
+            <span>See also: <a style="text-decoration:underline;color:#7C3AED;" href="../privacy-policy/">Privacy Policy</a></span>
+          </div>
           <p class="lead">
             Paper prescriptions fade and hospital PDFs get buried in messaging chats. MediVault AI saves every analyzed report and medicine scan inside a fast local SQLite database so your history stays ready in clinic waiting rooms—even with zero signal.
           </p>
@@ -139,6 +165,26 @@
     </section>
 
     <section class="content-section">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Can I browse my past prescriptions when a clinic has no Wi-Fi?</summary>
+          <p>Yes. Every analyzed document stays saved locally in your phone's SQLite database so your history opens instantly offline.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What happens if I accidentally upload the same PDF or retake a photo?</summary>
+          <p>MediVault AI detects duplicates using SHA-256 and visual/OCR fingerprints, opening your saved report right away without deducting from your daily scan limit.</p>
+        </details>
+      </div>
+      <div class="callout-info">
+        <h3>In-Depth Record Organization Guides</h3>
+        <p>
+          Explore <a style="text-decoration:underline;color:#7C3AED;" href="../blog/organize-medical-records-digitally/">How to Organize Medical Records Digitally</a> and <a style="text-decoration:underline;color:#7C3AED;" href="../blog/store-medical-prescriptions-safely/">How to Store Medical Prescriptions Safely</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="content-section">
       <div class="grid-3">
         <article class="mini-card">
           <h3>Health Record Manager</h3>
@@ -167,12 +213,11 @@
       </div>
       <div class="footer-links">
         <a href="../">Home</a>
-        <a href="../ai-prescription-scanner/">AI Prescription Scanner</a>
-        <a href="../prescription-reader/">Prescription Reader</a>
-        <a href="../ai-medicine-scanner/">AI Medicine Scanner</a>
-        <a href="../medicine-reminder/">Medicine Reminders</a>
-        <a href="../medical-records/">Medical Records</a>
-        <a href="../health-record-manager/">Health Record Manager</a>
+        <a href="../blog/">Blog</a>
+        <a href="../about/">About</a>
+        <a href="../privacy-policy/">Privacy Policy</a>
+        <a href="../medical-disclaimer/">Medical Disclaimer</a>
+        <a href="../contact/">Contact</a>
       </div>
       <p>Local-first offline medical report history for Android. Keep official physical or hospital originals for clinical verification.</p>
     </div>

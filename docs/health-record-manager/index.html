@@ -44,6 +44,27 @@
           "description": "Manage prescriptions, lab test markers, doctor contacts, and follow-up visit notes offline in MediVault AI.",
           "isPartOf": { "@id": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#website" },
           "mainEntity": { "@id": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#app" }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Does MediVault AI highlight abnormal blood test or lab values?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Lab panels uploaded as photos or PDFs extract analyte names, measured values, units, and reference bounds, flagging out-of-range markers cleanly for physician review."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can MediVault AI suggest questions to ask my doctor?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Each analysis generates contextual Doctor Consultation Questions based on flagged lab markers, medication precautions, and unclear sections in the document."
+              }
+            }
+          ]
         }
       ]
     }
@@ -60,7 +81,7 @@
         <li><a href="../ai-prescription-scanner/">Prescription Scanner</a></li>
         <li><a href="../medical-records/">Medical Records</a></li>
         <li><a href="../ai-medicine-scanner/">Medicine Scanner</a></li>
-        <li><a href="../medicine-reminder/">Reminders</a></li>
+        <li><a href="../blog/">Blog</a></li>
       </ul>
       <a class="btn btn-primary" href="../#download">Download APK</a>
     </div>
@@ -78,6 +99,11 @@
         <div>
           <span class="eyebrow">Personal &amp; Family Organization</span>
           <h1>Practical <span>Health Record Manager</span> for Every Clinic Visit</h1>
+          <div class="article-meta">
+            <span>Last updated: December 3, 2026</span>
+            <span>&bull;</span>
+            <span>Reference: <a style="text-decoration:underline;color:#7C3AED;" href="https://www.nhs.uk/conditions/blood-tests/" rel="noopener">NHS Blood Tests Guide</a></span>
+          </div>
           <p class="lead">
             Walking into a doctor consultation prepared saves time and prevents repeated lab tests. MediVault AI organizes lab values, diagnostic summaries, doctor phone contacts, and follow-up checkup questions into one offline-accessible history.
           </p>
@@ -127,6 +153,26 @@
     </section>
 
     <section class="content-section">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Can I upload multi-page diagnostic lab PDFs?</summary>
+          <p>Yes. MediVault AI accepts diagnostic PDF files up to 15 MB and highlights measured lab values alongside standard reference intervals.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does MediVault AI integrate directly with ABHA or hospital portals?</summary>
+          <p>No. MediVault AI focuses strictly on offline personal device storage from PDFs or photos without cloud lock-in or government ID sign-ins.</p>
+        </details>
+      </div>
+      <div class="callout-info">
+        <h3>Lab Report &amp; Visit Prep Articles</h3>
+        <p>
+          Learn more in <a style="text-decoration:underline;color:#7C3AED;" href="../blog/understand-blood-test-reports/">How to Understand Blood Test Reports</a> and <a style="text-decoration:underline;color:#7C3AED;" href="../blog/identify-abnormal-lab-report-values/">How to Identify Abnormal Lab Report Values</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="content-section">
       <div class="grid-3">
         <article class="mini-card">
           <h3>Digital Medical Records</h3>
@@ -155,12 +201,11 @@
       </div>
       <div class="footer-links">
         <a href="../">Home</a>
-        <a href="../ai-prescription-scanner/">AI Prescription Scanner</a>
-        <a href="../prescription-reader/">Prescription Reader</a>
-        <a href="../ai-medicine-scanner/">AI Medicine Scanner</a>
-        <a href="../medicine-reminder/">Medicine Reminders</a>
-        <a href="../medical-records/">Medical Records</a>
-        <a href="../health-record-manager/">Health Record Manager</a>
+        <a href="../blog/">Blog</a>
+        <a href="../about/">About</a>
+        <a href="../privacy-policy/">Privacy Policy</a>
+        <a href="../medical-disclaimer/">Medical Disclaimer</a>
+        <a href="../contact/">Contact</a>
       </div>
       <p>Personal medical summary organizer for Android. Keep official clinic documents alongside app summaries.</p>
     </div>
