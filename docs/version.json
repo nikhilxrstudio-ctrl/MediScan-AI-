@@ -1,16 +1,16 @@
 {
-  "latest_version": "1.0.6",
-  "build_number": 7,
-  "version_tag": "v1.0.6+7",
-  "version_name": "MediVault AI v1.0.6",
-  "apk_url": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediVault-AI-v1.0.6.apk",
-  "apk_size_bytes": 17890276,
-  "sha256": "ccdcda3679920a7a231681bf641086c23043bd465746ca5b31ab19d9f2ce2731",
+  "latest_version": "1.0.7",
+  "build_number": 8,
+  "version_tag": "v1.0.7+8",
+  "version_name": "MediVault AI v1.0.7",
+  "apk_url": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediVault-AI-v1.0.7.apk",
+  "apk_size_bytes": 17890260,
+  "sha256": "469752fd04ed5972a3f4ca8849742dd33c2af34ccbcf211bcc713e915e7df79b",
   "released_at": "Dec 3, 2026",
   "release_notes": [
-    "In-app Check for Updates in Settings with live checking progress indicator",
-    "Latest Version Preview card & interactive Update Bottom Sheet with release notes",
-    "Direct in-app APK download progress & Android FileProvider package installer",
+    "Streamlined in-app Check for Updates with clean All up to date state",
+    "Automatic Update Available sheet with live APK download progress & direct Android installer",
+    "Added automatic manifest fallback for instant update discovery right after releases",
     "Includes daily scan quotas (3 Reports / 5 Medicines) & Cloudflare Worker AI proxy"
   ]
 }

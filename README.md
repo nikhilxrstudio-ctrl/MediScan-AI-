@@ -8,7 +8,7 @@
   <p>
     <a href="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/"><strong>Live Showcase Website</strong></a>
     &nbsp;&bull;&nbsp;
-    <a href="docs/downloads/MediVault-AI-v1.0.6.apk"><strong>Download Android APK (v1.0.6+7 &bull; 17.9 MB)</strong></a>
+    <a href="docs/downloads/MediVault-AI-v1.0.7.apk"><strong>Download Android APK (v1.0.7+8 &bull; 17.9 MB)</strong></a>
     &nbsp;&bull;&nbsp;
     <a href="CHANGELOG.md"><strong>Changelog</strong></a>
   </p>
@@ -91,15 +91,15 @@
 
 ---
 
-## Download & Release (`v1.0.6+7`)
+## Download & Release (`v1.0.7+8`)
 
 Download the compact, R8-optimized Android release APK (`arm64-v8a`, zero embedded API keys — powered by the Cloudflare Worker proxy):
 
 | Release Tag | Version | File | Size | SHA-256 |
 | :---: | :---: | --- | :---: | --- |
-| `v1.0.6+7` | `1.0.6+7` | [MediVault-AI-v1.0.6.apk](docs/downloads/MediVault-AI-v1.0.6.apk) | `17.9 MB` | `ccdcda3679920a7a231681bf641086c23043bd465746ca5b31ab19d9f2ce2731` |
+| `v1.0.7+8` | `1.0.7+8` | [MediVault-AI-v1.0.7.apk](docs/downloads/MediVault-AI-v1.0.7.apk) | `17.9 MB` | `469752fd04ed5972a3f4ca8849742dd33c2af34ccbcf211bcc713e915e7df79b` |
 
-- **Website Direct Download:** `https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediVault-AI-v1.0.6.apk`
+- **Website Direct Download:** `https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediVault-AI-v1.0.7.apk`
 - **Live Update Manifest:** `https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/version.json` (used by **Settings -> Check for Updates** & in-app APK updater)
 - **Cloudflare Proxy Endpoint:** `https://medivault-ai-proxy.nikhilxrstudio.workers.dev` (server-side `GEMINI_API_KEY` encrypted secret)
 - **Release Notes:** See [CHANGELOG.md](CHANGELOG.md) or the **Changelog** section on the showcase website.
@@ -199,7 +199,7 @@ For quick local-only IDE testing without the Worker, set a key inside gitignored
 
 ### 4. Versioning, Release Tagging & Small APK Build
 
-MediVault AI tracks app versions in `pubspec.yaml` using `MAJOR.MINOR.PATCH+BUILD` (starting at `1.0.0+1`, currently `1.0.6+7`) paired with Git tags (e.g., `v1.0.6+7`), [`docs/version.json`](docs/version.json), and [CHANGELOG.md](CHANGELOG.md):
+MediVault AI tracks app versions in `pubspec.yaml` using `MAJOR.MINOR.PATCH+BUILD` (starting at `1.0.0+1`, currently `1.0.7+8`) paired with Git tags (e.g., `v1.0.7+8`), [`docs/version.json`](docs/version.json), and [CHANGELOG.md](CHANGELOG.md):
 
 ```bash
 # Build compact arm64-v8a release APK pointing to your Cloudflare Worker proxy (ZERO secrets inside APK)

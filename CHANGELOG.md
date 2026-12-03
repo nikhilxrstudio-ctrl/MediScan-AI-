@@ -6,6 +6,15 @@ The format follows Semantic Versioning (`MAJOR.MINOR.PATCH+BUILD`), matching `pu
 
 ---
 
+## [1.0.7+8] — 2026-12-03
+
+**Tag:** `v1.0.7+8` | **Android APK:** [`MediVault-AI-v1.0.7.apk`](docs/downloads/MediVault-AI-v1.0.7.apk) (`17.9 MB`, `arm64-v8a`)
+
+### Improved
+- **Pure In-App Self-Update Flow:** Simplified **App Updates** in Settings to display **All up to date** when running the latest release, automatically launch the **Update Available** bottom sheet without external browser links when an update exists, and fall back to GitHub Raw manifest lookup seamlessly.
+
+---
+
 ## [1.0.6+7] — 2026-12-03
 
 **Tag:** `v1.0.6+7` | **Android APK:** [`MediVault-AI-v1.0.6.apk`](docs/downloads/MediVault-AI-v1.0.6.apk) (`17.9 MB`, `arm64-v8a`)
