@@ -8,9 +8,9 @@
   "sha256": "2a6598254b82f77a24b132b418dd7d93a7060e3c7feb9e6f95f393383b66d0e7",
   "released_at": "Dec 3, 2026",
   "release_notes": [
-    "Added Stripe in-app card subscriptions (MediVault Plus & Premium) with Yearly-only upgrades and no downgrades",
-    "Added dedicated Current Plan screen with live Stripe Start/End dates, billing progress, and one-tap Cancel Plan",
-    "Unlocked higher daily scan quotas for Plus (15 reports / 25 medicine packs) and Unlimited scans for Premium",
-    "Fixed keyboard-safe checkout sheets and refined compact typography across Home, Settings, and Current Plan"
+    "Added multi-side Medicine Package Scan for strips, bottles, tubes, and boxes",
+    "Improved app startup performance, bottom sheet keyboard stability, and collapsible transitions",
+    "Refined compact Home, Settings, Daily Scan Limits, and History card typography",
+    "Includes in-app Check for Updates, duplicate detection & Cloudflare Worker AI proxy"
   ]
 }
