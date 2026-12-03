@@ -13,10 +13,12 @@ class HomeActionSection extends StatelessWidget {
     super.key,
     required this.onUploadTap,
     required this.onHistoryTap,
+    this.onScanMedicineTap,
   });
 
   final VoidCallback onUploadTap;
   final VoidCallback onHistoryTap;
+  final VoidCallback? onScanMedicineTap;
 
   @override
   Widget build(BuildContext context) {
@@ -51,19 +53,19 @@ class HomeActionSection extends StatelessWidget {
           ),
           SizedBox(height: 12.h),
           CommonText(
-            'Analyze Medical Documents',
+            'Analyze Reports & Medicines',
             fontSize: 16.sp,
             fontWeight: FontWeight.w700,
             color: AppColors.textPrimary,
           ),
           SizedBox(height: 6.h),
           CommonText(
-            'Upload a prescription or lab report image or PDF to get clear, structured insights.',
+            'Upload a prescription/lab report, or scan 2+ sides of a medicine pack for purpose, usage, area & side effects.',
             fontSize: 12.5.sp,
             color: AppColors.textSecondary,
             height: 1.45,
           ),
-          SizedBox(height: 18.h),
+          SizedBox(height: 16.h),
           Row(
             children: <Widget>[
               Expanded(
@@ -71,23 +73,42 @@ class HomeActionSection extends StatelessWidget {
                   title: 'Upload Report',
                   svgIconPath: AssetConstants.icUploadMedia,
                   fontSize: 12.5.sp,
-                  horizontalPadding: 12.w,
+                  horizontalPadding: 10.w,
                   onPressed: onUploadTap,
                 ),
               ),
               SizedBox(width: 10.w),
               Expanded(
-                child: CommonButton(
-                  title: 'View History',
-                  svgIconPath: AssetConstants.icHistory,
-                  fontSize: 12.5.sp,
-                  horizontalPadding: 12.w,
-                  variant: CommonButtonVariant.secondary,
-                  onPressed: onHistoryTap,
-                ),
+                child: onScanMedicineTap != null
+                    ? CommonButton(
+                        title: 'Scan Medicine',
+                        icon: CupertinoIcons.bandage,
+                        fontSize: 12.5.sp,
+                        horizontalPadding: 10.w,
+                        onPressed: onScanMedicineTap,
+                      )
+                    : CommonButton(
+                        title: 'View History',
+                        svgIconPath: AssetConstants.icHistory,
+                        fontSize: 12.5.sp,
+                        horizontalPadding: 12.w,
+                        variant: CommonButtonVariant.secondary,
+                        onPressed: onHistoryTap,
+                      ),
               ),
             ],
           ),
+          if (onScanMedicineTap != null) ...<Widget>[
+            SizedBox(height: 10.h),
+            CommonButton(
+              title: 'View History',
+              svgIconPath: AssetConstants.icHistory,
+              fontSize: 12.5.sp,
+              horizontalPadding: 12.w,
+              variant: CommonButtonVariant.secondary,
+              onPressed: onHistoryTap,
+            ),
+          ],
         ],
       ),
     );

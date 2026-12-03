@@ -14,21 +14,27 @@ class AnalysisMedicinesSection extends StatelessWidget {
   const AnalysisMedicinesSection({
     super.key,
     required this.medicines,
+    this.isMedicineScan = false,
   });
 
   final List<MedicineModel> medicines;
+  final bool isMedicineScan;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        const AnalysisSectionHeading(title: 'Medicines'),
+        AnalysisSectionHeading(
+          title: isMedicineScan ? 'Medicine Details' : 'Medicines',
+        ),
         SizedBox(height: 8.h),
         if (medicines.isEmpty)
           CommonCard(
             child: CommonText(
-              'No medicines were extracted from this document.',
+              isMedicineScan
+                  ? 'No medicine details could be extracted from the uploaded photos.'
+                  : 'No medicines were extracted from this document.',
               fontSize: 12.sp,
               color: AppColors.textSecondary,
             ),
@@ -41,17 +47,42 @@ class AnalysisMedicinesSection extends StatelessWidget {
 
   Widget _buildMedicineCard(MedicineModel medicine) {
     final isHarmful = medicine.hasBodyHarmAlert;
+    final resolvedPurpose = _firstNonEmpty(
+      medicine.purpose,
+      medicine.generalUsage,
+    );
+    final hasExplicitPurpose = _hasText(medicine.purpose);
+    final resolvedHowToUse = _firstNonEmpty(
+      medicine.howToUse,
+      medicine.instructions,
+    );
+    final showSeparateInstructions =
+        _hasText(medicine.howToUse) &&
+        _hasText(medicine.instructions) &&
+        medicine.instructions!.trim() != medicine.howToUse!.trim();
+
     final details = <(String, String)>[
+      if (_hasText(medicine.activeIngredients))
+        ('Active Ingredients', medicine.activeIngredients!),
+      if (resolvedPurpose != null)
+        (hasExplicitPurpose ? 'Purpose (Why Used)' : 'General Usage', resolvedPurpose),
+      if (_hasText(medicine.treatedIssues))
+        ('Used For (Health Issues)', medicine.treatedIssues!),
+      if (_hasText(medicine.applicationArea))
+        ('Where to Use (Body Area)', medicine.applicationArea!),
+      if (resolvedHowToUse != null)
+        (
+          _hasText(medicine.howToUse) ? 'How to Use' : 'Instructions',
+          resolvedHowToUse,
+        ),
       if (_hasText(medicine.dosage)) ('Dosage', medicine.dosage!),
       if (_hasText(medicine.frequency)) ('Frequency', medicine.frequency!),
       if (_hasText(medicine.duration)) ('Duration', medicine.duration!),
-      if (_hasText(medicine.generalUsage))
-        ('General Usage', medicine.generalUsage!),
       if (_hasText(medicine.commonSideEffects))
-        ('Common Side Effects', medicine.commonSideEffects!),
+        ('Side Effects', medicine.commonSideEffects!),
       if (_hasText(medicine.precautions)) ('Precautions', medicine.precautions!),
-      if (_hasText(medicine.instructions))
-        ('Instructions', medicine.instructions!),
+      if (showSeparateInstructions)
+        ('Package Instructions', medicine.instructions!),
     ];
 
     return CommonCard(
@@ -81,7 +112,27 @@ class AnalysisMedicinesSection extends StatelessWidget {
                   color: isHarmful ? AppColors.error : AppColors.textPrimary,
                 ),
               ),
-              if (isHarmful)
+              if (_hasText(medicine.medicineForm)) ...<Widget>[
+                SizedBox(width: 8.w),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 8.w,
+                    vertical: 3.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryTint,
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                  ),
+                  child: CommonText(
+                    medicine.medicineForm!.trim(),
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+              if (isHarmful) ...<Widget>[
+                SizedBox(width: 6.w),
                 Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: 8.w,
@@ -98,6 +149,7 @@ class AnalysisMedicinesSection extends StatelessWidget {
                     color: AppColors.error,
                   ),
                 ),
+              ],
             ],
           ),
           if (_hasText(medicine.harmWarning)) ...<Widget>[
@@ -129,18 +181,23 @@ class AnalysisMedicinesSection extends StatelessWidget {
   }
 
   Color _labelColor(String label, bool isHarmful) {
-    if (isHarmful &&
-        (label == 'Common Side Effects' || label == 'Precautions')) {
+    if (isHarmful && (label == 'Side Effects' || label == 'Precautions')) {
       return AppColors.error;
     }
     return AppColors.textPrimary;
   }
 
   Color _valueColor(String label, bool isHarmful) {
-    if (isHarmful && label == 'Common Side Effects') {
+    if (isHarmful && label == 'Side Effects') {
       return AppColors.error;
     }
     return AppColors.textSecondary;
+  }
+
+  String? _firstNonEmpty(String? primary, String? fallback) {
+    if (_hasText(primary)) return primary!.trim();
+    if (_hasText(fallback)) return fallback!.trim();
+    return null;
   }
 
   bool _hasText(String? value) => value != null && value.trim().isNotEmpty;

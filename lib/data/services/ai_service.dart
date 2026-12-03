@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import '../../common/enums/report_language.dart';
 import '../../core/config/ai_config.dart';
 import '../../core/constants/api_constants.dart';
+import '../../core/constants/app_constants.dart';
 import '../../core/constants/medical_analysis_prompt.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exceptions.dart';
@@ -36,29 +37,120 @@ class AiService {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
   }) async {
-    final effectiveApiKey = AiConfig.resolveApiKey(apiKey);
-    if (effectiveApiKey.isEmpty) {
-      throw const ConfigurationException();
-    }
+    final effectiveApiKey = _requireApiKey(apiKey);
 
     if (!FileUtils.isSupportedExtension(filePath)) {
       throw const UnsupportedFileException();
     }
 
     final bytes = await _readFileBytes(filePath);
-    final base64Data = base64Encode(bytes);
+    final parts = <Map<String, dynamic>>[
+      <String, dynamic>{
+        'inlineData': <String, dynamic>{
+          'mimeType': mimeType,
+          'data': base64Encode(bytes),
+        },
+      },
+      <String, dynamic>{
+        'text': MedicalAnalysisPrompt.buildAnalyzePrompt(outputLanguage),
+      },
+    ];
 
-    final requestBody = _buildGeminiRequestBody(
-      mimeType: mimeType,
-      base64Data: base64Data,
-      outputLanguage: outputLanguage,
+    return _requestStructuredAnalysis(
+      parts: parts,
+      apiKey: effectiveApiKey,
+      onSendProgress: onSendProgress,
+      cancelToken: cancelToken,
     );
+  }
+
+  /// Sends multiple side images of a medicine package in a single multimodal
+  /// Gemini request to extract purpose, usage instructions, body area,
+  /// treated issues, side effects, and precautions.
+  Future<AiAnalysisModel> analyzeMedicineImages({
+    required List<({String filePath, String mimeType})> images,
+    ReportLanguage outputLanguage = ReportLanguage.english,
+    String? apiKey,
+    ProgressCallback? onSendProgress,
+    CancelToken? cancelToken,
+  }) async {
+    final effectiveApiKey = _requireApiKey(apiKey);
+
+    if (images.length < AppConstants.minMedicineSideImages) {
+      throw const BadRequestException(
+        message:
+            'Please upload at least ${AppConstants.minMedicineSideImages} side photos of the medicine.',
+      );
+    }
+
+    final parts = <Map<String, dynamic>>[];
+    for (var i = 0; i < images.length; i++) {
+      final image = images[i];
+      if (!FileUtils.isImageFile(image.filePath)) {
+        throw const UnsupportedFileException(
+          message: 'Medicine scans require supported image files (JPG, PNG, WEBP, HEIC).',
+        );
+      }
+
+      final bytes = await _readFileBytes(image.filePath);
+      parts.add(<String, dynamic>{
+        'text': 'Medicine packaging photo — Side ${i + 1}:',
+      });
+      parts.add(<String, dynamic>{
+        'inlineData': <String, dynamic>{
+          'mimeType': image.mimeType,
+          'data': base64Encode(bytes),
+        },
+      });
+    }
+
+    parts.add(<String, dynamic>{
+      'text': MedicalAnalysisPrompt.buildMedicineScanPrompt(
+        outputLanguage,
+        sideCount: images.length,
+      ),
+    });
+
+    return _requestStructuredAnalysis(
+      parts: parts,
+      apiKey: effectiveApiKey,
+      onSendProgress: onSendProgress,
+      cancelToken: cancelToken,
+    );
+  }
+
+  String _requireApiKey(String? apiKey) {
+    final effectiveApiKey = AiConfig.resolveApiKey(apiKey);
+    if (effectiveApiKey.isEmpty) {
+      throw const ConfigurationException();
+    }
+    return effectiveApiKey;
+  }
+
+  Future<AiAnalysisModel> _requestStructuredAnalysis({
+    required List<Map<String, dynamic>> parts,
+    required String apiKey,
+    ProgressCallback? onSendProgress,
+    CancelToken? cancelToken,
+  }) async {
+    final requestBody = <String, dynamic>{
+      'contents': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'role': 'user',
+          'parts': parts,
+        },
+      ],
+      'generationConfig': <String, dynamic>{
+        'responseMimeType': 'application/json',
+        'temperature': 0.1,
+      },
+    };
 
     final response = await _apiClient.post(
       ApiConstants.generateContentPath(AiConfig.modelName),
       data: requestBody,
       headers: <String, dynamic>{
-        'x-goog-api-key': effectiveApiKey,
+        'x-goog-api-key': apiKey,
       },
       onSendProgress: onSendProgress,
       cancelToken: cancelToken,
@@ -89,35 +181,6 @@ class AiService {
       );
     }
     return bytes;
-  }
-
-  Map<String, dynamic> _buildGeminiRequestBody({
-    required String mimeType,
-    required String base64Data,
-    required ReportLanguage outputLanguage,
-  }) {
-    return <String, dynamic>{
-      'contents': <Map<String, dynamic>>[
-        <String, dynamic>{
-          'role': 'user',
-          'parts': <Map<String, dynamic>>[
-            <String, dynamic>{
-              'inlineData': <String, dynamic>{
-                'mimeType': mimeType,
-                'data': base64Data,
-              },
-            },
-            <String, dynamic>{
-              'text': MedicalAnalysisPrompt.buildAnalyzePrompt(outputLanguage),
-            },
-          ],
-        },
-      ],
-      'generationConfig': <String, dynamic>{
-        'responseMimeType': 'application/json',
-        'temperature': 0.1,
-      },
-    };
   }
 
   Map<String, dynamic> _extractStructuredJson(Object? rawResponse) {

@@ -16,6 +16,7 @@ abstract final class DatabaseMigrations {
     4: _v4Statements,
     5: _v5Statements,
     6: _v6Statements,
+    7: _v7Statements,
   };
 
   static final List<String> _v1Statements = <String>[
@@ -144,6 +145,33 @@ abstract final class DatabaseMigrations {
     '''
     ALTER TABLE ${DatabaseConstants.medicalReportsTable}
     ADD COLUMN ${ReportColumns.reportTitle} TEXT
+    ''',
+  ];
+
+  static final List<String> _v7Statements = <String>[
+    '''
+    ALTER TABLE ${DatabaseConstants.reportMedicinesTable}
+    ADD COLUMN ${MedicineColumns.medicineForm} TEXT
+    ''',
+    '''
+    ALTER TABLE ${DatabaseConstants.reportMedicinesTable}
+    ADD COLUMN ${MedicineColumns.activeIngredients} TEXT
+    ''',
+    '''
+    ALTER TABLE ${DatabaseConstants.reportMedicinesTable}
+    ADD COLUMN ${MedicineColumns.purpose} TEXT
+    ''',
+    '''
+    ALTER TABLE ${DatabaseConstants.reportMedicinesTable}
+    ADD COLUMN ${MedicineColumns.treatedIssues} TEXT
+    ''',
+    '''
+    ALTER TABLE ${DatabaseConstants.reportMedicinesTable}
+    ADD COLUMN ${MedicineColumns.howToUse} TEXT
+    ''',
+    '''
+    ALTER TABLE ${DatabaseConstants.reportMedicinesTable}
+    ADD COLUMN ${MedicineColumns.applicationArea} TEXT
     ''',
   ];
 

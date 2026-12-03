@@ -7,6 +7,7 @@ enum DocumentType {
   labReport('lab_report', 'Lab Report'),
   dischargeSummary('discharge_summary', 'Discharge Summary'),
   radiologyReport('radiology_report', 'Radiology Report'),
+  medicineScan('medicine_scan', 'Medicine Scan'),
   other('other', 'Medical Document');
 
   const DocumentType(this.value, this.label);

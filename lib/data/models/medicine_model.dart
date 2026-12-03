@@ -7,6 +7,12 @@ part 'medicine_model.g.dart';
 class MedicineModel {
   const MedicineModel({
     required this.name,
+    this.medicineForm,
+    this.activeIngredients,
+    this.purpose,
+    this.treatedIssues,
+    this.howToUse,
+    this.applicationArea,
     this.dosage,
     this.frequency,
     this.duration,
@@ -19,6 +25,24 @@ class MedicineModel {
   });
 
   final String name;
+
+  @JsonKey(name: 'medicine_form')
+  final String? medicineForm;
+
+  @JsonKey(name: 'active_ingredients')
+  final String? activeIngredients;
+
+  final String? purpose;
+
+  @JsonKey(name: 'treated_issues')
+  final String? treatedIssues;
+
+  @JsonKey(name: 'how_to_use')
+  final String? howToUse;
+
+  @JsonKey(name: 'application_area')
+  final String? applicationArea;
+
   final String? dosage;
   final String? frequency;
   final String? duration;

@@ -1,7 +1,7 @@
 /// Centralized SQLite database metadata, table names, and column identifiers.
 abstract final class DatabaseConstants {
   static const String databaseName = 'mediscan_ai.db';
-  static const int databaseVersion = 6;
+  static const int databaseVersion = 7;
 
   static const String medicalReportsTable = 'medical_reports';
   static const String reportMedicinesTable = 'report_medicines';
@@ -52,6 +52,12 @@ abstract final class MedicineColumns {
   static const String instructions = 'instructions';
   static const String isHighRisk = 'is_high_risk';
   static const String harmWarning = 'harm_warning';
+  static const String medicineForm = 'medicine_form';
+  static const String activeIngredients = 'active_ingredients';
+  static const String purpose = 'purpose';
+  static const String treatedIssues = 'treated_issues';
+  static const String howToUse = 'how_to_use';
+  static const String applicationArea = 'application_area';
 }
 
 abstract final class TestResultColumns {

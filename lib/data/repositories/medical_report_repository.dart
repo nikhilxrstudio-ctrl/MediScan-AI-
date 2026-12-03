@@ -227,6 +227,124 @@ class MedicalReportRepository {
     return outcome.report;
   }
 
+  /// Checks whether the exact same set of medicine side photos (in any order)
+  /// was already analyzed in the active language.
+  Future<MedicalReportModel?> findExistingMedicineScan({
+    required List<String> filePaths,
+    ReportLanguage? outputLanguage,
+  }) async {
+    final validationError = await Validators.validateMedicineSideImages(
+      filePaths,
+    );
+    if (validationError != null || _localReportService == null) {
+      return null;
+    }
+
+    final combinedHash = await FileUtils.computeMultiFileSha256(filePaths);
+    final targetLanguage = outputLanguage ?? getSelectedReportLanguage();
+
+    return _localReportService.findDuplicateReport(
+      fileHash: combinedHash,
+      outputLanguage: targetLanguage,
+    );
+  }
+
+  /// Validates and analyzes multi-side medicine packaging photos together using
+  /// Gemini AI, saves the result locally, and detects identical package scans.
+  Future<AnalyzeDocumentOutcome> analyzeMedicinePackageWithDuplicateCheck({
+    required List<String> filePaths,
+    ReportLanguage? outputLanguage,
+    ProgressCallback? onUploadProgress,
+    CancelToken? cancelToken,
+  }) async {
+    final cleanedPaths = filePaths
+        .map((path) => path.trim())
+        .where((path) => path.isNotEmpty)
+        .toList(growable: false);
+
+    final validationError = await Validators.validateMedicineSideImages(
+      cleanedPaths,
+    );
+    if (validationError != null) {
+      throw BadRequestException(message: validationError);
+    }
+
+    final targetLanguage = outputLanguage ?? getSelectedReportLanguage();
+    final combinedHash = await FileUtils.computeMultiFileSha256(cleanedPaths);
+
+    if (_localReportService != null) {
+      final preScanMatch = await _localReportService.findDuplicateReport(
+        fileHash: combinedHash,
+        outputLanguage: targetLanguage,
+      );
+      if (preScanMatch != null) {
+        return AnalyzeDocumentOutcome(report: preScanMatch, isDuplicate: true);
+      }
+    }
+
+    final imageInputs = <({String filePath, String mimeType})>[];
+    var totalBytes = 0;
+    for (final path in cleanedPaths) {
+      imageInputs.add((
+        filePath: path,
+        mimeType: FileUtils.resolveMimeType(path),
+      ));
+      totalBytes += await FileUtils.safeFileSize(path);
+    }
+
+    final primaryPath = cleanedPaths.first;
+    final extracted = await _documentExtractionService.extract(primaryPath);
+
+    try {
+      final analysis = await _aiService.analyzeMedicineImages(
+        images: imageInputs,
+        outputLanguage: targetLanguage,
+        apiKey: _storageService?.getUserGeminiApiKey(),
+        onSendProgress: onUploadProgress,
+        cancelToken: cancelToken,
+      );
+
+      final report = MedicalReportModel(
+        id: _uuid.v4(),
+        fileName: 'Medicine Pack (${cleanedPaths.length} sides)',
+        mimeType: FileUtils.resolveMimeType(primaryPath),
+        fileSizeBytes: totalBytes,
+        localFilePath: primaryPath,
+        createdAt: DateTime.now(),
+        analysis: analysis,
+      );
+
+      if (_localReportService != null) {
+        await _localReportService.saveReport(
+          report,
+          outputLanguage: targetLanguage,
+          fileHash: combinedHash,
+          imageHash: extracted.regionImageHash,
+          regionImageHash: extracted.regionImageHash,
+          extractedText: extracted.compactRawText,
+          contentFingerprint: extracted.signature.contentHash,
+        );
+      } else {
+        _fallbackReports.insert(0, report);
+      }
+
+      reportsVersion.value++;
+      return AnalyzeDocumentOutcome(report: report, isDuplicate: false);
+    } on ApiException {
+      rethrow;
+    } catch (e) {
+      AppLogger.error(
+        'Failed to process or store analyzed medicine package',
+        tag: 'Repository',
+        error: e,
+      );
+      throw const ApiException(
+        message: 'Failed to analyze the medicine photos with Gemini AI.',
+        code: 'REPOSITORY_MEDICINE_ANALYSIS_ERROR',
+      );
+    }
+  }
+
   /// Returns all persisted reports sorted newest-first.
   Future<List<MedicalReportModel>> getReportHistory() async {
     if (_localReportService != null) {

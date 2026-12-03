@@ -71,6 +71,7 @@ class HomeTabView extends GetView<HomeController> {
                         SizedBox(height: 18.h),
                         HomeActionSection(
                           onUploadTap: controller.goToUpload,
+                          onScanMedicineTap: controller.goToMedicineScan,
                           onHistoryTap: controller.goToHistory,
                         ),
                         SizedBox(height: 22.h),

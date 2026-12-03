@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -78,5 +79,16 @@ abstract final class FileUtils {
     final file = File(path);
     final digest = await sha256.bind(file.openRead()).first;
     return digest.toString();
+  }
+
+  /// Computes a deterministic SHA-256 digest across an unordered set of files
+  /// (used for multi-side medicine package duplicate checks).
+  static Future<String> computeMultiFileSha256(List<String> paths) async {
+    final hashes = <String>[];
+    for (final path in paths) {
+      hashes.add(await computeSha256(path));
+    }
+    hashes.sort();
+    return sha256.convert(utf8.encode(hashes.join(':'))).toString();
   }
 }

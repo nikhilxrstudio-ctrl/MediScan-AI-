@@ -6,6 +6,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../../../app/routes/app_routes.dart';
 import '../../../common/enums/app_status.dart';
+import '../../../common/enums/upload_scan_mode.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/network/api_exceptions.dart';
 import '../../../core/services/notification_service.dart';
@@ -30,6 +31,8 @@ class UploadController extends GetxController with ScrollCollapseMixin {
   final ImagePicker _imagePicker;
 
   final Rx<AppStatus> status = AppStatus.initial.obs;
+  final Rx<UploadScanMode> scanMode = UploadScanMode.report.obs;
+  final RxList<String?> medicineSidePaths = <String?>[null, null].obs;
   final RxnString selectedFilePath = RxnString();
   final RxnString selectedFileName = RxnString();
   final RxnString selectedFileSize = RxnString();
@@ -45,6 +48,16 @@ class UploadController extends GetxController with ScrollCollapseMixin {
   void onInit() {
     super.onInit();
     initScrollCollapse();
+    _applyInitialScanModeFromArguments();
+  }
+
+  void _applyInitialScanModeFromArguments() {
+    final args = Get.arguments;
+    if (args is UploadScanMode) {
+      scanMode.value = args;
+    } else if (args is Map && args['scanMode'] is UploadScanMode) {
+      scanMode.value = args['scanMode'] as UploadScanMode;
+    }
   }
 
   @override
@@ -53,23 +66,105 @@ class UploadController extends GetxController with ScrollCollapseMixin {
     super.onClose();
   }
 
+  bool get isMedicineMode => scanMode.value == UploadScanMode.medicine;
+
   bool get hasSelectedFile =>
       selectedFilePath.value != null && selectedFilePath.value!.isNotEmpty;
+
+  List<String> get selectedMedicinePaths => medicineSidePaths
+      .whereType<String>()
+      .where((path) => path.trim().isNotEmpty)
+      .toList(growable: false);
+
+  int get uploadedMedicineSideCount => selectedMedicinePaths.length;
+
+  bool get hasMinimumMedicineSides =>
+      uploadedMedicineSideCount >= AppConstants.minMedicineSideImages;
+
+  bool get canAddMoreMedicineSides =>
+      medicineSidePaths.length < AppConstants.maxMedicineSideImages;
+
+  bool get canSubmitAnalysis =>
+      isMedicineMode ? hasMinimumMedicineSides : hasSelectedFile;
+
+  void switchScanMode(UploadScanMode mode) {
+    if (status.value.isLoading || scanMode.value == mode) {
+      return;
+    }
+    scanMode.value = mode;
+    errorMessage.value = null;
+    if (status.value.isError) {
+      status.value = AppStatus.initial;
+    }
+  }
 
   Future<void> pickFromGallery() async {
     await _pickImage(ImageSource.gallery);
   }
 
   Future<void> captureFromCamera() async {
-    final permissionStatus = await Permission.camera.request();
-    if (!permissionStatus.isGranted) {
-      errorMessage.value = permissionStatus.isPermanentlyDenied
-          ? 'Camera permission is permanently denied. Enable it in device settings.'
-          : 'Camera permission is required to capture a medical document.';
-      return;
-    }
+    final granted = await _ensureCameraPermission(
+      'Camera permission is required to capture a medical document.',
+    );
+    if (!granted) return;
 
     await _pickImage(ImageSource.camera);
+  }
+
+  Future<void> pickMedicineSideFromGallery(int index) async {
+    await _pickMedicineSide(index: index, source: ImageSource.gallery);
+  }
+
+  Future<void> captureMedicineSideFromCamera(int index) async {
+    final granted = await _ensureCameraPermission(
+      'Camera permission is required to capture medicine photos.',
+    );
+    if (!granted) return;
+
+    await _pickMedicineSide(index: index, source: ImageSource.camera);
+  }
+
+  Future<void> pickMultipleMedicineSidesFromGallery() async {
+    errorMessage.value = null;
+    try {
+      final picked = await _imagePicker.pickMultiImage(
+        limit: AppConstants.maxMedicineSideImages,
+      );
+      if (picked.isEmpty) return;
+
+      for (final file in picked) {
+        final validationError = await _validateSingleMedicineImage(file.path);
+        if (validationError != null) {
+          errorMessage.value = validationError;
+          return;
+        }
+        _insertMedicineSidePath(file.path);
+      }
+
+      if (status.value.isError) {
+        status.value = AppStatus.initial;
+      }
+    } catch (_) {
+      errorMessage.value = 'Unable to pick multiple images. Please try again.';
+    }
+  }
+
+  void addMedicineSideSlot() {
+    if (!canAddMoreMedicineSides) return;
+    medicineSidePaths.add(null);
+  }
+
+  void removeMedicineSide(int index) {
+    if (index < 0 || index >= medicineSidePaths.length) return;
+    if (index < AppConstants.minMedicineSideImages) {
+      medicineSidePaths[index] = null;
+    } else {
+      medicineSidePaths.removeAt(index);
+    }
+    errorMessage.value = null;
+    if (status.value.isError) {
+      status.value = AppStatus.initial;
+    }
   }
 
   Future<void> pickPdfDocument() async {
@@ -116,8 +211,13 @@ class UploadController extends GetxController with ScrollCollapseMixin {
       return;
     }
 
+    final medicineMode = isMedicineMode;
+    final sidePaths = selectedMedicinePaths;
     final filePath = selectedFilePath.value;
-    final validationError = await Validators.validateMedicalFile(filePath);
+
+    final validationError = medicineMode
+        ? await Validators.validateMedicineSideImages(sidePaths)
+        : await Validators.validateMedicalFile(filePath);
     if (validationError != null) {
       errorMessage.value = validationError;
       status.value = AppStatus.error;
@@ -130,9 +230,9 @@ class UploadController extends GetxController with ScrollCollapseMixin {
     uploadProgress.value = 0.0;
 
     try {
-      final existingReport = await _repository.findExistingReportForFile(
-        filePath: filePath!,
-      );
+      final existingReport = medicineMode
+          ? await _repository.findExistingMedicineScan(filePaths: sidePaths)
+          : await _repository.findExistingReportForFile(filePath: filePath!);
       if (existingReport != null) {
         status.value = AppStatus.initial;
         duplicateReport.value = existingReport;
@@ -152,14 +252,23 @@ class UploadController extends GetxController with ScrollCollapseMixin {
 
       await _notificationService.ensurePermission();
 
-      final outcome = await _repository.analyzeDocumentWithDuplicateCheck(
-        filePath: filePath,
-        onUploadProgress: (sent, total) {
-          if (total > 0) {
-            uploadProgress.value = sent / total;
-          }
-        },
-      );
+      final outcome = medicineMode
+          ? await _repository.analyzeMedicinePackageWithDuplicateCheck(
+              filePaths: sidePaths,
+              onUploadProgress: (sent, total) {
+                if (total > 0) {
+                  uploadProgress.value = sent / total;
+                }
+              },
+            )
+          : await _repository.analyzeDocumentWithDuplicateCheck(
+              filePath: filePath!,
+              onUploadProgress: (sent, total) {
+                if (total > 0) {
+                  uploadProgress.value = sent / total;
+                }
+              },
+            );
 
       if (outcome.isDuplicate) {
         status.value = AppStatus.initial;
@@ -208,6 +317,70 @@ class UploadController extends GetxController with ScrollCollapseMixin {
   void openExistingReport(MedicalReportModel report) {
     duplicateReport.value = null;
     Get.toNamed<void>(AppRoutes.analysis, arguments: report);
+  }
+
+  Future<bool> _ensureCameraPermission(String deniedMessage) async {
+    final permissionStatus = await Permission.camera.request();
+    if (permissionStatus.isGranted) {
+      return true;
+    }
+    errorMessage.value = permissionStatus.isPermanentlyDenied
+        ? 'Camera permission is permanently denied. Enable it in device settings.'
+        : deniedMessage;
+    return false;
+  }
+
+  Future<void> _pickMedicineSide({
+    required int index,
+    required ImageSource source,
+  }) async {
+    if (index < 0 || index >= medicineSidePaths.length) return;
+    errorMessage.value = null;
+    try {
+      final picked = await _imagePicker.pickImage(
+        source: source,
+        imageQuality: source == ImageSource.camera ? 90 : null,
+      );
+      if (picked == null) return;
+
+      final validationError = await _validateSingleMedicineImage(picked.path);
+      if (validationError != null) {
+        errorMessage.value = validationError;
+        return;
+      }
+
+      medicineSidePaths[index] = picked.path;
+      errorMessage.value = null;
+      if (status.value.isError) {
+        status.value = AppStatus.initial;
+      }
+    } catch (_) {
+      errorMessage.value = 'Unable to select image. Please try again.';
+    }
+  }
+
+  Future<String?> _validateSingleMedicineImage(String path) async {
+    final validationError = await Validators.validateMedicalFile(path);
+    if (validationError != null) {
+      return validationError;
+    }
+    if (!FileUtils.isImageFile(path)) {
+      return 'Medicine photos must be an image file (JPG, PNG, WEBP, HEIC).';
+    }
+    return null;
+  }
+
+  void _insertMedicineSidePath(String path) {
+    final emptyIndex = medicineSidePaths.indexWhere(
+      (existing) => existing == null || existing.trim().isEmpty,
+    );
+    if (emptyIndex != -1) {
+      medicineSidePaths[emptyIndex] = path;
+      return;
+    }
+    if (canAddMoreMedicineSides) {
+      medicineSidePaths.add(path);
+    }
   }
 
   Future<void> _pickImage(ImageSource source) async {

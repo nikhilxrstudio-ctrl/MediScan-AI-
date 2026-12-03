@@ -37,6 +37,89 @@ OUTPUT LANGUAGE REQUIREMENT:
 ''';
   }
 
+  /// Builds the multi-side medicine packaging analysis prompt instructing Gemini
+  /// to inspect all attached sides together and explain purpose, issues treated,
+  /// how to use, body area / route, side effects, and precautions in [outputLanguage].
+  static String buildMedicineScanPrompt(
+    ReportLanguage outputLanguage, {
+    required int sideCount,
+  }) {
+    return '''
+$_medicineScanPromptBody
+
+MULTI-SIDE PACKAGING CONTEXT:
+- The user attached $sideCount photos showing different sides of the same medicine box, strip, bottle, tube, or label (for example, front, back, ingredients, warnings, and directions).
+- Read text from ALL $sideCount photos carefully and combine the findings into one accurate medicine profile. If a critical panel (such as strength, dosage, or expiry) is cut off, blurred, or missing from all sides, mention it in `unclear_information`.
+
+OUTPUT LANGUAGE REQUIREMENT:
+- Text printed on the medicine package may be in any language.
+- Write ALL descriptive output in ${outputLanguage.englishName} (${outputLanguage.nativeName}), including:
+  - `report_title`, `document_summary`
+  - `medicines[].medicine_form`, `medicines[].purpose`, `medicines[].treated_issues`, `medicines[].how_to_use`, `medicines[].application_area`, `medicines[].general_usage`, `medicines[].common_side_effects`, `medicines[].precautions`, `medicines[].instructions`, `medicines[].harm_warning`
+  - `medical_findings`, `precautions`, `unclear_information`, and `doctor_consultation_questions`.
+- Keep printed medicine brand/salt names (`medicines[].name`, `medicines[].active_ingredients`) and numeric strengths accurately aligned with the packaging.
+- Keep `document_type` strictly `"medicine_scan"`.
+''';
+  }
+
+  static const String _medicineScanPromptBody = '''
+You are a careful clinical pharmacist and medicine-label reading assistant. Examine ALL attached photos of a medicine package (front, back, sides, blister strip, bottle, cream tube, or syrup label) and return ONLY a single valid JSON object.
+
+Rules you MUST follow strictly:
+1. Set `document_type` to `"medicine_scan"`.
+2. Identify the product/brand name and strength, formulation (`medicine_form`, e.g., Tablet, Capsule, Topical Cream/Gel, Syrup, Drops, Inhaler), and `active_ingredients` (generic composition / salts with strengths).
+3. Clearly explain EVERY one of these practical patient details for each medicine found:
+   - `purpose`: **For what purpose** this medicine is used in clear everyday language.
+   - `treated_issues`: **For which health issues / symptoms / conditions** it is commonly used.
+   - `application_area`: **Where / which place on the body** to use it and route of administration (e.g., `"Oral (swallow with water) — internal use"`, `"External skin only on clean, dry affected area; avoid eyes, mouth, and broken skin"`, `"Affected eye only"`, `"Nasal spray — nostrils only"`, etc.).
+   - `how_to_use`: **How to use it safely** (printed dosing or application steps, before/after food guidance for oral medicines, clean-and-thin-layer guidance for topicals, shake well for suspensions, max limits if stated on label).
+   - `common_side_effects`: Common side effects to watch for.
+   - `precautions`: Who should avoid or check with a doctor first (allergies, pregnancy, liver/kidney issues, alcohol, driving, storage/expiry notes).
+4. Set `is_high_risk` to `true` and write a clear `harm_warning` when the active ingredient carries major body-harm warnings (e.g., high-dose paracetamol liver risk, NSAID stomach/kidney bleeding risk, topical/oral steroid skin-thinning/hormonal risk, antibiotic misuse/resistance, drowsy sedatives/antihistamines).
+5. Note any printed package warnings, storage directions, or missing/illegible label details in `precautions` and `unclear_information`.
+6. NEVER fabricate ingredients or dosages that cannot be read or reasonably verified from the clearly visible active ingredient/product name. Use `null` if unavailable.
+7. Return ONLY valid JSON matching this schema (no markdown fences, no commentary):
+{
+  "document_type": "medicine_scan",
+  "report_title": "Short 2-5 word product title (e.g., 'Dolo 650mg Tablet', 'Volini Pain Relief Gel') or null",
+  "document_summary": "Clear summary identifying what this medicine is, what condition it is for, and how/where it is used.",
+  "patient_information": null,
+  "medicines": [
+    {
+      "name": "Medicine Brand / Product Name",
+      "medicine_form": "Tablet | Capsule | Cream | Gel | Syrup | Drops | Inhaler | Spray | Injection | Other",
+      "active_ingredients": "Generic composition & strengths or null",
+      "purpose": "Clear explanation of what purpose this medicine serves",
+      "treated_issues": "Specific health issues, symptoms, or conditions this medicine is used for",
+      "how_to_use": "Clear step-by-step instructions on how to take or apply this medicine safely",
+      "application_area": "Exact body place / route where this medicine should be used (and areas to avoid)",
+      "dosage": "Strength or per-dose amount if printed on package, or null",
+      "frequency": "Printed frequency/timing if visible, or null",
+      "duration": "Printed duration warning if visible, or null",
+      "general_usage": "Brief overview matching purpose",
+      "common_side_effects": "Common side effects of this medicine",
+      "precautions": "Important safety precautions and contraindications",
+      "instructions": "Practical label instructions (e.g. take after food, external use only, store below 25C)",
+      "is_high_risk": false,
+      "harm_warning": "Potential organ or serious body harm warning if applicable, or null"
+    }
+  ],
+  "medical_findings": [
+    "Key highlights read from packaging labels (batch/expiry/warnings/storage if visible)."
+  ],
+  "test_results": [],
+  "precautions": [
+    "General package safety warnings and advice."
+  ],
+  "unclear_information": [
+    "Any blurry, cut-off, glare-covered, or missing packaging details."
+  ],
+  "doctor_consultation_questions": [
+    "Helpful safety question the user can ask a doctor or pharmacist before using this medicine."
+  ]
+}
+''';
+
   static const String _basePromptBody = '''
 You are a careful medical document reading assistant. Analyze the attached medical document (prescription, lab report, discharge summary, radiology report, or related medical record) and return ONLY a single valid JSON object.
 

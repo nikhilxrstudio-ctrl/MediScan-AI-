@@ -441,6 +441,12 @@ class LocalReportService {
       MedicineColumns.instructions: medicine.instructions,
       MedicineColumns.isHighRisk: medicine.isHighRisk ? 1 : 0,
       MedicineColumns.harmWarning: medicine.harmWarning,
+      MedicineColumns.medicineForm: medicine.medicineForm,
+      MedicineColumns.activeIngredients: medicine.activeIngredients,
+      MedicineColumns.purpose: medicine.purpose,
+      MedicineColumns.treatedIssues: medicine.treatedIssues,
+      MedicineColumns.howToUse: medicine.howToUse,
+      MedicineColumns.applicationArea: medicine.applicationArea,
     };
   }
 
@@ -526,6 +532,12 @@ class LocalReportService {
       instructions: row[MedicineColumns.instructions] as String?,
       isHighRisk: (row[MedicineColumns.isHighRisk] as int? ?? 0) == 1,
       harmWarning: row[MedicineColumns.harmWarning] as String?,
+      medicineForm: row[MedicineColumns.medicineForm] as String?,
+      activeIngredients: row[MedicineColumns.activeIngredients] as String?,
+      purpose: row[MedicineColumns.purpose] as String?,
+      treatedIssues: row[MedicineColumns.treatedIssues] as String?,
+      howToUse: row[MedicineColumns.howToUse] as String?,
+      applicationArea: row[MedicineColumns.applicationArea] as String?,
     );
   }
 

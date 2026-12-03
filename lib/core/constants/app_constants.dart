@@ -30,6 +30,11 @@ abstract final class AppConstants {
   /// Maximum permitted upload size in bytes (15 MB) for inline Gemini payloads.
   static const int maxUploadFileSizeBytes = 15 * 1024 * 1024;
 
+  /// Medicine packaging multi-side upload bounds.
+  static const int minMedicineSideImages = 2;
+  static const int maxMedicineSideImages = 4;
+  static const int maxMedicineTotalSizeBytes = 25 * 1024 * 1024;
+
   /// Preference keys.
   static const String reportLanguageKey = 'mediscan_report_language';
   static const String onboardingCompletedKey = 'mediscan_onboarding_completed';

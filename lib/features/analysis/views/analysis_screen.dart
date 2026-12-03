@@ -67,6 +67,7 @@ class AnalysisScreen extends GetView<AnalysisController> {
                   return const SizedBox.shrink();
                 }
                 final patientInfo = controller.patientInformation;
+                final isMedicineScan = controller.isMedicineScan;
                 return ListView(
                   controller: controller.scrollController,
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -78,8 +79,10 @@ class AnalysisScreen extends GetView<AnalysisController> {
                   ),
                   children: <Widget>[
                     CommonPageTitleHeader(
-                      title: 'Analysis Result',
-                      subtitle: 'AI-extracted medicines, findings & precautions',
+                      title: isMedicineScan ? 'Medicine Details' : 'Analysis Result',
+                      subtitle: isMedicineScan
+                          ? 'Purpose, treated issues, usage guide, body area & side effects'
+                          : 'AI-extracted medicines, findings & precautions',
                       isCollapsed: controller.showCollapsedTitle.value,
                     ),
                     SizedBox(height: 18.h),
@@ -93,7 +96,10 @@ class AnalysisScreen extends GetView<AnalysisController> {
                       ),
                     ],
                     SizedBox(height: 18.h),
-                    AnalysisMedicinesSection(medicines: controller.medicines),
+                    AnalysisMedicinesSection(
+                      medicines: controller.medicines,
+                      isMedicineScan: isMedicineScan,
+                    ),
                     SizedBox(height: 18.h),
                     AnalysisTestResultsSection(
                       testResults: controller.testResults,
@@ -101,7 +107,9 @@ class AnalysisScreen extends GetView<AnalysisController> {
                     if (controller.testResults.isNotEmpty)
                       SizedBox(height: 18.h),
                     AnalysisListSection(
-                      title: 'Medical Findings',
+                      title: isMedicineScan
+                          ? 'Packaging & Label Notes'
+                          : 'Medical Findings',
                       items: controller.medicalFindings,
                       accentColor: AppColors.primary,
                     ),
@@ -113,16 +121,19 @@ class AnalysisScreen extends GetView<AnalysisController> {
                       emptyMessage: 'No specific precautions listed.',
                       accentColor: AppColors.warning,
                     ),
-                    SizedBox(height: 18.h),
-                    AnalysisListSection(
-                      title: 'Unclear Information',
-                      items: controller.unclearInformation,
-                      emptyMessage: 'No unclear sections flagged.',
-                      accentColor: AppColors.error,
-                      backgroundColor: controller.unclearInformation.isNotEmpty
-                          ? AppColors.warningTint
-                          : AppColors.surface,
-                    ),
+                    if (!isMedicineScan ||
+                        controller.unclearInformation.isNotEmpty) ...<Widget>[
+                      SizedBox(height: 18.h),
+                      AnalysisListSection(
+                        title: 'Unclear Information',
+                        items: controller.unclearInformation,
+                        emptyMessage: 'No unclear sections flagged.',
+                        accentColor: AppColors.error,
+                        backgroundColor: controller.unclearInformation.isNotEmpty
+                            ? AppColors.warningTint
+                            : AppColors.surface,
+                      ),
+                    ],
                     if (controller.consultationQuestions.isNotEmpty) ...<Widget>[
                       SizedBox(height: 18.h),
                       AnalysisListSection(

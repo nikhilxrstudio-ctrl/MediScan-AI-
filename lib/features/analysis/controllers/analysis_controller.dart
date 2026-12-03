@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 
 import '../../../common/enums/app_status.dart';
+import '../../../common/enums/document_type.dart';
 import '../../../core/services/device_action_service.dart';
 import '../../../core/utils/checkup_date_utils.dart';
 import '../../../core/utils/scroll_collapse_mixin.dart';
@@ -56,6 +57,9 @@ class AnalysisController extends GetxController with ScrollCollapseMixin {
   }
 
   AiAnalysisModel? get analysis => report.value?.analysis;
+
+  bool get isMedicineScan =>
+      report.value?.documentType == DocumentType.medicineScan;
 
   PatientInformationModel? get patientInformation =>
       analysis?.patientInformation;

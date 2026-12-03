@@ -6,6 +6,7 @@ import 'package:permission_handler/permission_handler.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../common/enums/app_status.dart';
 import '../../../common/enums/notification_permission_state.dart';
+import '../../../common/enums/upload_scan_mode.dart';
 import '../../../core/network/api_exceptions.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/scroll_collapse_mixin.dart';
@@ -231,7 +232,15 @@ class HomeController extends GetxController
   }
 
   Future<void> goToUpload() async {
-    await Get.toNamed<void>(AppRoutes.upload);
+    await Get.toNamed<void>(AppRoutes.upload, arguments: UploadScanMode.report);
+    await loadRecentReports();
+  }
+
+  Future<void> goToMedicineScan() async {
+    await Get.toNamed<void>(
+      AppRoutes.upload,
+      arguments: UploadScanMode.medicine,
+    );
     await loadRecentReports();
   }
 

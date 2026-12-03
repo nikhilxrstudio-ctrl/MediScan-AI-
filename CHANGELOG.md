@@ -6,6 +6,16 @@ The format follows Semantic Versioning (`MAJOR.MINOR.PATCH+BUILD`), matching `pu
 
 ---
 
+## [1.0.2+3] — 2026-12-03
+
+**Tag:** `v1.0.2+3` | **Android APK:** [`MediScan-AI-v1.0.2.apk`](docs/downloads/MediScan-AI-v1.0.2.apk) (`18.1 MB`, `arm64-v8a`)
+
+### Added
+- **Multi-Side Medicine Package Scan Flow:** Added a dedicated `Scan Medicine` flow on Home and a `Medicine Pack` mode in Upload requiring at least **2 side photos** (e.g., Front & Back, plus optional extra side angles up to 4 sides).
+- **Comprehensive Medicine Details Card & SQLite `v7` Schema:** Analyzes all packaging sides together in one multimodal Gemini request to explain **Purpose (why used)**, **Used For (health issues)**, **Where to Use (body area/route)**, **How to Use**, **Active Ingredients**, **Side Effects**, and **Precautions** with full offline SQLite `v7` persistence and multi-language translation.
+
+---
+
 ## [1.0.1+2] — 2026-12-03
 
 **Tag:** `v1.0.1+2` | **Android APK:** [`MediScan-AI-v1.0.1.apk`](docs/downloads/MediScan-AI-v1.0.1.apk) (`18.1 MB`, `arm64-v8a`)

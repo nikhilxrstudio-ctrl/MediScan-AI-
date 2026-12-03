@@ -69,7 +69,9 @@ class MedicalReportModel {
         .toList(growable: false);
     if (medicineNames.isNotEmpty) {
       if (medicineNames.length == 1) {
-        return '${medicineNames.first} Prescription';
+        return documentType == DocumentType.medicineScan
+            ? medicineNames.first
+            : '${medicineNames.first} Prescription';
       }
       if (medicineNames.length == 2) {
         return '${medicineNames[0]}, ${medicineNames[1]}';

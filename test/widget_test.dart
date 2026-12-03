@@ -11,6 +11,7 @@ import 'package:mediscan_ai/app/theme/app_theme.dart';
 import 'package:mediscan_ai/common/enums/app_status.dart';
 import 'package:mediscan_ai/common/enums/document_type.dart';
 import 'package:mediscan_ai/common/enums/report_language.dart';
+import 'package:mediscan_ai/common/enums/upload_scan_mode.dart';
 import 'package:mediscan_ai/common/widgets/common_button.dart';
 import 'package:mediscan_ai/common/widgets/common_card.dart';
 import 'package:mediscan_ai/common/widgets/gemini_api_key_bottom_sheet.dart';
@@ -29,14 +30,17 @@ import 'package:mediscan_ai/core/utils/duplicate_matcher.dart';
 import 'package:mediscan_ai/core/utils/file_utils.dart';
 import 'package:mediscan_ai/core/utils/image_hash_utils.dart';
 import 'package:mediscan_ai/core/utils/recipe_fingerprint_utils.dart';
+import 'package:mediscan_ai/core/utils/validators.dart';
 import 'package:mediscan_ai/data/models/ai_analysis_model.dart';
 import 'package:mediscan_ai/data/models/medical_report_model.dart';
+import 'package:mediscan_ai/data/models/medicine_model.dart';
 import 'package:mediscan_ai/data/models/patient_information_model.dart';
 import 'package:mediscan_ai/data/repositories/medical_report_repository.dart';
 import 'package:mediscan_ai/data/services/ai_service.dart';
 import 'package:mediscan_ai/data/services/document_extraction_service.dart';
 import 'package:mediscan_ai/features/analysis/controllers/analysis_controller.dart';
 import 'package:mediscan_ai/features/analysis/views/widgets/analysis_bottom_action_bar.dart';
+import 'package:mediscan_ai/features/analysis/views/widgets/analysis_medicines_section.dart';
 import 'package:mediscan_ai/features/home/controllers/home_controller.dart';
 import 'package:mediscan_ai/features/home/views/widgets/home_recent_reports_section.dart';
 import 'package:mediscan_ai/features/notification_permission/controllers/notification_permission_controller.dart';
@@ -47,6 +51,7 @@ import 'package:mediscan_ai/features/settings/controllers/settings_controller.da
 import 'package:mediscan_ai/features/settings/views/widgets/settings_api_key_card.dart';
 import 'package:mediscan_ai/features/settings/views/widgets/settings_notification_card.dart';
 import 'package:mediscan_ai/features/upload/controllers/upload_controller.dart';
+import 'package:mediscan_ai/features/upload/views/widgets/medicine_sides_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 void main() {
@@ -180,14 +185,15 @@ void main() {
     expect(mapped, isA<QuotaExceededException>());
   });
 
-  test('SQLite schema constants and v1..v6 migrations are configured', () {
-    expect(DatabaseConstants.databaseVersion, 6);
+  test('SQLite schema constants and v1..v7 migrations are configured', () {
+    expect(DatabaseConstants.databaseVersion, 7);
     final v1 = DatabaseMigrations.migrations[1];
     final v2 = DatabaseMigrations.migrations[2];
     final v3 = DatabaseMigrations.migrations[3];
     final v4 = DatabaseMigrations.migrations[4];
     final v5 = DatabaseMigrations.migrations[5];
     final v6 = DatabaseMigrations.migrations[6];
+    final v7 = DatabaseMigrations.migrations[7];
     expect(v1, isNotNull);
     expect(v1!.length, 6);
     expect(
@@ -233,6 +239,23 @@ void main() {
     expect(v6, isNotNull);
     expect(
       v6!.any((sql) => sql.contains(ReportColumns.reportTitle)),
+      isTrue,
+    );
+    expect(v7, isNotNull);
+    expect(
+      v7!.any((sql) => sql.contains(MedicineColumns.purpose)),
+      isTrue,
+    );
+    expect(
+      v7.any((sql) => sql.contains(MedicineColumns.treatedIssues)),
+      isTrue,
+    );
+    expect(
+      v7.any((sql) => sql.contains(MedicineColumns.howToUse)),
+      isTrue,
+    );
+    expect(
+      v7.any((sql) => sql.contains(MedicineColumns.applicationArea)),
       isTrue,
     );
   });
@@ -1129,6 +1152,199 @@ void main() {
       }
     },
   );
+
+  test('MedicineModel & DocumentType.medicineScan parse all medicine pack fields', () {
+    final parsed = AiAnalysisModel.fromJson(<String, dynamic>{
+      'document_type': 'medicine_scan',
+      'report_title': 'Volini Pain Relief Gel',
+      'document_summary': 'Topical analgesic gel for joint and muscle pain.',
+      'medicines': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'name': 'Volini Gel',
+          'medicine_form': 'Gel',
+          'active_ingredients': 'Diclofenac Diethylamine 1.16% + Menthol',
+          'purpose': 'Relieves localized inflammation, swelling, and pain.',
+          'treated_issues': 'Back pain, knee pain, sprains, and muscle soreness.',
+          'how_to_use': 'Apply a thin layer gently 3 to 4 times daily; wash hands after use.',
+          'application_area': 'External skin over affected muscles/joints only; avoid eyes and broken skin.',
+          'common_side_effects': 'Mild redness, itching, or warmth at application site.',
+          'precautions': 'Do not bandage tightly or apply on open wounds.',
+          'is_high_risk': false,
+        },
+      ],
+    });
+
+    expect(parsed.documentType, DocumentType.medicineScan);
+    expect(parsed.medicines.length, 1);
+    final med = parsed.medicines.first;
+    expect(med.medicineForm, 'Gel');
+    expect(med.purpose, contains('inflammation'));
+    expect(med.treatedIssues, contains('Back pain'));
+    expect(med.applicationArea, contains('External skin'));
+    expect(med.howToUse, contains('thin layer'));
+    expect(parsed.toJson()['document_type'], 'medicine_scan');
+  });
+
+  test(
+    'Validators.validateMedicineSideImages requires at least 2 valid image files',
+    () async {
+      final tempDir = await Directory.systemTemp.createTemp('mediscan_sides_');
+      try {
+        final canvas = img.Image(width: 8, height: 8);
+        img.fill(canvas, color: img.ColorRgb8(240, 240, 255));
+        final pngBytes = img.encodePng(canvas);
+
+        final side1 = File('${tempDir.path}/front.png')..writeAsBytesSync(pngBytes);
+        final side2 = File('${tempDir.path}/back.png')..writeAsBytesSync(pngBytes);
+        final pdfFile = File('${tempDir.path}/leaflet.pdf')..writeAsBytesSync([1, 2, 3]);
+
+        expect(await Validators.validateMedicineSideImages(<String>[side1.path]), isNotNull);
+        expect(
+          await Validators.validateMedicineSideImages(<String>[side1.path, pdfFile.path]),
+          contains('must be an image file'),
+        );
+        expect(
+          await Validators.validateMedicineSideImages(<String>[side1.path, side2.path]),
+          isNull,
+        );
+      } finally {
+        await tempDir.delete(recursive: true);
+      }
+    },
+  );
+
+  test(
+    'UploadController enforces minimum 2 medicine sides and analyzes multi-side scan',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      Get.testMode = true;
+      final tempDir = await Directory.systemTemp.createTemp('mediscan_med_ctrl_');
+      try {
+        final canvas = img.Image(width: 8, height: 8);
+        img.fill(canvas, color: img.ColorRgb8(240, 240, 255));
+        final pngBytes = img.encodePng(canvas);
+
+        final front = File('${tempDir.path}/front.png')..writeAsBytesSync(pngBytes);
+        final back = File('${tempDir.path}/back.png')..writeAsBytesSync(pngBytes);
+
+        final repo = _FakeUploadApiKeyRepository(initialHasKey: true);
+        final notifications = _FakeUploadNotificationService();
+        final controller = UploadController(
+          repository: repo,
+          notificationService: notifications,
+        );
+        controller.switchScanMode(UploadScanMode.medicine);
+
+        expect(controller.isMedicineMode, isTrue);
+        expect(controller.medicineSidePaths.length, 2);
+        expect(controller.hasMinimumMedicineSides, isFalse);
+
+        // With only 1 side uploaded, submission fails validation cleanly.
+        controller.medicineSidePaths[0] = front.path;
+        expect(controller.hasMinimumMedicineSides, isFalse);
+        await controller.analyzeReport();
+        expect(controller.status.value, AppStatus.error);
+        expect(repo.medicineAnalyzeCalls, 0);
+
+        // Adding a 3rd slot increases slots, removing index 2 drops it back.
+        controller.addMedicineSideSlot();
+        expect(controller.medicineSidePaths.length, 3);
+        controller.removeMedicineSide(2);
+        expect(controller.medicineSidePaths.length, 2);
+
+        // Upload 2nd side -> now ready & succeeds cleanly.
+        controller.medicineSidePaths[1] = back.path;
+        expect(controller.hasMinimumMedicineSides, isTrue);
+        expect(controller.canSubmitAnalysis, isTrue);
+
+        await controller.analyzeReport();
+        expect(repo.medicineAnalyzeCalls, 1);
+        expect(controller.status.value, AppStatus.success);
+        expect(notifications.completedCount, 1);
+      } finally {
+        Get.reset();
+        await tempDir.delete(recursive: true);
+      }
+    },
+  );
+
+  testWidgets(
+    'AnalysisMedicinesSection renders purpose, treated issues, body area, usage, and side effects',
+    (tester) async {
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: AppConstants.designSize,
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const Scaffold(
+              body: SingleChildScrollView(
+                child: AnalysisMedicinesSection(
+                  isMedicineScan: true,
+                  medicines: <MedicineModel>[
+                    MedicineModel(
+                      name: 'Dolo 650 mg',
+                      medicineForm: 'Tablet',
+                      activeIngredients: 'Paracetamol 650 mg',
+                      purpose: 'Reduces fever and relieves mild-to-moderate pain.',
+                      treatedIssues: 'Fever, headache, body ache, toothache',
+                      applicationArea: 'Oral (swallow whole with water)',
+                      howToUse: 'Take 1 tablet after food when needed, at least 4-6 hours apart.',
+                      commonSideEffects: 'Nausea or mild stomach discomfort',
+                      precautions: 'Avoid excess total paracetamol above 4000 mg/day.',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Medicine Details'), findsOneWidget);
+      expect(find.text('Dolo 650 mg'), findsOneWidget);
+      expect(find.text('Tablet'), findsOneWidget);
+      expect(find.textContaining('Purpose (Why Used)'), findsOneWidget);
+      expect(find.textContaining('Used For (Health Issues)'), findsOneWidget);
+      expect(find.textContaining('Where to Use (Body Area)'), findsOneWidget);
+      expect(find.textContaining('How to Use'), findsOneWidget);
+      expect(find.textContaining('Side Effects'), findsOneWidget);
+    },
+  );
+
+  testWidgets('MedicineSidesPicker renders 2 required slots and side counter', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: AppConstants.designSize,
+        builder: (_, _) => MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: MedicineSidesPicker(
+                sidePaths: const <String?>[null, null],
+                uploadedCount: 0,
+                canAddMoreSides: true,
+                isEnabled: true,
+                onPickGalleryForSide: (_) {},
+                onCaptureCameraForSide: (_) {},
+                onRemoveSide: (_) {},
+                onPickMultipleFromGallery: () {},
+                onAddExtraSideSlot: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 of 2 minimum side photos added'), findsOneWidget);
+    expect(find.text('Side 1 • Front View'), findsOneWidget);
+    expect(find.text('Side 2 • Back / Label'), findsOneWidget);
+    expect(find.text('Required'), findsNWidgets(2));
+  });
 }
 
 class _FakeUploadNotificationService extends NotificationService {
@@ -1162,6 +1378,7 @@ class _FakeUploadApiKeyRepository extends MedicalReportRepository {
   bool _hasKey;
   bool failFirstWithUnauthorized;
   int analyzeCalls = 0;
+  int medicineAnalyzeCalls = 0;
   String _storedKey = '';
 
   @override
@@ -1216,6 +1433,48 @@ class _FakeUploadApiKeyRepository extends MedicalReportRepository {
       analysis: const AiAnalysisModel(
         documentType: DocumentType.prescription,
         documentSummary: 'OK',
+      ),
+    );
+    return AnalyzeDocumentOutcome(report: report, isDuplicate: false);
+  }
+
+  @override
+  Future<MedicalReportModel?> findExistingMedicineScan({
+    required List<String> filePaths,
+    ReportLanguage? outputLanguage,
+  }) async {
+    return null;
+  }
+
+  @override
+  Future<AnalyzeDocumentOutcome> analyzeMedicinePackageWithDuplicateCheck({
+    required List<String> filePaths,
+    ReportLanguage? outputLanguage,
+    ProgressCallback? onUploadProgress,
+    CancelToken? cancelToken,
+  }) async {
+    medicineAnalyzeCalls++;
+    final report = MedicalReportModel(
+      id: 'fake-med-1',
+      fileName: 'Medicine Pack (${filePaths.length} sides)',
+      mimeType: 'image/png',
+      fileSizeBytes: 240,
+      localFilePath: filePaths.first,
+      createdAt: DateTime(2026, 12, 3),
+      analysis: const AiAnalysisModel(
+        documentType: DocumentType.medicineScan,
+        reportTitle: 'Sample Medicine',
+        documentSummary: 'Pain and fever medicine',
+        medicines: <MedicineModel>[
+          MedicineModel(
+            name: 'Sample Medicine 500mg',
+            purpose: 'Fever relief',
+            treatedIssues: 'Fever, headache',
+            applicationArea: 'Oral',
+            howToUse: 'Take with water after meals',
+            commonSideEffects: 'Mild stomach upset',
+          ),
+        ],
       ),
     );
     return AnalyzeDocumentOutcome(report: report, isDuplicate: false);
