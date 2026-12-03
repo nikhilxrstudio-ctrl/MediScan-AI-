@@ -2666,48 +2666,25 @@
 
             <ul class="changelog-list">
               <li>
-                <span><strong>v1.0.9+10 &mdash; Stripe Subscriptions, Plan Quotas &amp; Current Plan Manager:</strong> Added in-app Stripe card checkout &amp; restore for MediVault Plus (15 report / 25 medicine daily scans) and Premium (unlimited scans), Yearly-only upgrades, a dedicated Current Plan screen with live Stripe dates and one-tap Cancel Plan, keyboard-safe checkout sheets, and refined compact Home &amp; Settings typography.</span>
+                <span><strong>Stripe Card Subscriptions (Plus &amp; Premium):</strong> Added custom in-app Stripe card checkout and subscription restore for <strong>MediVault Plus</strong> (&#8377;99/mo &bull; &#8377;999/yr) and <strong>MediVault Premium</strong> (&#8377;199/mo &bull; &#8377;1,999/yr).</span>
               </li>
               <li>
-                <span><strong>v1.0.8+9 &mdash; Delete Confirmation Sheet, Smooth Splash &amp; Compact Risk Chip:</strong> Added a delete confirmation bottom sheet before removing saved history records, replaced the splash loader with a smooth top ambient light-color entrance animation, and refined Recent Reports risk chips (`1 Risk`) with cleaner spacing.</span>
+                <span><strong>Yearly-Only Upgrades &amp; Downgrade Lock:</strong> Prevents switching back to Monthly or lower plans once subscribed—displaying only eligible Yearly upgrade tiles on the Paywall.</span>
               </li>
               <li>
-                <span><strong>v1.0.7+8 &mdash; Pure In-App Self-Update &amp; Instant Manifest Fallback:</strong> Displays a clean <em>All up to date</em> state when current, automatically launches the in-app Update sheet when newer builds release, and downloads &amp; installs APKs directly inside the app with zero external browser steps.</span>
+                <span><strong>Tiered Daily Scan Credits:</strong> Instantly increases daily quotas to <strong>15 reports &amp; 25 medicine packs</strong> on Plus or <strong>Unlimited daily scans</strong> on Premium, and reverts immediately upon cancellation.</span>
               </li>
               <li>
-                <span><strong>v1.0.6+7 &mdash; In-App Check for Updates &amp; Direct APK Installer:</strong> Added Settings Update Checker with live checking progress, Latest Version Preview card &amp; bottom sheet, release notes, live APK download progress bar, and direct Android FileProvider installation powered by <code>version.json</code>.</span>
+                <span><strong>Dedicated Current Plan Screen:</strong> Prefetches live Stripe Start &amp; End dates at launch, tracks billing cycle progress and account details, and supports one-tap Stripe subscription cancellation.</span>
               </li>
               <li>
-                <span><strong>v1.0.5+6 &mdash; Daily Scan Limits &amp; Smooth Tab Transitions:</strong> Added daily usage quotas (3 Medical Reports &amp; 5 Medicine Packs per day) with automatic daily midnight refresh, separate live progress bars in Settings, limit alert bottom sheet, and sliding Upload tabs with single-line headers.</span>
-              </li>
-              <li>
-                <span><strong>v1.0.4+5 &mdash; MediVault AI Rebrand &amp; Cloudflare Worker AI Proxy:</strong> Rebranded app to <strong>MediVault AI</strong> and moved Gemini requests behind a server-side Cloudflare Worker proxy so public APKs contain zero API keys and work immediately for all users.</span>
-              </li>
-              <li>
-                <span><strong>v1.0.3+4 &mdash; Ready-to-Scan Streamlined Experience:</strong> Removed manual API key prompts from Settings and Upload so users can scan right away.</span>
-              </li>
-              <li>
-                <span><strong>v1.0.2+3 &mdash; Multi-Side Medicine Package Scan:</strong> Upload at least 2 side photos of any medicine box, strip, bottle, or tube (front, back, &amp; optional extra angles) to inspect its purpose, treated health issues, exact body area/route, step-by-step usage guide, side effects, and precautions.</span>
-              </li>
-              <li>
-                <span><strong>v1.0.0+1 &mdash; AI Prescription &amp; Lab Analysis:</strong> Upload photos or PDFs (up to 15 MB) to extract structured summaries, patient metadata, medicines, lab results, findings, and questions for your doctor.</span>
-              </li>
-              <li>
-                <span><strong>Smart Report Titles &amp; History:</strong> Automatically generates descriptive report titles for Recent Reports and offline Report History.</span>
-              </li>
-              <li>
-                <span><strong>Body Risk Alerts &amp; Abnormal Lab Flags:</strong> Highlights high-risk medications and abnormal diagnostic values with clear warning badges.</span>
-              </li>
-              <li>
-                <span><strong>10-Language Output Translation:</strong> Translates explanations into English, Gujarati, Hindi, Bengali, Marathi, Tamil, Telugu, Kannada, Punjabi, and Urdu.</span>
-              </li>
-              <li>
-                <span><strong>Calendar Reminders &amp; One-Tap Clinic Call:</strong> Extracts follow-up checkup dates to save in any installed calendar app and launches the phone dialer for clinic numbers.</span>
-              </li>
-              <li>
-                <span><strong>Duplicate Scan Protection &amp; Live Alerts:</strong> Detects duplicate files, OCR text fingerprints, and retaken photos while providing guided onboarding and live notification controls.</span>
+                <span><strong>Keyboard-Safe Checkout &amp; Typography Polish:</strong> Fixed checkout bottom-sheet height and scroll constraints when the keyboard opens and refined compact font sizing across Home, Settings, and Current Plan.</span>
               </li>
             </ul>
+            <p class="download-note" style="margin-top: 14px;">
+              Looking for earlier release history? View all past versions in
+              <a href="https://github.com/nikhilxrstudio-ctrl/MediScan-AI-/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" style="color: var(--primary); font-weight: 600;">CHANGELOG.md</a>.
+            </p>
           </article>
         </div>
       </div>
