@@ -6,6 +6,17 @@ The format follows Semantic Versioning (`MAJOR.MINOR.PATCH+BUILD`), matching `pu
 
 ---
 
+## [1.0.5+6] — 2026-12-03
+
+**Tag:** `v1.0.5+6` | **Android APK:** [`MediVault-AI-v1.0.5.apk`](docs/downloads/MediVault-AI-v1.0.5.apk) (`17.9 MB`, `arm64-v8a`)
+
+### Added & Improved
+- **Daily Scan Quotas & Auto-Refresh:** Enforced daily limits of **3 Medical Report scans** and **5 Medicine Pack scans** per local calendar day (`00:00` automatic reset), counting only newly generated non-duplicate reports and medicines.
+- **Settings Progress & Upload Limit Sheet:** Added `SettingsDailyUsageCard` showing separate live progress bars + reset countdown in Settings and `DailyScanLimitBottomSheet` when a daily quota is reached on Upload.
+- **Smooth Upload Tabs:** Added a sliding pill indicator (`AnimatedAlign`), directional horizontal content transitions (`AnimatedSwitcher`), and fixed single-line subtitles across both tabs.
+
+---
+
 ## [1.0.4+5] — 2026-12-03
 
 **Tag:** `v1.0.4+5` | **Android APK:** [`MediVault-AI-v1.0.4.apk`](docs/downloads/MediVault-AI-v1.0.4.apk) (`17.8 MB`, `arm64-v8a`)
