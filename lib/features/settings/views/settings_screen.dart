@@ -13,6 +13,7 @@ import 'widgets/settings_daily_usage_card.dart';
 import 'widgets/settings_history_section.dart';
 import 'widgets/settings_language_card.dart';
 import 'widgets/settings_notification_card.dart';
+import 'widgets/settings_paywall_card.dart';
 import 'widgets/settings_update_card.dart';
 
 class SettingsScreen extends GetView<SettingsController> {
@@ -55,6 +56,14 @@ class SettingsScreen extends GetView<SettingsController> {
                   ),
                 ),
                 SizedBox(height: 18.h),
+                Obx(
+                  () => SettingsPaywallCard(
+                    isProActive: controller.isProActive,
+                    activePlanLabel: controller.activeProPlanLabel,
+                    onTap: controller.openPaywall,
+                  ),
+                ),
+                SizedBox(height: 16.h),
                 Obx(
                   () => SettingsLanguageCard(
                     selectedLanguage: controller.selectedLanguage.value,

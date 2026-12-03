@@ -274,4 +274,18 @@ class StorageService extends GetxService {
   Future<bool> setAppNotificationsEnabled(bool enabled) {
     return _prefs.setBool(AppConstants.appNotificationsEnabledKey, enabled);
   }
+
+  String getProSubscriptionPlanId() {
+    return (_prefs.getString(AppConstants.proSubscriptionPlanKey) ?? '').trim();
+  }
+
+  Future<bool> setProSubscriptionPlanId(String? planId) {
+    final normalized = planId?.trim() ?? '';
+    if (normalized.isEmpty) {
+      return _prefs.remove(AppConstants.proSubscriptionPlanKey);
+    }
+    return _prefs.setString(AppConstants.proSubscriptionPlanKey, normalized);
+  }
+
+  bool isProActive() => getProSubscriptionPlanId().isNotEmpty;
 }

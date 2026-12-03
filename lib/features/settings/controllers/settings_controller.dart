@@ -14,12 +14,14 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/services/app_update_service.dart';
 import '../../../core/services/device_action_service.dart';
 import '../../../core/services/notification_service.dart';
+import '../../../core/services/storage_service.dart';
 import '../../../core/utils/logger.dart';
 import '../../../core/utils/scroll_collapse_mixin.dart';
 import '../../../data/models/app_update_info.dart';
 import '../../../data/models/daily_usage_quota.dart';
 import '../../../data/models/medical_report_model.dart';
 import '../../../data/repositories/medical_report_repository.dart';
+import '../../paywall/controllers/paywall_controller.dart';
 import '../views/widgets/app_update_bottom_sheet.dart';
 
 typedef SettingsPermissionStatusReader = Future<PermissionStatus> Function();
@@ -34,12 +36,14 @@ class SettingsController extends GetxController
     required MedicalReportRepository repository,
     NotificationService? notificationService,
     AppUpdateService? appUpdateService,
+    StorageService? storageService,
     SettingsPermissionStatusReader? readPermissionStatus,
     SettingsPermissionRequester? requestPermissionStatus,
     SettingsAppOpener? openSettings,
   }) : _repository = repository,
        _notificationService = notificationService,
        _appUpdateService = appUpdateService,
+       _storageService = storageService,
        _readPermissionStatus = readPermissionStatus,
        _requestPermissionStatus = requestPermissionStatus,
        _openSettings = openSettings;
@@ -47,6 +51,7 @@ class SettingsController extends GetxController
   final MedicalReportRepository _repository;
   final NotificationService? _notificationService;
   final AppUpdateService? _appUpdateService;
+  final StorageService? _storageService;
   final SettingsPermissionStatusReader? _readPermissionStatus;
   final SettingsPermissionRequester? _requestPermissionStatus;
   final SettingsAppOpener? _openSettings;
@@ -59,6 +64,12 @@ class SettingsController extends GetxController
   final Rx<AppStatus> reportsStatus = AppStatus.initial.obs;
   final RxList<MedicalReportModel> reports = <MedicalReportModel>[].obs;
   final Rx<DailyUsageQuota> dailyQuota = DailyUsageQuota.initial().obs;
+  final RxString activeProPlanId = ''.obs;
+
+  bool get isProActive => activeProPlanId.value.isNotEmpty;
+
+  String get activeProPlanLabel =>
+      PaywallPlanHelper.formatPlanLabel(activeProPlanId.value);
 
   final RxString installedVersionLabel =
       '${AppConstants.defaultVersionName}(${AppConstants.defaultBuildNumber})'
@@ -93,6 +104,7 @@ class SettingsController extends GetxController
     isMutedInApp.value = _resolveNotificationService()?.isMutedByUser ?? false;
     syncNotificationPermission();
     syncDailyUsageQuota();
+    syncProPlan();
     loadInstalledAppInfo();
     loadReports();
     _reportsWorker = ever<int>(_repository.reportsVersion, (_) => loadReports());
@@ -107,6 +119,7 @@ class SettingsController extends GetxController
     if (state == AppLifecycleState.resumed) {
       syncNotificationPermission();
       syncDailyUsageQuota();
+      syncProPlan();
     }
   }
 
@@ -410,11 +423,30 @@ class SettingsController extends GetxController
 
   Future<void> refreshSettings() async {
     syncDailyUsageQuota();
+    syncProPlan();
     await Future.wait<void>(<Future<void>>[
       syncNotificationPermission(),
       loadInstalledAppInfo(),
       loadReports(),
     ]);
+  }
+
+  StorageService? _resolveStorageService() {
+    if (_storageService != null) return _storageService;
+    if (Get.isRegistered<StorageService>()) {
+      return Get.find<StorageService>();
+    }
+    return null;
+  }
+
+  void syncProPlan() {
+    activeProPlanId.value =
+        _resolveStorageService()?.getProSubscriptionPlanId() ?? '';
+  }
+
+  Future<void> openPaywall() async {
+    await Get.toNamed<void>(AppRoutes.paywall);
+    syncProPlan();
   }
 
   Future<void> loadReports() async {

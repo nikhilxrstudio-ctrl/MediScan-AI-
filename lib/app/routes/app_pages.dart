@@ -10,6 +10,8 @@ import '../../features/notification_permission/bindings/notification_permission_
 import '../../features/notification_permission/views/notification_permission_screen.dart';
 import '../../features/onboarding/bindings/onboarding_binding.dart';
 import '../../features/onboarding/views/onboarding_screen.dart';
+import '../../features/paywall/bindings/paywall_binding.dart';
+import '../../features/paywall/views/paywall_screen.dart';
 import '../../features/settings/bindings/settings_binding.dart';
 import '../../features/settings/views/settings_screen.dart';
 import '../../features/splash/bindings/splash_binding.dart';
@@ -60,6 +62,11 @@ abstract final class AppPages {
       name: AppRoutes.settings,
       page: () => const SettingsScreen(),
       binding: SettingsBinding(),
+    ),
+    GetPage<void>(
+      name: AppRoutes.paywall,
+      page: () => const PaywallScreen(),
+      binding: PaywallBinding(),
     ),
   ];
 }

@@ -52,10 +52,13 @@ import 'package:mediscan_ai/features/notification_permission/controllers/notific
 import 'package:mediscan_ai/features/notification_permission/views/notification_permission_screen.dart';
 import 'package:mediscan_ai/features/onboarding/controllers/onboarding_controller.dart';
 import 'package:mediscan_ai/features/onboarding/views/onboarding_screen.dart';
+import 'package:mediscan_ai/features/paywall/controllers/paywall_controller.dart';
+import 'package:mediscan_ai/features/paywall/views/paywall_screen.dart';
 import 'package:mediscan_ai/features/settings/controllers/settings_controller.dart';
 import 'package:mediscan_ai/features/settings/views/widgets/app_update_bottom_sheet.dart';
 import 'package:mediscan_ai/features/settings/views/widgets/settings_daily_usage_card.dart';
 import 'package:mediscan_ai/features/settings/views/widgets/settings_notification_card.dart';
+import 'package:mediscan_ai/features/settings/views/widgets/settings_paywall_card.dart';
 import 'package:mediscan_ai/features/settings/views/widgets/settings_update_card.dart';
 import 'package:mediscan_ai/features/splash/views/splash_screen.dart';
 import 'package:mediscan_ai/features/upload/controllers/upload_controller.dart';
@@ -1868,6 +1871,149 @@ void main() {
       expect(find.text('1 Risk Alert'), findsNothing);
     },
   );
+
+  testWidgets(
+    'SettingsPaywallCard and PaywallScreen display plans and persist activation',
+    (WidgetTester tester) async {
+      final storage = _FakeProStorageService();
+
+      Get.reset();
+      addTearDown(Get.reset);
+
+      var paywallTapped = 0;
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: AppConstants.designSize,
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: Scaffold(
+              body: Column(
+                children: <Widget>[
+                  SettingsPaywallCard(
+                    isProActive: false,
+                    activePlanLabel: '',
+                    onTap: () => paywallTapped++,
+                  ),
+                  SettingsPaywallCard(
+                    isProActive: true,
+                    activePlanLabel: 'Yearly Plan',
+                    onTap: () {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('MediVault AI Pro'), findsNWidgets(2));
+      expect(find.text('PRO'), findsOneWidget);
+      expect(find.text('ACTIVE'), findsOneWidget);
+      expect(
+        find.text('Yearly Plan active • Unlimited scans'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('PRO'));
+      await tester.pump();
+      expect(paywallTapped, 1);
+
+      tester.view.physicalSize = const Size(375, 812);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final paywallController = Get.put<PaywallController>(
+        PaywallController(storageService: storage),
+      );
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: AppConstants.designSize,
+          builder: (_, _) => GetMaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const PaywallScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Top tier tabs, middle dynamic features, bottom billing cards, and CTA appear on one frame without scrolling.
+      expect(find.text('Upgrade MediVault AI'), findsOneWidget);
+      expect(find.text('MediVault Plus'), findsOneWidget);
+      expect(find.text('MediVault Premium'), findsOneWidget);
+      expect(find.text('MediVault Premium Features'), findsOneWidget);
+      expect(find.text('Unlimited Report & Lab Scans'), findsOneWidget);
+      expect(find.text('All 10 Languages + Caregiver Kit'), findsOneWidget);
+      expect(find.text('Monthly'), findsOneWidget);
+      expect(find.text('Yearly'), findsOneWidget);
+      expect(find.text('Save 33%'), findsOneWidget);
+      expect(find.text('\$9.99'), findsOneWidget);
+      expect(find.text('\$79.99'), findsOneWidget);
+      expect(
+        find.text('Continue with Premium • \$79.99/yr'),
+        findsOneWidget,
+      );
+
+      // Selecting MediVault Plus tab updates middle features and bottom billing prices.
+      await tester.tap(find.text('MediVault Plus'));
+      await tester.pumpAndSettle();
+      expect(find.text('MediVault Plus Features'), findsOneWidget);
+      expect(find.text('15 Report Scans / Day'), findsOneWidget);
+      expect(find.text('Up to 5 Output Languages'), findsOneWidget);
+      expect(find.text('\$4.99'), findsOneWidget);
+      expect(find.text('\$39.99'), findsOneWidget);
+      expect(
+        find.text('Continue with Plus • \$39.99/yr'),
+        findsOneWidget,
+      );
+
+      // Selecting Monthly keeps the tier's same features and updates CTA price.
+      await tester.tap(find.text('Monthly'));
+      await tester.pumpAndSettle();
+      expect(find.text('15 Report Scans / Day'), findsOneWidget);
+      expect(find.text('Up to 5 Output Languages'), findsOneWidget);
+      expect(
+        find.text('Continue with Plus • \$4.99/mo'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Continue with Plus • \$4.99/mo'));
+      await tester.pump();
+
+      expect(paywallController.isProActive, isTrue);
+      expect(paywallController.activePlanId.value, 'plus_monthly');
+      expect(
+        PaywallPlanHelper.formatPlanLabel(paywallController.activePlanId.value),
+        'MediVault Plus (Monthly)',
+      );
+      expect(storage.isProActive(), isTrue);
+      expect(storage.getProSubscriptionPlanId(), 'plus_monthly');
+
+      final restored = await paywallController.restorePurchase();
+      expect(restored, isTrue);
+    },
+  );
+}
+
+class _FakeProStorageService extends StorageService {
+  String _planId = '';
+
+  @override
+  String getProSubscriptionPlanId() => _planId;
+
+  @override
+  Future<bool> setProSubscriptionPlanId(String? planId) async {
+    _planId = planId?.trim() ?? '';
+    return true;
+  }
+
+  @override
+  bool isProActive() => _planId.isNotEmpty;
 }
 
 class _FakeUploadNotificationService extends NotificationService {
