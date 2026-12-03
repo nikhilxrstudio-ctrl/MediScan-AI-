@@ -40,8 +40,10 @@ class AppUpdateInfo {
           ? versionTag
           : 'v$latestVersion+$buildNumber',
       versionTitle: versionTitle.isNotEmpty
-          ? versionTitle
-          : 'MediVault AI v$latestVersion',
+          ? (versionTitle.contains('($buildNumber)')
+                ? versionTitle
+                : '$versionTitle ($buildNumber)')
+          : 'MediVault AI $latestVersion($buildNumber)',
       apkUrl: apkUrl,
       apkSizeBytes: apkSizeBytes,
       releaseNotes: releaseNotes,
@@ -58,7 +60,7 @@ class AppUpdateInfo {
   final List<String> releaseNotes;
   final String releasedAt;
 
-  String get displayVersion => 'v$latestVersion ($buildNumber)';
+  String get displayVersion => '$latestVersion($buildNumber)';
 
   String get formattedSize {
     if (apkSizeBytes <= 0) return 'Release APK';

@@ -61,7 +61,7 @@ class SettingsController extends GetxController
   final Rx<DailyUsageQuota> dailyQuota = DailyUsageQuota.initial().obs;
 
   final RxString installedVersionLabel =
-      'v${AppConstants.defaultVersionName} (${AppConstants.defaultBuildNumber})'
+      '${AppConstants.defaultVersionName}(${AppConstants.defaultBuildNumber})'
           .obs;
   final RxBool isCheckingUpdate = false.obs;
   final RxBool hasCheckedUpdate = false.obs;

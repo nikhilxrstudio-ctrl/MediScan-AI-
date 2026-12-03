@@ -13,7 +13,7 @@ class InstalledAppInfo {
   final String versionName;
   final int buildNumber;
 
-  String get displayLabel => 'v$versionName ($buildNumber)';
+  String get displayLabel => '$versionName($buildNumber)';
 }
 
 /// Outcome of launching the Android package installer for a downloaded APK.

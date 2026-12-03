@@ -329,7 +329,7 @@ class _StatusPill extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppDimensions.radiusPill),
         ),
         child: CommonText(
-          'v${latestUpdate!.latestVersion} New',
+          '${latestUpdate!.displayVersion} New',
           fontSize: 11.sp,
           fontWeight: FontWeight.w600,
           color: AppColors.surface,

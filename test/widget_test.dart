@@ -1575,7 +1575,7 @@ void main() {
         'latest_version': '1.0.6',
         'build_number': 7,
         'version_tag': 'v1.0.6+7',
-        'version_name': 'MediVault AI v1.0.6',
+        'version_name': 'MediVault AI 1.0.6(7)',
         'apk_url': 'https://example.com/MediVault-AI-v1.0.6.apk',
         'apk_size_bytes': 20971520,
         'release_notes': <String>[
@@ -1583,7 +1583,7 @@ void main() {
         ],
       });
 
-      expect(update.displayVersion, 'v1.0.6 (7)');
+      expect(update.displayVersion, '1.0.6(7)');
       expect(update.formattedSize, '20.0 MB');
       expect(
         update.isNewerThan(currentVersion: '1.0.5', currentBuild: 6),
@@ -1644,7 +1644,7 @@ void main() {
                   'latest_version': '1.0.6',
                   'build_number': 7,
                   'version_tag': 'v1.0.6+7',
-                  'version_name': 'MediVault AI v1.0.6',
+                  'version_name': 'MediVault AI 1.0.6(7)',
                   'apk_url': 'https://example.com/MediVault-AI-v1.0.6.apk',
                   'apk_size_bytes': 19922944,
                   'released_at': 'Dec 3, 2026',
@@ -1665,9 +1665,9 @@ void main() {
       );
 
       final result = await service.checkForUpdates();
-      expect(result.installed.displayLabel, 'v1.0.5 (6)');
+      expect(result.installed.displayLabel, '1.0.5(6)');
       expect(result.isUpdateAvailable, isTrue);
-      expect(result.latest.versionTitle, 'MediVault AI v1.0.6');
+      expect(result.latest.versionTitle, 'MediVault AI 1.0.6(7)');
       expect(
         await service.installDownloadedApk('/tmp/fake.apk'),
         ApkInstallResult.permissionRequired,
@@ -1682,7 +1682,7 @@ void main() {
         latestVersion: '1.0.6',
         buildNumber: 7,
         versionTag: 'v1.0.6+7',
-        versionTitle: 'MediVault AI v1.0.6',
+        versionTitle: 'MediVault AI 1.0.6(7)',
         apkUrl: 'https://example.com/MediVault-AI-v1.0.6.apk',
         apkSizeBytes: 19922944,
         releasedAt: 'Dec 3, 2026',
@@ -1701,7 +1701,7 @@ void main() {
                 child: Column(
                   children: <Widget>[
                     SettingsUpdateCard(
-                      installedVersionLabel: 'v1.0.6 (7)',
+                      installedVersionLabel: '1.0.6(7)',
                       isChecking: false,
                       hasChecked: true,
                       isUpdateAvailable: false,
@@ -1710,7 +1710,7 @@ void main() {
                       onPreviewUpdate: () {},
                     ),
                     SettingsUpdateCard(
-                      installedVersionLabel: 'v1.0.5 (6)',
+                      installedVersionLabel: '1.0.5(6)',
                       isChecking: false,
                       hasChecked: true,
                       isUpdateAvailable: true,
@@ -1719,7 +1719,7 @@ void main() {
                       onPreviewUpdate: () {},
                     ),
                     AppUpdateBottomSheet(
-                      installedVersionLabel: 'v1.0.5 (6)',
+                      installedVersionLabel: '1.0.5(6)',
                       update: update,
                       isUpdateAvailable: true,
                       stage: AppUpdateInstallStage.downloading,
@@ -1738,10 +1738,10 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('All up to date • v1.0.6 (7)'), findsOneWidget);
-      expect(find.text('v1.0.6 New'), findsOneWidget);
-      expect(find.text('Update Available: MediVault AI v1.0.6'), findsOneWidget);
-      expect(find.text('What’s New in MediVault AI v1.0.6'), findsOneWidget);
+      expect(find.text('All up to date • 1.0.6(7)'), findsOneWidget);
+      expect(find.text('1.0.6(7) New'), findsOneWidget);
+      expect(find.text('Update Available: MediVault AI 1.0.6(7)'), findsOneWidget);
+      expect(find.text('What’s New in MediVault AI 1.0.6(7)'), findsOneWidget);
       expect(find.text('50%'), findsOneWidget);
       expect(find.text('Cancel Download'), findsOneWidget);
       expect(find.text('Open Download Page in Browser'), findsNothing);
