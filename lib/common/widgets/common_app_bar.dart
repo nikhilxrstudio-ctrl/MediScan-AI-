@@ -214,12 +214,14 @@ class CommonPageTitleHeader extends StatelessWidget {
     required this.subtitle,
     required this.isCollapsed,
     this.isStylishTitle = true,
+    this.subtitleMaxLines,
   });
 
   final String title;
   final String subtitle;
   final bool isCollapsed;
   final bool isStylishTitle;
+  final int? subtitleMaxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -243,6 +245,7 @@ class CommonPageTitleHeader extends StatelessWidget {
               fontSize: 12.sp,
               color: AppColors.textSecondary,
               textAlign: TextAlign.center,
+              maxLines: subtitleMaxLines,
             ),
           ],
         ),

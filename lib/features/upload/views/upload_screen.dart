@@ -77,8 +77,9 @@ class UploadScreen extends GetView<UploadController> {
                           ? 'Scan Medicine Pack'
                           : 'Upload Medical Report',
                       subtitle: isMedicineMode
-                          ? 'Upload at least 2 side photos (front & back) for full medicine details'
+                          ? 'Upload 2+ medicine side photos for details'
                           : 'Capture or pick a prescription or lab report',
+                      subtitleMaxLines: 1,
                       isCollapsed: controller.showCollapsedTitle.value,
                     ),
                   ),
