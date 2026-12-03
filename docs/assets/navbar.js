@@ -11,16 +11,39 @@
   var moreWrap = document.querySelector('.nav-more-wrap');
   var moreBtn = document.querySelector('.nav-more-btn');
   if (moreWrap && moreBtn) {
+    var closeTimer = null;
+
+    function openMenu() {
+      if (closeTimer) {
+        window.clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      moreWrap.classList.add('is-open');
+      moreBtn.setAttribute('aria-expanded', 'true');
+    }
+
     function closeMenu() {
+      if (closeTimer) {
+        window.clearTimeout(closeTimer);
+        closeTimer = null;
+      }
       moreWrap.classList.remove('is-open');
       moreBtn.setAttribute('aria-expanded', 'false');
     }
 
+    function scheduleClose() {
+      if (closeTimer) window.clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(closeMenu, 180);
+    }
+
+    moreWrap.addEventListener('mouseenter', openMenu);
+    moreWrap.addEventListener('mouseleave', scheduleClose);
+
     moreBtn.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
-      var open = moreWrap.classList.toggle('is-open');
-      moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (moreWrap.classList.contains('is-open')) closeMenu();
+      else openMenu();
     });
 
     document.addEventListener('click', function (e) {
