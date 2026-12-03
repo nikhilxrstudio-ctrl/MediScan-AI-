@@ -66,14 +66,22 @@ class UploadScreen extends GetView<UploadController> {
                 AppDimensions.lg,
               ),
               children: <Widget>[
-                CommonPageTitleHeader(
-                  title: isMedicineMode
-                      ? 'Scan Medicine Pack'
-                      : 'Upload Medical Report',
-                  subtitle: isMedicineMode
-                      ? 'Upload at least 2 side photos (front & back) for full medicine details'
-                      : 'Capture or pick a prescription or lab report',
-                  isCollapsed: controller.showCollapsedTitle.value,
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  child: KeyedSubtree(
+                    key: ValueKey<UploadScanMode>(controller.scanMode.value),
+                    child: CommonPageTitleHeader(
+                      title: isMedicineMode
+                          ? 'Scan Medicine Pack'
+                          : 'Upload Medical Report',
+                      subtitle: isMedicineMode
+                          ? 'Upload at least 2 side photos (front & back) for full medicine details'
+                          : 'Capture or pick a prescription or lab report',
+                      isCollapsed: controller.showCollapsedTitle.value,
+                    ),
+                  ),
                 ),
                 SizedBox(height: 16.h),
                 _ScanModeSelector(
@@ -82,110 +90,166 @@ class UploadScreen extends GetView<UploadController> {
                   onSelect: controller.switchScanMode,
                 ),
                 SizedBox(height: 14.h),
-                CommonCard(
-                  backgroundColor: AppColors.primaryTint.withValues(
-                    alpha: 0.65,
-                  ),
-                  borderColor: AppColors.primary.withValues(alpha: 0.18),
-                  showShadow: false,
-                  padding: EdgeInsets.all(14.w),
-                  child: Row(
-                    children: <Widget>[
-                      CommonSvgIcon(
-                        AssetConstants.icUploadMedia,
-                        size: 22.sp,
-                        color: AppColors.primary,
-                      ),
-                      SizedBox(width: 10.w),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            CommonText(
-                              isMedicineMode
-                                  ? 'Upload All Sides of Medicine'
-                                  : 'Select Document Source',
-                              fontSize: 13.5.sp,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                            ),
-                            SizedBox(height: 2.h),
-                            CommonText(
-                              isMedicineMode
-                                  ? 'Minimum 2 side images (Front & Back). Shows purpose, usage, body area & side effects.'
-                                  : 'JPG, PNG, WEBP, HEIC, or PDF (max 15 MB)',
-                              fontSize: 11.sp,
-                              color: AppColors.textSecondary,
-                            ),
-                          ],
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 280),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 280),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    layoutBuilder: (currentChild, previousChildren) {
+                      return Stack(
+                        alignment: Alignment.topCenter,
+                        children: <Widget>[
+                          ...previousChildren,
+                          ?currentChild,
+                        ],
+                      );
+                    },
+                    transitionBuilder: (child, animation) {
+                      final isMedicineChild =
+                          child.key ==
+                          const ValueKey<UploadScanMode>(
+                            UploadScanMode.medicine,
+                          );
+                      final sideOffset = isMedicineChild
+                          ? const Offset(0.14, 0)
+                          : const Offset(-0.14, 0);
+                      return FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: sideOffset,
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
                         ),
+                      );
+                    },
+                    child: KeyedSubtree(
+                      key: ValueKey<UploadScanMode>(controller.scanMode.value),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          CommonCard(
+                            backgroundColor: AppColors.primaryTint.withValues(
+                              alpha: 0.65,
+                            ),
+                            borderColor: AppColors.primary.withValues(
+                              alpha: 0.18,
+                            ),
+                            showShadow: false,
+                            padding: EdgeInsets.all(14.w),
+                            child: Row(
+                              children: <Widget>[
+                                CommonSvgIcon(
+                                  AssetConstants.icUploadMedia,
+                                  size: 22.sp,
+                                  color: AppColors.primary,
+                                ),
+                                SizedBox(width: 10.w),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      CommonText(
+                                        isMedicineMode
+                                            ? 'Upload All Sides of Medicine'
+                                            : 'Select Document Source',
+                                        fontSize: 13.5.sp,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                      SizedBox(height: 2.h),
+                                      CommonText(
+                                        isMedicineMode
+                                            ? 'Minimum 2 side images (Front & Back). Shows purpose, usage, body area & side effects.'
+                                            : 'JPG, PNG, WEBP, HEIC, or PDF (max 15 MB)',
+                                        fontSize: 11.sp,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: 14.h),
+                          if (isMedicineMode) ...<Widget>[
+                            MedicineSidesPicker(
+                              sidePaths: sidePaths,
+                              uploadedCount: uploadedCount,
+                              canAddMoreSides:
+                                  controller.canAddMoreMedicineSides,
+                              isEnabled: !isLoading,
+                              onPickGalleryForSide:
+                                  controller.pickMedicineSideFromGallery,
+                              onCaptureCameraForSide:
+                                  controller.captureMedicineSideFromCamera,
+                              onRemoveSide: controller.removeMedicineSide,
+                              onPickMultipleFromGallery:
+                                  controller.pickMultipleMedicineSidesFromGallery,
+                              onAddExtraSideSlot:
+                                  controller.addMedicineSideSlot,
+                            ),
+                            if (errorMessage != null) ...<Widget>[
+                              SizedBox(height: 12.h),
+                              CommonCard(
+                                backgroundColor: AppColors.errorTint,
+                                borderColor: AppColors.error.withValues(
+                                  alpha: 0.4,
+                                ),
+                                showShadow: false,
+                                child: CommonText(
+                                  errorMessage,
+                                  fontSize: 12.sp,
+                                  color: AppColors.error,
+                                ),
+                              ),
+                            ],
+                          ] else ...<Widget>[
+                            CommonImagePicker(
+                              onGalleryTap: controller.pickFromGallery,
+                              onCameraTap: controller.captureFromCamera,
+                              onPdfTap: controller.pickPdfDocument,
+                              onClearTap: controller.clearSelectedFile,
+                              selectedImagePath: isImage ? filePath : null,
+                              selectedFileName: isImage ? fileName : null,
+                              errorMessage: isImage ? errorMessage : null,
+                              isEnabled: !isLoading,
+                            ),
+                            if (!isImage && fileName != null) ...<Widget>[
+                              SizedBox(height: 12.h),
+                              SelectedFilePreviewCard(
+                                fileName: fileName,
+                                fileSize: fileSize ?? '',
+                                onRemove: controller.clearSelectedFile,
+                                isEnabled: !isLoading,
+                              ),
+                            ],
+                            if (!isImage && errorMessage != null) ...<Widget>[
+                              SizedBox(height: 12.h),
+                              CommonCard(
+                                backgroundColor: AppColors.errorTint,
+                                borderColor: AppColors.error.withValues(
+                                  alpha: 0.4,
+                                ),
+                                showShadow: false,
+                                child: CommonText(
+                                  errorMessage,
+                                  fontSize: 12.sp,
+                                  color: AppColors.error,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
-                SizedBox(height: 14.h),
-                if (isMedicineMode) ...<Widget>[
-                  MedicineSidesPicker(
-                    sidePaths: sidePaths,
-                    uploadedCount: uploadedCount,
-                    canAddMoreSides: controller.canAddMoreMedicineSides,
-                    isEnabled: !isLoading,
-                    onPickGalleryForSide:
-                        controller.pickMedicineSideFromGallery,
-                    onCaptureCameraForSide:
-                        controller.captureMedicineSideFromCamera,
-                    onRemoveSide: controller.removeMedicineSide,
-                    onPickMultipleFromGallery:
-                        controller.pickMultipleMedicineSidesFromGallery,
-                    onAddExtraSideSlot: controller.addMedicineSideSlot,
-                  ),
-                  if (errorMessage != null) ...<Widget>[
-                    SizedBox(height: 12.h),
-                    CommonCard(
-                      backgroundColor: AppColors.errorTint,
-                      borderColor: AppColors.error.withValues(alpha: 0.4),
-                      showShadow: false,
-                      child: CommonText(
-                        errorMessage,
-                        fontSize: 12.sp,
-                        color: AppColors.error,
-                      ),
-                    ),
-                  ],
-                ] else ...<Widget>[
-                  CommonImagePicker(
-                    onGalleryTap: controller.pickFromGallery,
-                    onCameraTap: controller.captureFromCamera,
-                    onPdfTap: controller.pickPdfDocument,
-                    onClearTap: controller.clearSelectedFile,
-                    selectedImagePath: isImage ? filePath : null,
-                    selectedFileName: isImage ? fileName : null,
-                    errorMessage: isImage ? errorMessage : null,
-                    isEnabled: !isLoading,
-                  ),
-                  if (!isImage && fileName != null) ...<Widget>[
-                    SizedBox(height: 12.h),
-                    SelectedFilePreviewCard(
-                      fileName: fileName,
-                      fileSize: fileSize ?? '',
-                      onRemove: controller.clearSelectedFile,
-                      isEnabled: !isLoading,
-                    ),
-                  ],
-                  if (!isImage && errorMessage != null) ...<Widget>[
-                    SizedBox(height: 12.h),
-                    CommonCard(
-                      backgroundColor: AppColors.errorTint,
-                      borderColor: AppColors.error.withValues(alpha: 0.4),
-                      showShadow: false,
-                      child: CommonText(
-                        errorMessage,
-                        fontSize: 12.sp,
-                        color: AppColors.error,
-                      ),
-                    ),
-                  ],
-                ],
               ],
             );
           }),
@@ -244,6 +308,8 @@ class _ScanModeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMedicine = selectedMode == UploadScanMode.medicine;
+
     return Container(
       padding: EdgeInsets.all(4.w),
       decoration: BoxDecoration(
@@ -251,26 +317,55 @@ class _ScanModeSelector extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
         border: Border.all(color: AppColors.border),
       ),
-      child: Row(
+      child: Stack(
         children: <Widget>[
-          Expanded(
-            child: _ModeTab(
-              label: 'Medical Report',
-              icon: CupertinoIcons.doc_text_fill,
-              isSelected: selectedMode == UploadScanMode.report,
-              onTap: isEnabled ? () => onSelect(UploadScanMode.report) : null,
+          Positioned.fill(
+            child: AnimatedAlign(
+              duration: const Duration(milliseconds: 280),
+              curve: Curves.easeOutCubic,
+              alignment:
+                  isMedicine ? Alignment.centerRight : Alignment.centerLeft,
+              child: FractionallySizedBox(
+                widthFactor: 0.5,
+                heightFactor: 1,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.22),
+                        blurRadius: 10.r,
+                        offset: Offset(0, 3.h),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
-          SizedBox(width: 4.w),
-          Expanded(
-            child: _ModeTab(
-              label: 'Medicine Pack',
-              icon: CupertinoIcons.bandage_fill,
-              isSelected: selectedMode == UploadScanMode.medicine,
-              onTap: isEnabled
-                  ? () => onSelect(UploadScanMode.medicine)
-                  : null,
-            ),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: _ModeTab(
+                  label: 'Medical Report',
+                  icon: CupertinoIcons.doc_text_fill,
+                  isSelected: !isMedicine,
+                  onTap:
+                      isEnabled ? () => onSelect(UploadScanMode.report) : null,
+                ),
+              ),
+              Expanded(
+                child: _ModeTab(
+                  label: 'Medicine Pack',
+                  icon: CupertinoIcons.bandage_fill,
+                  isSelected: isMedicine,
+                  onTap: isEnabled
+                      ? () => onSelect(UploadScanMode.medicine)
+                      : null,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -293,34 +388,40 @@ class _ModeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final targetColor = isSelected ? AppColors.surface : AppColors.textSecondary;
+
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+      child: Padding(
         padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 10.w),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Icon(
-              icon,
-              size: 15.sp,
-              color: isSelected ? AppColors.surface : AppColors.textSecondary,
-            ),
-            SizedBox(width: 6.w),
-            Flexible(
-              child: CommonText(
-                label,
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w600,
-                color: isSelected ? AppColors.surface : AppColors.textSecondary,
-                maxLines: 1,
-              ),
-            ),
-          ],
+        child: TweenAnimationBuilder<Color?>(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          tween: ColorTween(end: targetColor),
+          builder: (context, animatedColor, child) {
+            final foreground = animatedColor ?? targetColor;
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Icon(
+                  icon,
+                  size: 15.sp,
+                  color: foreground,
+                ),
+                SizedBox(width: 6.w),
+                Flexible(
+                  child: CommonText(
+                    label,
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: foreground,
+                    maxLines: 1,
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

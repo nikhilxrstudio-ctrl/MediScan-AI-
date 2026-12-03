@@ -50,6 +50,7 @@ import 'package:mediscan_ai/features/onboarding/views/onboarding_screen.dart';
 import 'package:mediscan_ai/features/settings/controllers/settings_controller.dart';
 import 'package:mediscan_ai/features/settings/views/widgets/settings_notification_card.dart';
 import 'package:mediscan_ai/features/upload/controllers/upload_controller.dart';
+import 'package:mediscan_ai/features/upload/views/upload_screen.dart';
 import 'package:mediscan_ai/features/upload/views/widgets/medicine_sides_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1350,6 +1351,49 @@ void main() {
     expect(find.text('Side 2 • Back / Label'), findsOneWidget);
     expect(find.text('Required'), findsNWidgets(2));
   });
+
+  testWidgets(
+    'UploadScreen smoothly switches between Medical Report and Medicine Pack tabs',
+    (tester) async {
+      Get.testMode = true;
+      final repo = _FakeUploadApiKeyRepository(initialHasKey: true);
+      final notifications = _FakeUploadNotificationService();
+      final controller = Get.put<UploadController>(
+        UploadController(repository: repo, notificationService: notifications),
+      );
+      addTearDown(Get.reset);
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: AppConstants.designSize,
+          builder: (_, _) => GetMaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const UploadScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(controller.scanMode.value, UploadScanMode.report);
+      expect(find.text('Select Document Source'), findsOneWidget);
+
+      await tester.tap(find.text('Medicine Pack'));
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pumpAndSettle();
+
+      expect(controller.scanMode.value, UploadScanMode.medicine);
+      expect(find.text('Upload All Sides of Medicine'), findsOneWidget);
+      expect(find.text('Analyze Medicine'), findsOneWidget);
+
+      await tester.tap(find.text('Medical Report'));
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pumpAndSettle();
+
+      expect(controller.scanMode.value, UploadScanMode.report);
+      expect(find.text('Select Document Source'), findsOneWidget);
+      expect(find.text('Analyze Report'), findsOneWidget);
+    },
+  );
 }
 
 class _FakeUploadNotificationService extends NotificationService {
