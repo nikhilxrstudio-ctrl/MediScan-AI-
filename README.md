@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="assets/screenshots/app_logo_rounded.png" alt="MediScan AI Logo" width="84" height="84" />
-  <h1>MediScan AI</h1>
+  <img src="assets/screenshots/app_logo_rounded.png" alt="MediVault AI Logo" width="84" height="84" />
+  <h1>MediVault AI</h1>
   <p><strong>AI-powered medical prescription and lab report analyzer built with Flutter, GetX, and Google Gemini.</strong></p>
   <p>
     Upload prescriptions or diagnostic reports as images or PDFs to get structured clinical summaries, medicine explanations, body-risk warnings, multi-language translations, checkup calendar reminders, clinic call actions, and an offline SQLite report vault.
@@ -19,7 +19,7 @@
 ## App Showcase
 
 <p align="center">
-  <img src="assets/screenshots/combined/app_showcase.png" alt="MediScan AI App Showcase" width="100%" />
+  <img src="assets/screenshots/combined/app_showcase.png" alt="MediVault AI App Showcase" width="100%" />
 </p>
 
 ## Screenshots
@@ -107,7 +107,7 @@ Download the compact, R8-optimized Android release APK (`arm64-v8a`):
 
 ## Architecture & Project Structure
 
-MediScan AI follows a strict **GetX + MVVM** one-way layered architecture:
+MediVault AI follows a strict **GetX + MVVM** one-way layered architecture:
 
 ```text
 UI (Views & Widgets) → Controller (GetX) → Repository → Services (AiService / LocalReportService)
@@ -215,7 +215,7 @@ fvm flutter run --dart-define-from-file=.env.json
 
 ### 4. Versioning, Release Tagging & Small APK Build
 
-MediScan AI tracks app versions in `pubspec.yaml` using `MAJOR.MINOR.PATCH+BUILD` (starting at `1.0.0+1`, currently `1.0.3+4`) paired with Git tags (e.g., `v1.0.3+4`) and [CHANGELOG.md](CHANGELOG.md):
+MediVault AI tracks app versions in `pubspec.yaml` using `MAJOR.MINOR.PATCH+BUILD` (starting at `1.0.0+1`, currently `1.0.3+4`) paired with Git tags (e.g., `v1.0.3+4`) and [CHANGELOG.md](CHANGELOG.md):
 
 ```bash
 # Build compact arm64-v8a release APK (R8 shrunk, obfuscated, compressed native libs)

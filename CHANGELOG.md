@@ -1,6 +1,6 @@
 # Changelog
 
-All notable releases and changes to **MediScan AI** are documented in this file.
+All notable releases and changes to **MediVault AI** are documented in this file.
 
 The format follows Semantic Versioning (`MAJOR.MINOR.PATCH+BUILD`), matching `pubspec.yaml` and Git release tags (`vMAJOR.MINOR.PATCH+BUILD`).
 

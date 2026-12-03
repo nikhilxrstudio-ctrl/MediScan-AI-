@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Application-wide static constants.
 abstract final class AppConstants {
-  static const String appName = 'MediScan AI';
+  static const String appName = 'MediVault AI';
   static const String appTagline =
       'AI-powered prescription and medical report analyzer';
 

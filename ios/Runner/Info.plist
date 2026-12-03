@@ -7,15 +7,15 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>MediScan AI</string>
+	<string>MediVault AI</string>
 	<key>NSCameraUsageDescription</key>
-	<string>MediScan AI needs camera access to capture photos of medical prescriptions and lab reports for analysis.</string>
+	<string>MediVault AI needs camera access to capture photos of medical prescriptions and lab reports for analysis.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>MediScan AI needs photo library access to select medical prescriptions and lab reports for analysis.</string>
+	<string>MediVault AI needs photo library access to select medical prescriptions and lab reports for analysis.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>MediScan AI uses calendar access to pre-fill next checkup reminders on your chosen calendar.</string>
+	<string>MediVault AI uses calendar access to pre-fill next checkup reminders on your chosen calendar.</string>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
-	<string>MediScan AI uses calendar access to save next checkup reminders on your chosen calendar.</string>
+	<string>MediVault AI uses calendar access to save next checkup reminders on your chosen calendar.</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>tel</string>
@@ -28,7 +28,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>MediScan AI</string>
+	<string>MediVault AI</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

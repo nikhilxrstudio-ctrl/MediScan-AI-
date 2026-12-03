@@ -195,7 +195,7 @@ class NotificationPermissionScreen
           badgeBgColor: AppColors.primaryTint,
           title: 'Stay Updated on Reports',
           description:
-              'Allow notifications so MediScan AI can alert you right when your medical scan finishes or risks are found.',
+              'Allow notifications so MediVault AI can alert you right when your medical scan finishes or risks are found.',
           primaryButtonTitle: 'Allow Notifications',
           primaryButtonIcon: CupertinoIcons.bell,
           secondaryButtonTitle: 'Not Now',
@@ -208,7 +208,7 @@ class NotificationPermissionScreen
           title: 'Notifications Enabled',
           description:
               'You are all set to receive report completion updates and high-risk medicine alerts.',
-          statusBannerText: 'Notification permission is active for MediScan AI.',
+          statusBannerText: 'Notification permission is active for MediVault AI.',
           statusBannerIcon: CupertinoIcons.checkmark_circle_fill,
           statusBannerBgColor: AppColors.successTint,
           primaryButtonTitle: 'Continue to Home',
@@ -238,7 +238,7 @@ class NotificationPermissionScreen
           badgeBgColor: AppColors.errorTint,
           title: 'Permission Disabled in Settings',
           description:
-              'Notifications were permanently denied. Open device Settings to turn on MediScan AI notifications.',
+              'Notifications were permanently denied. Open device Settings to turn on MediVault AI notifications.',
           statusBannerText:
               'Enable Notifications in App Settings, then return to continue.',
           statusBannerIcon: CupertinoIcons.gear,

@@ -112,7 +112,7 @@ class _NotificationPromptBottomSheetState
         CommonText(
           _needsDeviceSettings
               ? 'Notifications are blocked in device Settings. Open Settings to enable alerts, or continue with notifications off.'
-              : 'Allow MediScan AI to notify you when report scans finish or when high-risk medicine warnings are found.',
+              : 'Allow MediVault AI to notify you when report scans finish or when high-risk medicine warnings are found.',
           fontSize: 12.sp,
           color: AppColors.textSecondary,
           textAlign: TextAlign.center,
