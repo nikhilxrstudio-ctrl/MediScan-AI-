@@ -1,16 +1,16 @@
 {
-  "latest_version": "1.0.7",
-  "build_number": 8,
-  "version_tag": "v1.0.7+8",
-  "version_name": "MediVault AI 1.0.7(8)",
-  "apk_url": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediVault-AI-v1.0.7.apk",
-  "apk_size_bytes": 17890260,
-  "sha256": "469752fd04ed5972a3f4ca8849742dd33c2af34ccbcf211bcc713e915e7df79b",
+  "latest_version": "1.0.8",
+  "build_number": 9,
+  "version_tag": "v1.0.8+9",
+  "version_name": "MediVault AI 1.0.8(9)",
+  "apk_url": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediVault-AI-v1.0.8.apk",
+  "apk_size_bytes": 17896940,
+  "sha256": "b9969524c52f21e757663801c7477beab64510ce6793965d32c6ff5ab67f81d6",
   "released_at": "Dec 3, 2026",
   "release_notes": [
-    "Streamlined in-app Check for Updates with clean All up to date state",
-    "Automatic Update Available sheet with live APK download progress & direct Android installer",
-    "Added automatic manifest fallback for instant update discovery right after releases",
-    "Includes daily scan quotas (3 Reports / 5 Medicines) & Cloudflare Worker AI proxy"
+    "Added delete confirmation bottom sheet before removing saved records in Report History",
+    "Streamlined splash screen without spinner using smooth top ambient light-color motion",
+    "Shortened Recent Reports & History risk badge label to 1 Risk with cleaner spacing",
+    "Includes in-app Check for Updates, daily scan quotas & Cloudflare Worker AI proxy"
   ]
 }

@@ -11,7 +11,9 @@ import '../../../common/widgets/common_error_widget.dart';
 import '../../../common/widgets/common_loader.dart';
 import '../../../common/widgets/common_top_backdrop.dart';
 import '../../../core/constants/asset_constants.dart';
+import '../../../data/models/medical_report_model.dart';
 import '../controllers/history_controller.dart';
+import 'widgets/delete_report_bottom_sheet.dart';
 import 'widgets/history_report_tile.dart';
 
 class HistoryScreen extends GetView<HistoryController> {
@@ -64,7 +66,7 @@ class HistoryScreen extends GetView<HistoryController> {
                         child: HistoryReportTile(
                           report: report,
                           onTap: () => controller.openReport(report),
-                          onDelete: () => controller.deleteReport(report.id),
+                          onDelete: () => _confirmAndDeleteReport(report),
                         ),
                       ),
                     ),
@@ -120,5 +122,12 @@ class HistoryScreen extends GetView<HistoryController> {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmAndDeleteReport(MedicalReportModel report) async {
+    final confirmed = await DeleteReportBottomSheet.show(report);
+    if (confirmed == true) {
+      await controller.deleteReport(report.id);
+    }
   }
 }

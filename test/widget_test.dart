@@ -44,6 +44,8 @@ import 'package:mediscan_ai/data/services/document_extraction_service.dart';
 import 'package:mediscan_ai/features/analysis/controllers/analysis_controller.dart';
 import 'package:mediscan_ai/features/analysis/views/widgets/analysis_bottom_action_bar.dart';
 import 'package:mediscan_ai/features/analysis/views/widgets/analysis_medicines_section.dart';
+import 'package:mediscan_ai/features/history/views/widgets/delete_report_bottom_sheet.dart';
+import 'package:mediscan_ai/features/history/views/widgets/history_report_tile.dart';
 import 'package:mediscan_ai/features/home/controllers/home_controller.dart';
 import 'package:mediscan_ai/features/home/views/widgets/home_recent_reports_section.dart';
 import 'package:mediscan_ai/features/notification_permission/controllers/notification_permission_controller.dart';
@@ -55,6 +57,7 @@ import 'package:mediscan_ai/features/settings/views/widgets/app_update_bottom_sh
 import 'package:mediscan_ai/features/settings/views/widgets/settings_daily_usage_card.dart';
 import 'package:mediscan_ai/features/settings/views/widgets/settings_notification_card.dart';
 import 'package:mediscan_ai/features/settings/views/widgets/settings_update_card.dart';
+import 'package:mediscan_ai/features/splash/views/splash_screen.dart';
 import 'package:mediscan_ai/features/upload/controllers/upload_controller.dart';
 import 'package:mediscan_ai/features/upload/views/upload_screen.dart';
 import 'package:mediscan_ai/features/upload/views/widgets/daily_scan_limit_bottom_sheet.dart';
@@ -148,6 +151,7 @@ void main() {
     expect(report.hasRiskAlerts, isTrue);
     expect(report.totalRiskCount, 1);
     expect(report.riskIndicatorLabel, '1 Risk Alert');
+    expect(report.riskBadgeLabel, '1 Risk');
 
     final titledReport = MedicalReportModel(
       id: 'id-2',
@@ -1745,6 +1749,123 @@ void main() {
       expect(find.text('50%'), findsOneWidget);
       expect(find.text('Cancel Download'), findsOneWidget);
       expect(find.text('Open Download Page in Browser'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'DeleteReportBottomSheet confirms record deletion and respects cancel',
+    (WidgetTester tester) async {
+      final report = MedicalReportModel(
+        id: 'report-delete-1',
+        fileName: 'blood_panel.pdf',
+        mimeType: 'application/pdf',
+        createdAt: DateTime(2026, 3, 12, 9, 30),
+        analysis: const AiAnalysisModel(
+          documentType: DocumentType.labReport,
+          reportTitle: 'CBC Blood Panel',
+          documentSummary: 'Routine complete blood count report.',
+        ),
+      );
+
+      var cancelTapped = 0;
+      var deleteTapped = 0;
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: AppConstants.designSize,
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: Scaffold(
+              body: DeleteReportBottomSheet(
+                report: report,
+                onCancel: () => cancelTapped++,
+                onConfirmDelete: () => deleteTapped++,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Delete Saved Report?'), findsOneWidget);
+      expect(find.text(report.displayTitle), findsOneWidget);
+      expect(
+        find.text('${report.documentType.label} • ${report.formattedCreatedAt}'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pump();
+      expect(cancelTapped, 1);
+      expect(deleteTapped, 0);
+
+      await tester.tap(find.text('Delete'));
+      await tester.pump();
+      expect(deleteTapped, 1);
+    },
+  );
+
+  testWidgets(
+    'SplashScreen hides loader and renders centered animated brand content',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: AppConstants.designSize,
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const SplashScreen(),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 1200));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text(AppConstants.appName), findsOneWidget);
+      expect(find.text(AppConstants.appTagline), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'HistoryReportTile shows compact risk chip cleanly beside trailing arrow',
+    (WidgetTester tester) async {
+      final report = MedicalReportModel(
+        id: 'report-risk-tile',
+        fileName: 'rx.pdf',
+        mimeType: 'application/pdf',
+        createdAt: DateTime(2026, 12, 3, 15, 32),
+        analysis: const AiAnalysisModel(
+          documentType: DocumentType.prescription,
+          reportTitle: 'Viral Fever and Cough Treatment',
+          medicines: <MedicineModel>[
+            MedicineModel(
+              name: 'Azithromycin',
+              isHighRisk: true,
+              harmWarning: 'May upset stomach.',
+            ),
+          ],
+        ),
+      );
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: AppConstants.designSize,
+          builder: (_, _) => MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: Scaffold(
+              body: HistoryReportTile(
+                report: report,
+                showSummary: false,
+                onTap: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('1 Risk'), findsOneWidget);
+      expect(find.text('1 Risk Alert'), findsNothing);
     },
   );
 }

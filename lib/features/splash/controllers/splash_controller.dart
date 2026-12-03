@@ -17,7 +17,7 @@ class SplashController extends GetxController {
   }
 
   Future<void> _navigateNext() async {
-    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    await Future<void>.delayed(const Duration(milliseconds: 1600));
     if (isClosed) return;
 
     final storage = _storageService ??

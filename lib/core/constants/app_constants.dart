@@ -46,8 +46,8 @@ abstract final class AppConstants {
       'https://raw.githubusercontent.com/nikhilxrstudio-ctrl/MediScan-AI-/main/docs/version.json';
   static const String fallbackWebsiteDownloadUrl =
       'https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#download';
-  static const String defaultVersionName = '1.0.7';
-  static const int defaultBuildNumber = 8;
+  static const String defaultVersionName = '1.0.8';
+  static const int defaultBuildNumber = 9;
 
   /// Preference keys.
   static const String reportLanguageKey = 'mediscan_report_language';

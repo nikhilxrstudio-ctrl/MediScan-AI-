@@ -55,6 +55,9 @@ class MedicalReportModel {
   String get riskIndicatorLabel =>
       totalRiskCount == 1 ? '1 Risk Alert' : '$totalRiskCount Risk Alerts';
 
+  String get riskBadgeLabel =>
+      totalRiskCount == 1 ? '1 Risk' : '$totalRiskCount Risks';
+
   /// Meaningful report title prioritizing AI title, then extracted clinical
   /// content (medicines, test results, findings, facility), then user filename.
   String get displayTitle {

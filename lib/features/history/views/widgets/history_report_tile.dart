@@ -67,7 +67,7 @@ class HistoryReportTile extends StatelessWidget {
                     ),
                     if (hasRisk) ...<Widget>[
                       SizedBox(width: 8.w),
-                      _RiskBadge(label: report.riskIndicatorLabel),
+                      _RiskBadge(label: report.riskBadgeLabel),
                     ],
                   ],
                 ),
@@ -90,7 +90,8 @@ class HistoryReportTile extends StatelessWidget {
               ],
             ),
           ),
-          if (onDelete != null)
+          if (onDelete != null) ...<Widget>[
+            SizedBox(width: 4.w),
             IconButton(
               onPressed: onDelete,
               icon: CommonSvgIcon(
@@ -99,13 +100,15 @@ class HistoryReportTile extends StatelessWidget {
                 color: AppColors.error,
               ),
               tooltip: 'Delete report',
-            )
-          else
+            ),
+          ] else ...<Widget>[
+            SizedBox(width: 8.w),
             Icon(
               CupertinoIcons.chevron_right,
               size: 18.sp,
               color: AppColors.textSecondary,
             ),
+          ],
         ],
       ),
     );

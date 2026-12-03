@@ -6,6 +6,17 @@ The format follows Semantic Versioning (`MAJOR.MINOR.PATCH+BUILD`), matching `pu
 
 ---
 
+## [1.0.8+9] — 2026-12-03
+
+**Tag:** `v1.0.8+9` | **Android APK:** [`MediVault-AI-v1.0.8.apk`](docs/downloads/MediVault-AI-v1.0.8.apk) (`17.9 MB`, `arm64-v8a`)
+
+### Added & Improved
+- **Delete Confirmation Sheet (`DeleteReportBottomSheet`):** Added an in-app bottom sheet confirmation dialog when tapping the delete icon on saved reports in Report History so records are only deleted after explicit confirmation.
+- **Smooth Ambient Splash Animation:** Removed the splash loading spinner, kept brand content centered, and introduced a fast (`1.6s`) smooth top-edge ambient light-color motion and staggered brand reveal.
+- **Compact Recent Reports Risk Chip (`HistoryReportTile`):** Shortened the report tile badge label to `1 Risk` / `N Risks` (`riskBadgeLabel`) and added clean spacing from the trailing chevron arrow so titles have more breathing room.
+
+---
+
 ## [1.0.7+8] — 2026-12-03
 
 **Tag:** `v1.0.7+8` | **Android APK:** [`MediVault-AI-v1.0.7.apk`](docs/downloads/MediVault-AI-v1.0.7.apk) (`17.9 MB`, `arm64-v8a`)
