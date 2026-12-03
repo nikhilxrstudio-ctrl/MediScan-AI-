@@ -6,6 +6,15 @@ The format follows Semantic Versioning (`MAJOR.MINOR.PATCH+BUILD`), matching `pu
 
 ---
 
+## [1.0.3+4] — 2026-12-03
+
+**Tag:** `v1.0.3+4` | **Android APK:** [`MediScan-AI-v1.0.3.apk`](docs/downloads/MediScan-AI-v1.0.3.apk) (`17.8 MB`, `arm64-v8a`)
+
+### Changed
+- **Encrypted Keystore Sync & Streamlined UX:** Persists the app's configured Gemini API key inside `FlutterSecureStorage` on startup (`StorageService.syncAndLoadGeminiApiKey`) and removes manual key prompts from Settings and Upload so users can scan reports and medicines directly.
+
+---
+
 ## [1.0.2+3] — 2026-12-03
 
 **Tag:** `v1.0.2+3` | **Android APK:** [`MediScan-AI-v1.0.2.apk`](docs/downloads/MediScan-AI-v1.0.2.apk) (`18.1 MB`, `arm64-v8a`)

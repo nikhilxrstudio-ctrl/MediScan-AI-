@@ -8,7 +8,7 @@
   <p>
     <a href="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/"><strong>Live Showcase Website</strong></a>
     &nbsp;&bull;&nbsp;
-    <a href="docs/downloads/MediScan-AI-v1.0.2.apk"><strong>Download Android APK (v1.0.2+3 &bull; 18.1 MB)</strong></a>
+    <a href="docs/downloads/MediScan-AI-v1.0.3.apk"><strong>Download Android APK (v1.0.3+4 &bull; 17.8 MB)</strong></a>
     &nbsp;&bull;&nbsp;
     <a href="CHANGELOG.md"><strong>Changelog</strong></a>
   </p>
@@ -91,15 +91,15 @@
 
 ---
 
-## Download & Release (`v1.0.2+3`)
+## Download & Release (`v1.0.3+4`)
 
 Download the compact, R8-optimized Android release APK (`arm64-v8a`):
 
 | Release Tag | Version | File | Size | SHA-256 |
 | :---: | :---: | --- | :---: | --- |
-| `v1.0.2+3` | `1.0.2+3` | [MediScan-AI-v1.0.2.apk](docs/downloads/MediScan-AI-v1.0.2.apk) | `18.1 MB` | `6905445b63185ad0418b4d23c7458afed11a1cf9db87f0380c9f1a65e2d3bd7d` |
+| `v1.0.3+4` | `1.0.3+4` | [MediScan-AI-v1.0.3.apk](docs/downloads/MediScan-AI-v1.0.3.apk) | `17.8 MB` | `dd63ebf25052005c28ec8723a05e4409029a7895ebcf19f5731f464aeed45fe4` |
 
-- **Website Direct Download:** `https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediScan-AI-v1.0.2.apk`
+- **Website Direct Download:** `https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediScan-AI-v1.0.3.apk`
 - **Release Notes:** See [CHANGELOG.md](CHANGELOG.md) or the **Changelog** section on the showcase website.
 - **Note:** On app launch, the configured Gemini API key is persisted in encrypted on-device storage (`FlutterSecureStorage`) without requiring any manual API key entry in Settings. Build from source with `--dart-define=GEMINI_API_KEY=...` or gitignored `lib/core/config/ai_secrets.dart` to supply your own key cleanly.
 
@@ -215,15 +215,15 @@ fvm flutter run --dart-define-from-file=.env.json
 
 ### 4. Versioning, Release Tagging & Small APK Build
 
-MediScan AI tracks app versions in `pubspec.yaml` using `MAJOR.MINOR.PATCH+BUILD` (starting at `1.0.0+1`, currently `1.0.2+3`) paired with Git tags (e.g., `v1.0.2+3`) and [CHANGELOG.md](CHANGELOG.md):
+MediScan AI tracks app versions in `pubspec.yaml` using `MAJOR.MINOR.PATCH+BUILD` (starting at `1.0.0+1`, currently `1.0.3+4`) paired with Git tags (e.g., `v1.0.3+4`) and [CHANGELOG.md](CHANGELOG.md):
 
 ```bash
 # Build compact arm64-v8a release APK (R8 shrunk, obfuscated, compressed native libs)
 fvm flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/debug_symbols --dart-define=GEMINI_API_KEY=
 
 # Tag and push a release
-git tag -a v1.0.2+3 -m "Release v1.0.2+3"
-git push origin v1.0.2+3
+git tag -a v1.0.3+4 -m "Release v1.0.3+4"
+git push origin v1.0.3+4
 ```
 
 ---
