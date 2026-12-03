@@ -989,13 +989,85 @@ void main() {
     },
   );
 
-  test('AiConfig resolves secure storage key cleanly with fallback', () {
+  test('AiConfig resolves secure storage key and proxy URL cleanly', () {
     expect(
       AiConfig.resolveApiKey('  AIzaSecureStoredKey1234567890  '),
       'AIzaSecureStoredKey1234567890',
     );
     expect(AiConfig.resolveApiKey('   '), AiConfig.apiKey.trim());
+    expect(
+      AiConfig.normalizeProxyUrl(' https://medivault-ai-proxy.example.workers.dev/ '),
+      'https://medivault-ai-proxy.example.workers.dev',
+    );
+    expect(AiConfig.normalizeProxyUrl('   '), '');
   });
+
+  test(
+    'AiService routes requests through Cloudflare proxy URL without x-goog-api-key header',
+    () async {
+      final tempDir = await Directory.systemTemp.createTemp('mediscan_proxy_');
+      try {
+        final canvas = img.Image(width: 8, height: 8);
+        img.fill(canvas, color: img.ColorRgb8(245, 240, 255));
+        final sampleImage = File('${tempDir.path}/rx.png')
+          ..writeAsBytesSync(img.encodePng(canvas));
+
+        Uri? capturedUri;
+        Map<String, dynamic>? capturedHeaders;
+
+        final dio = Dio();
+        dio.interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (options, handler) {
+              capturedUri = options.uri;
+              capturedHeaders = Map<String, dynamic>.from(options.headers);
+              handler.resolve(
+                Response<dynamic>(
+                  requestOptions: options,
+                  statusCode: 200,
+                  data: <String, dynamic>{
+                    'candidates': <Map<String, dynamic>>[
+                      <String, dynamic>{
+                        'finishReason': 'STOP',
+                        'content': <String, dynamic>{
+                          'parts': <Map<String, dynamic>>[
+                            <String, dynamic>{
+                              'text':
+                                  '{"document_type":"prescription","report_title":"Proxy Test","document_summary":"Verified through proxy"}',
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                ),
+              );
+            },
+          ),
+        );
+
+        final aiService = AiService(
+          apiClient: ApiClient(dio: dio),
+          proxyBaseUrl: 'https://medivault-ai-proxy.example.workers.dev/',
+        );
+
+        final analysis = await aiService.analyzeDocument(
+          filePath: sampleImage.path,
+          mimeType: 'image/png',
+          apiKey: '',
+        );
+
+        expect(
+          capturedUri.toString(),
+          'https://medivault-ai-proxy.example.workers.dev/v1beta/models/${AiConfig.modelName}:generateContent',
+        );
+        expect(capturedHeaders?.containsKey('x-goog-api-key'), isFalse);
+        expect(analysis.reportTitle, 'Proxy Test');
+      } finally {
+        await tempDir.delete(recursive: true);
+      }
+    },
+  );
 
   testWidgets(
     'StorageService persists configured API key in FlutterSecureStorage and uses it without UI prompts',

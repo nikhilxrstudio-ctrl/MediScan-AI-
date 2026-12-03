@@ -57,10 +57,13 @@ class MedicalReportRepository {
     await _storageService?.setReportLanguage(language);
   }
 
-  String _resolveApiKey() =>
-      AiConfig.resolveApiKey(_storageService?.getGeminiApiKey());
+  String? _resolveApiKey() {
+    if (AiConfig.usesProxy) return null;
+    return AiConfig.resolveApiKey(_storageService?.getGeminiApiKey());
+  }
 
-  bool hasConfiguredGeminiApiKey() => _resolveApiKey().isNotEmpty;
+  bool hasConfiguredGeminiApiKey() =>
+      AiConfig.usesProxy || (_resolveApiKey()?.isNotEmpty ?? false);
 
   /// Pre-AI duplicate check extracting recipe text & document region locally
   /// (plus exact file SHA-256) before calling Gemini AI.

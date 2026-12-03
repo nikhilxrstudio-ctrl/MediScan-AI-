@@ -1,13 +1,13 @@
 import 'ai_secrets.dart';
 
-/// Centralized Gemini AI configuration for direct client integration.
+/// Centralized Gemini AI configuration supporting both the secure server-side
+/// Cloudflare Worker proxy (`AI_PROXY_URL`) and local development keys.
 ///
-/// SECURITY WARNING:
-/// Embedding or bundling a Gemini API key in a Flutter application binary is
-/// ONLY acceptable for initial local development and prototyping. Any key stored
-/// in client code or `--dart-define` can be extracted from the compiled app
-/// binary. Before any production release, move Gemini API calls behind a
-/// secure server-side backend proxy.
+/// SECURITY NOTE:
+/// For any public build or APK release, ALWAYS deploy the backend proxy in
+/// `backend/cloudflare-worker/` so `GEMINI_API_KEY` stays server-side inside
+/// `.dev.vars` / Cloudflare Encrypted Secrets, and pass `--dart-define=AI_PROXY_URL=...`
+/// with `--dart-define=GEMINI_API_KEY=` (empty).
 abstract final class AiConfig {
   static const String providerName = 'Google Gemini';
 
@@ -18,19 +18,40 @@ abstract final class AiConfig {
     defaultValue: 'gemini-3.5-flash-lite',
   );
 
-  /// Uses `--dart-define=GEMINI_API_KEY=...` when provided, otherwise falls back
-  /// to the gitignored `AiSecrets.geminiApiKey` for local IDE runs.
+  /// Optional Cloudflare Worker / backend proxy URL configured via
+  /// `--dart-define=AI_PROXY_URL=https://medivault-ai-proxy.<subdomain>.workers.dev`.
+  /// When set, the app sends zero API keys from the mobile device.
+  static const String proxyBaseUrl = String.fromEnvironment(
+    'AI_PROXY_URL',
+    defaultValue: '',
+  );
+
+  /// Uses `--dart-define=GEMINI_API_KEY=...` for local development when provided,
+  /// otherwise falls back to gitignored `AiSecrets.geminiApiKey`.
   ///
-  /// Never commit `ai_secrets.dart` to version control and never log this key.
+  /// Keep `ai_secrets.dart` empty or use `--dart-define=GEMINI_API_KEY=` for
+  /// any public APK build.
   static const String apiKey = String.fromEnvironment(
     'GEMINI_API_KEY',
     defaultValue: AiSecrets.geminiApiKey,
   );
 
-  static bool get isConfigured => apiKey.trim().isNotEmpty;
+  static String normalizeProxyUrl(String? rawUrl) {
+    final trimmed = (rawUrl ?? '').trim();
+    if (trimmed.isEmpty) return '';
+    return trimmed.endsWith('/')
+        ? trimmed.substring(0, trimmed.length - 1)
+        : trimmed;
+  }
 
-  /// Resolves the active Gemini API key, preferring the key persisted inside
-  /// encrypted [FlutterSecureStorage] before falling back to compile-time config.
+  static String get normalizedProxyUrl => normalizeProxyUrl(proxyBaseUrl);
+
+  static bool get usesProxy => normalizedProxyUrl.isNotEmpty;
+
+  static bool get isConfigured => usesProxy || apiKey.trim().isNotEmpty;
+
+  /// Resolves the active Gemini API key when direct calls are used (returns empty
+  /// when running through the backend proxy).
   static String resolveApiKey(String? storedApiKey) {
     final stored = storedApiKey?.trim() ?? '';
     if (stored.isNotEmpty) {

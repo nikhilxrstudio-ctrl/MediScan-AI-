@@ -1,0 +1,14 @@
+{
+  "name": "medivault-ai-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Server-side Gemini API proxy for MediVault AI so mobile APKs contain zero API keys.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "secret": "wrangler secret put GEMINI_API_KEY"
+  },
+  "devDependencies": {
+    "wrangler": "^3.90.0"
+  }
+}

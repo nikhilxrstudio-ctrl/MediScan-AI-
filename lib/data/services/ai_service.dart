@@ -13,11 +13,17 @@ import '../../core/network/api_exceptions.dart';
 import '../../core/utils/file_utils.dart';
 import '../models/ai_analysis_model.dart';
 
-/// Direct Google Gemini REST client for multimodal medical document analysis.
+/// Multimodal Gemini client routing requests through a secure backend proxy
+/// when `AI_PROXY_URL` is configured, or directly for local development.
 class AiService {
-  AiService({required ApiClient apiClient}) : _apiClient = apiClient;
+  AiService({
+    required ApiClient apiClient,
+    String? proxyBaseUrl,
+  }) : _apiClient = apiClient,
+       _proxyBaseUrlOverride = proxyBaseUrl;
 
   final ApiClient _apiClient;
+  final String? _proxyBaseUrlOverride;
 
   static const Set<String> _blockedFinishReasons = <String>{
     'SAFETY',
@@ -37,7 +43,7 @@ class AiService {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
   }) async {
-    final effectiveApiKey = _requireApiKey(apiKey);
+    final effectiveApiKey = _requireCredentialsIfDirect(apiKey);
 
     if (!FileUtils.isSupportedExtension(filePath)) {
       throw const UnsupportedFileException();
@@ -74,7 +80,7 @@ class AiService {
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
   }) async {
-    final effectiveApiKey = _requireApiKey(apiKey);
+    final effectiveApiKey = _requireCredentialsIfDirect(apiKey);
 
     if (images.length < AppConstants.minMedicineSideImages) {
       throw const BadRequestException(
@@ -119,7 +125,13 @@ class AiService {
     );
   }
 
-  String _requireApiKey(String? apiKey) {
+  String get _effectiveProxyUrl =>
+      AiConfig.normalizeProxyUrl(_proxyBaseUrlOverride ?? AiConfig.proxyBaseUrl);
+
+  String? _requireCredentialsIfDirect(String? apiKey) {
+    if (_effectiveProxyUrl.isNotEmpty) {
+      return null;
+    }
     final effectiveApiKey = AiConfig.resolveApiKey(apiKey);
     if (effectiveApiKey.isEmpty) {
       throw const ConfigurationException();
@@ -129,7 +141,7 @@ class AiService {
 
   Future<AiAnalysisModel> _requestStructuredAnalysis({
     required List<Map<String, dynamic>> parts,
-    required String apiKey,
+    required String? apiKey,
     ProgressCallback? onSendProgress,
     CancelToken? cancelToken,
   }) async {
@@ -146,12 +158,18 @@ class AiService {
       },
     };
 
+    final generatePath = ApiConstants.generateContentPath(AiConfig.modelName);
+    final proxyUrl = _effectiveProxyUrl;
+    final useProxy = proxyUrl.isNotEmpty;
+
     final response = await _apiClient.post(
-      ApiConstants.generateContentPath(AiConfig.modelName),
+      useProxy ? '$proxyUrl$generatePath' : generatePath,
       data: requestBody,
-      headers: <String, dynamic>{
-        'x-goog-api-key': apiKey,
-      },
+      headers: useProxy
+          ? null
+          : <String, dynamic>{
+              'x-goog-api-key': apiKey!,
+            },
       onSendProgress: onSendProgress,
       cancelToken: cancelToken,
     );

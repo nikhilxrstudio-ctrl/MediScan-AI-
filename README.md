@@ -8,7 +8,7 @@
   <p>
     <a href="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/"><strong>Live Showcase Website</strong></a>
     &nbsp;&bull;&nbsp;
-    <a href="docs/downloads/MediScan-AI-v1.0.3.apk"><strong>Download Android APK (v1.0.3+4 &bull; 17.8 MB)</strong></a>
+    <a href="backend/cloudflare-worker/README.md"><strong>Backend Proxy Setup (Cloudflare Worker)</strong></a>
     &nbsp;&bull;&nbsp;
     <a href="CHANGELOG.md"><strong>Changelog</strong></a>
   </p>
@@ -93,15 +93,7 @@
 
 ## Download & Release (`v1.0.3+4`)
 
-Download the compact, R8-optimized Android release APK (`arm64-v8a`):
-
-| Release Tag | Version | File | Size | SHA-256 |
-| :---: | :---: | --- | :---: | --- |
-| `v1.0.3+4` | `1.0.3+4` | [MediScan-AI-v1.0.3.apk](docs/downloads/MediScan-AI-v1.0.3.apk) | `17.8 MB` | `dd63ebf25052005c28ec8723a05e4409029a7895ebcf19f5731f464aeed45fe4` |
-
-- **Website Direct Download:** `https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediScan-AI-v1.0.3.apk`
-- **Release Notes:** See [CHANGELOG.md](CHANGELOG.md) or the **Changelog** section on the showcase website.
-- **Note:** On app launch, the configured Gemini API key is persisted in encrypted on-device storage (`FlutterSecureStorage`) without requiring any manual API key entry in Settings. Build from source with `--dart-define=GEMINI_API_KEY=...` or gitignored `lib/core/config/ai_secrets.dart` to supply your own key cleanly.
+The previous public APK was removed so no API key is ever bundled inside GitHub binaries. Once the Cloudflare Worker proxy in [`backend/cloudflare-worker/`](backend/cloudflare-worker/README.md) is deployed, build the key-free APK with `--dart-define=AI_PROXY_URL=...`!
 
 ---
 
@@ -185,51 +177,30 @@ fvm flutter analyze
 fvm flutter test
 ```
 
-### 3. Configure Gemini API Key & Launch
+### 3. Configure Gemini Backend Proxy (Recommended) & Launch
 
-At this development stage, the app calls the Google Gemini REST API (`POST /v1beta/models/gemini-3.5-flash-lite:generateContent` with `x-goog-api-key`) directly via `lib/core/config/ai_config.dart`.
-
-**Option A — Local Secrets File (Recommended for IDE Runs)**
-
-Copy `lib/core/config/ai_secrets.example.dart` to `lib/core/config/ai_secrets.dart` (already gitignored) and set `geminiApiKey`:
+For any shared or public APK, keep `GEMINI_API_KEY` on the server using the **Cloudflare Worker** in [`backend/cloudflare-worker/`](backend/cloudflare-worker/README.md) (stores your key in `.dev.vars` locally and Cloudflare Encrypted Secrets in production):
 
 ```bash
-cp lib/core/config/ai_secrets.example.dart lib/core/config/ai_secrets.dart
-# Edit lib/core/config/ai_secrets.dart with your Gemini API key
-fvm flutter run
+# Run or build mobile app with ZERO API keys embedded:
+fvm flutter run --dart-define=GEMINI_API_KEY= --dart-define=AI_PROXY_URL=https://medivault-ai-proxy.<your-subdomain>.workers.dev
 ```
 
-**Option B — `--dart-define`**
-
-```bash
-fvm flutter run --dart-define=GEMINI_API_KEY=your_gemini_api_key
-```
-
-**Option C — `--dart-define-from-file`**
-
-Create a gitignored `.env.json` file (`{ "GEMINI_API_KEY": "your_gemini_api_key" }`) and run:
-
-```bash
-fvm flutter run --dart-define-from-file=.env.json
-```
+For quick local-only IDE testing without the Worker, set a key inside gitignored `lib/core/config/ai_secrets.dart` (`cp lib/core/config/ai_secrets.example.dart lib/core/config/ai_secrets.dart`) or pass `--dart-define=GEMINI_API_KEY=your_gemini_api_key`.
 
 ### 4. Versioning, Release Tagging & Small APK Build
 
 MediVault AI tracks app versions in `pubspec.yaml` using `MAJOR.MINOR.PATCH+BUILD` (starting at `1.0.0+1`, currently `1.0.3+4`) paired with Git tags (e.g., `v1.0.3+4`) and [CHANGELOG.md](CHANGELOG.md):
 
 ```bash
-# Build compact arm64-v8a release APK (R8 shrunk, obfuscated, compressed native libs)
-fvm flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/debug_symbols --dart-define=GEMINI_API_KEY=
-
-# Tag and push a release
-git tag -a v1.0.3+4 -m "Release v1.0.3+4"
-git push origin v1.0.3+4
+# Build compact arm64-v8a release APK pointing to your Cloudflare Worker proxy (ZERO secrets inside APK)
+fvm flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/debug_symbols --dart-define=GEMINI_API_KEY= --dart-define=AI_PROXY_URL=https://medivault-ai-proxy.<your-subdomain>.workers.dev
 ```
 
 ---
 
 ## Security & Privacy Notes
 
-- **API Key Protection**: Any API key bundled into a client app (via Dart source or `--dart-define`) can be extracted from compiled binaries. Direct Gemini integration is for local development/prototyping only and should be moved behind a backend proxy before production release.
-- **Gitignored Secrets**: `.env`, `.env.*`, `.env.json`, `*.secrets.dart`, and signing files are excluded in `.gitignore`.
+- **Zero Client Keys in Production**: Google Secret Scanning automatically revokes API keys committed inside source code OR compiled `.apk` binaries on GitHub. Always use `backend/cloudflare-worker/` + `AI_PROXY_URL` so `GEMINI_API_KEY` stays strictly server-side inside `.dev.vars` / Cloudflare Secrets.
+- **Gitignored Secrets**: `.env`, `.env.*`, `.env.json`, `.dev.vars`, `*.secrets.dart`, `lib/core/config/ai_secrets.dart`, and signing files are excluded in `.gitignore`.
 - **No Sensitive Logging**: `ApiClient` and `PrettyDioLogger` never log `x-goog-api-key` headers or medical document payloads.

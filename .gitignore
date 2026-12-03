@@ -50,14 +50,21 @@ app.*.map.json
 # Environment & Secret Files
 .env
 .env.*
-.env.json
 !.env.example
+.env.json
+.dev.vars
+!.dev.vars.example
 *.secrets.dart
 lib/core/config/ai_secrets.dart
 *.key
 *.db
 *.sqlite
 *.sqlite3
+
+# Cloudflare Worker / Node build & local state
+backend/cloudflare-worker/.wrangler/
+backend/cloudflare-worker/node_modules/
+backend/cloudflare-worker/.dev.vars
 *.pem
 *.p12
 *.jks

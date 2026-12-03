@@ -1,0 +1,5 @@
+# Local development secret (used by `npx wrangler dev`).
+# Copy this file to `.dev.vars` (gitignored) and put your new Gemini API key below.
+# For production deployment, run `npx wrangler secret put GEMINI_API_KEY`
+# or add GEMINI_API_KEY as an Encrypted Secret in Cloudflare Dashboard.
+GEMINI_API_KEY=your_new_gemini_api_key_here

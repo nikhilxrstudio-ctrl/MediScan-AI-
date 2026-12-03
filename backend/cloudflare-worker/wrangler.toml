@@ -1,0 +1,6 @@
+name = "medivault-ai-proxy"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_MODEL = "gemini-3.5-flash-lite"
