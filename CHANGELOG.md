@@ -6,6 +6,18 @@ The format follows Semantic Versioning (`MAJOR.MINOR.PATCH+BUILD`), matching `pu
 
 ---
 
+## [1.0.9+10] — 2026-12-03
+
+**Tag:** `v1.0.9+10` | **Android APK:** [`MediVault-AI-v1.0.9.apk`](docs/downloads/MediVault-AI-v1.0.9.apk) (`26.9 MB`, `arm64-v8a`)
+
+### Added & Improved
+- **In-App Stripe Subscriptions (`StripeCheckoutSheet`, `PaywallScreen`):** Added custom card checkout & restore flow for **MediVault Plus** (`₹99/mo` / `₹999/yr`) and **MediVault Premium** (`₹199/mo` / `₹1,999/yr`), enforcing Yearly-only upgrades with zero downgrades when a plan is active.
+- **Tier-Based Daily Scan Credits (`DailyUsageQuota`, `StorageService`):** Instantly upgrades daily scan limits when subscribed—**Plus** (`15` Medical Reports & `25` Medicine Packs per day) and **Premium** (`Unlimited` daily scans)—and reverts immediately on cancellation.
+- **Dedicated Current Plan Screen (`ActivePlanScreen`):** Prefetches live Stripe period dates on app launch, shows Start & End dates, billing progress, account billing info, upgrade entry, and one-tap Stripe subscription cancellation.
+- **Keyboard-Safe Checkout Sheet & Typography Polish:** Fixed bottom sheet height/keyboard scrolling behavior and aligned clean, compact typography across Home, Settings, and Current Plan.
+
+---
+
 ## [1.0.8+9] — 2026-12-03
 
 **Tag:** `v1.0.8+9` | **Android APK:** [`MediVault-AI-v1.0.8.apk`](docs/downloads/MediVault-AI-v1.0.8.apk) (`17.9 MB`, `arm64-v8a`)

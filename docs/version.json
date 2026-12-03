@@ -1,16 +1,16 @@
 {
-  "latest_version": "1.0.8",
-  "build_number": 9,
-  "version_tag": "v1.0.8+9",
-  "version_name": "MediVault AI 1.0.8(9)",
-  "apk_url": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediVault-AI-v1.0.8.apk",
-  "apk_size_bytes": 17896940,
-  "sha256": "b9969524c52f21e757663801c7477beab64510ce6793965d32c6ff5ab67f81d6",
+  "latest_version": "1.0.9",
+  "build_number": 10,
+  "version_tag": "v1.0.9+10",
+  "version_name": "MediVault AI 1.0.9(10)",
+  "apk_url": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediVault-AI-v1.0.9.apk",
+  "apk_size_bytes": 26937573,
+  "sha256": "2a6598254b82f77a24b132b418dd7d93a7060e3c7feb9e6f95f393383b66d0e7",
   "released_at": "Dec 3, 2026",
   "release_notes": [
-    "Added delete confirmation bottom sheet before removing saved records in Report History",
-    "Streamlined splash screen without spinner using smooth top ambient light-color motion",
-    "Shortened Recent Reports & History risk badge label to 1 Risk with cleaner spacing",
-    "Includes in-app Check for Updates, daily scan quotas & Cloudflare Worker AI proxy"
+    "Added Stripe in-app card subscriptions (MediVault Plus & Premium) with Yearly-only upgrades and no downgrades",
+    "Added dedicated Current Plan screen with live Stripe Start/End dates, billing progress, and one-tap Cancel Plan",
+    "Unlocked higher daily scan quotas for Plus (15 reports / 25 medicine packs) and Unlimited scans for Premium",
+    "Fixed keyboard-safe checkout sheets and refined compact typography across Home, Settings, and Current Plan"
   ]
 }

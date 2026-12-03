@@ -83,10 +83,10 @@
           "name": "MediVault AI",
           "applicationCategory": "MedicalApplication",
           "operatingSystem": "Android 6.0+",
-          "softwareVersion": "1.0.8",
+          "softwareVersion": "1.0.9",
           "url": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/",
-          "downloadUrl": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediVault-AI-v1.0.8.apk",
-          "fileSize": "17.9MB",
+          "downloadUrl": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediVault-AI-v1.0.9.apk",
+          "fileSize": "26.9MB",
           "description": "AI-powered prescription scanner, multi-side medicine packaging analyzer, lab report reader, offline SQLite medical records organizer, and checkup calendar reminder assistant supporting 10 languages.",
           "screenshot": [
             "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/assets/screenshots/individual/01_home.webp",
@@ -2058,9 +2058,9 @@
         <div class="hero-actions">
           <a
             class="btn btn-primary btn-download js-apk-download"
-            href="downloads/MediVault-AI-v1.0.8.apk"
-            download="MediVault-AI-v1.0.8.apk"
-            data-default-label="Download APK (17.9 MB)"
+            href="downloads/MediVault-AI-v1.0.9.apk"
+            download="MediVault-AI-v1.0.9.apk"
+            data-default-label="Download APK (26.9 MB)"
           >
             <span class="btn-progress-fill" aria-hidden="true"></span>
             <span class="btn-download-content">
@@ -2069,7 +2069,7 @@
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
-              <span class="btn-download-label">Download APK (17.9 MB)</span>
+              <span class="btn-download-label">Download APK (26.9 MB)</span>
             </span>
           </a>
           <a class="btn btn-secondary" href="#screenshots">Explore App Screens</a>
@@ -2604,7 +2604,7 @@
             <div class="download-top">
               <img src="assets/app_logo_rounded.png" alt="MediVault AI Android app icon" width="54" height="54" loading="lazy" decoding="async" />
               <div>
-                <span class="release-tag-pill">Tag: v1.0.8+9 &bull; Latest Release</span>
+                <span class="release-tag-pill">Tag: v1.0.9+10 &bull; Latest Release</span>
                 <h3>MediVault AI Android APK</h3>
               </div>
             </div>
@@ -2616,11 +2616,11 @@
             <div class="apk-meta-grid">
               <div class="apk-meta-item">
                 <span class="apk-meta-label">Version</span>
-                <span class="apk-meta-value">1.0.8+9</span>
+                <span class="apk-meta-value">1.0.9+10</span>
               </div>
               <div class="apk-meta-item">
                 <span class="apk-meta-label">APK Size</span>
-                <span class="apk-meta-value">17.9 MB</span>
+                <span class="apk-meta-value">26.9 MB</span>
               </div>
               <div class="apk-meta-item">
                 <span class="apk-meta-label">Architecture</span>
@@ -2635,9 +2635,9 @@
             <div class="download-actions">
               <a
                 class="btn btn-primary btn-download js-apk-download"
-                href="downloads/MediVault-AI-v1.0.8.apk"
-                download="MediVault-AI-v1.0.8.apk"
-                data-default-label="Download MediVault-AI-v1.0.8.apk"
+                href="downloads/MediVault-AI-v1.0.9.apk"
+                download="MediVault-AI-v1.0.9.apk"
+                data-default-label="Download MediVault-AI-v1.0.9.apk"
               >
                 <span class="btn-progress-fill" aria-hidden="true"></span>
                 <span class="btn-download-content">
@@ -2646,7 +2646,7 @@
                     <polyline points="7 10 12 15 17 10" />
                     <line x1="12" y1="15" x2="12" y2="3" />
                   </svg>
-                  <span class="btn-download-label">Download MediVault-AI-v1.0.8.apk</span>
+                  <span class="btn-download-label">Download MediVault-AI-v1.0.9.apk</span>
                 </span>
               </a>
               <p class="download-note">
@@ -2659,12 +2659,15 @@
             <div class="changelog-header">
               <div class="changelog-version">
                 <h3>Changelog</h3>
-                <span class="release-tag-pill">v1.0.8+9</span>
+                <span class="release-tag-pill">v1.0.9+10</span>
               </div>
               <span class="changelog-date">December 3, 2026</span>
             </div>
 
             <ul class="changelog-list">
+              <li>
+                <span><strong>v1.0.9+10 &mdash; Stripe Subscriptions, Plan Quotas &amp; Current Plan Manager:</strong> Added in-app Stripe card checkout &amp; restore for MediVault Plus (15 report / 25 medicine daily scans) and Premium (unlimited scans), Yearly-only upgrades, a dedicated Current Plan screen with live Stripe dates and one-tap Cancel Plan, keyboard-safe checkout sheets, and refined compact Home &amp; Settings typography.</span>
+              </li>
               <li>
                 <span><strong>v1.0.8+9 &mdash; Delete Confirmation Sheet, Smooth Splash &amp; Compact Risk Chip:</strong> Added a delete confirmation bottom sheet before removing saved history records, replaced the splash loader with a smooth top ambient light-color entrance animation, and refined Recent Reports risk chips (`1 Risk`) with cleaner spacing.</span>
               </li>
@@ -3062,7 +3065,7 @@
       async function handleApkDownload(event) {
         const anchor = event.currentTarget;
         const url = anchor.getAttribute('href');
-        const filename = anchor.getAttribute('download') || 'MediVault-AI-v1.0.8.apk';
+        const filename = anchor.getAttribute('download') || 'MediVault-AI-v1.0.9.apk';
 
         if (!window.fetch || !window.ReadableStream || window.location.protocol === 'file:') {
           return;
