@@ -3,12 +3,172 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MediVault AI — AI Prescription &amp; Medical Report Analyzer</title>
+  <title>MediVault AI – AI Prescription Scanner &amp; Medical Records</title>
   <meta
     name="description"
-    content="MediVault AI turns medical prescriptions and lab reports into clear, structured insights with multi-language translations, body-risk alerts, checkup calendar reminders, clinic call actions, and offline history."
+    content="Scan prescriptions with AI, organize medical records, inspect medicine packaging, and manage checkup reminders with MediVault AI across 10 languages."
   />
+  <meta
+    name="robots"
+    content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+  />
+  <meta name="theme-color" content="#8B5CF6" />
+  <link rel="canonical" href="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="assets/app_logo_rounded.png" />
+  <link rel="apple-touch-icon" href="assets/app_logo_rounded.png" />
+
+  <link rel="preload" href="assets/fonts/Poppins-Regular.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="assets/fonts/Poppins-SemiBold.ttf" as="font" type="font/ttf" crossorigin />
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MediVault AI" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/" />
+  <meta property="og:title" content="MediVault AI – AI Prescription Scanner &amp; Medical Records" />
+  <meta
+    property="og:description"
+    content="Scan prescriptions with AI, organize medical records, review medicine info &amp; safety alerts, and save follow-up checkup reminders in 10 languages."
+  />
+  <meta property="og:image" content="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/assets/og-banner.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="MediVault AI app showcase showing AI prescription scan, medical analysis, and multilingual alerts" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MediVault AI – AI Prescription Scanner &amp; Medical Records" />
+  <meta
+    name="twitter:description"
+    content="Scan prescriptions with AI, organize medical records offline, inspect medicine packaging, and save checkup reminders with MediVault AI."
+  />
+  <meta name="twitter:image" content="https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/assets/og-banner.jpg" />
+  <meta name="twitter:image:alt" content="MediVault AI – AI Prescription Scanner &amp; Medical Records" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#organization",
+          "name": "MediVault AI",
+          "url": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/assets/app_logo_rounded.png",
+            "width": 512,
+            "height": 512
+          },
+          "sameAs": [
+            "https://github.com/nikhilxrstudio-ctrl/MediScan-AI-"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#website",
+          "url": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/",
+          "name": "MediVault AI",
+          "description": "AI prescription scanner, medicine information reader, and offline medical records vault for Android.",
+          "inLanguage": "en",
+          "publisher": {
+            "@id": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#organization"
+          }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#app",
+          "name": "MediVault AI",
+          "applicationCategory": "MedicalApplication",
+          "operatingSystem": "Android 6.0+",
+          "softwareVersion": "1.0.7",
+          "url": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/",
+          "downloadUrl": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediVault-AI-v1.0.7.apk",
+          "fileSize": "17.9MB",
+          "description": "AI-powered prescription scanner, multi-side medicine packaging analyzer, lab report reader, offline SQLite medical records organizer, and checkup calendar reminder assistant supporting 10 languages.",
+          "screenshot": [
+            "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/assets/screenshots/individual/01_home.webp",
+            "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/assets/screenshots/individual/02_analysis_result.webp",
+            "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/assets/screenshots/individual/03_multilingual_risk_alerts.webp",
+            "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/assets/screenshots/individual/04_report_history.webp",
+            "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/assets/screenshots/individual/05_settings.webp"
+          ],
+          "featureList": [
+            "AI Prescription & Lab Report Photo/PDF Analysis",
+            "Multi-Side Medicine Package Recognition (2-4 angles)",
+            "Body Risk Alerts & Abnormal Lab Result Flags",
+            "10-Language Explanation Output (English, Gujarati, Hindi, Bengali, Marathi, Tamil, Telugu, Kannada, Punjabi, Urdu)",
+            "Follow-Up Checkup Calendar Reminders & One-Tap Clinic Call",
+            "Offline Device Medical Records Vault with Duplicate Protection"
+          ],
+          "inLanguage": ["en", "gu", "hi", "bn", "mr", "ta", "te", "kn", "pa", "ur"],
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "publisher": {
+            "@id": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#organization"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Can MediVault AI read handwritten doctor prescriptions?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "MediVault AI uses vision-capable AI to analyze both typed and handwritten prescriptions as well as diagnostic PDFs. Any unclear or hard-to-read sections are explicitly flagged so you can verify them with your doctor or pharmacist."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How accurate is AI prescription scanning?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "AI document analysis helps explain medical terminology and structure dosage details, but illegible handwriting or lighting issues can still lead to misreads. Always verify medicine names, strengths, and instructions with a qualified clinician before taking any medication."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Where are my medical prescriptions and reports stored?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Your scanned reports and extracted summaries are stored locally on your Android device in an offline SQLite database vault so you can open them anytime without an internet connection."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do checkup and medicine schedule details work?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "When a prescription includes a follow-up checkup date or clinic contact number, MediVault AI extracts them so you can add a checkup reminder directly in your phone's calendar app or dial the clinic in one tap, alongside structured dosage, frequency, and duration tables."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does MediVault AI explain medicine strips and boxes?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. You can upload 2 to 4 side photos (front, back, and side labels) of any medicine strip, bottle, box, or tube to inspect active ingredients, general purpose, treated conditions, application area, how to use, common side effects, and precautions."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Which languages are supported by MediVault AI?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "MediVault AI supports 10 output languages: English, Gujarati, Hindi, Bengali, Marathi, Tamil, Telugu, Kannada, Punjabi, and Urdu."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
   <style>
     @font-face {
       font-family: 'Poppins';
@@ -399,6 +559,12 @@
       z-index: 3;
     }
 
+    .hero-device-screen picture {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
     .hero-device-screen img {
       width: 100%;
       height: 100%;
@@ -693,8 +859,14 @@
       box-shadow: 0 18px 38px rgba(109, 40, 217, 0.14);
     }
 
+    .shot-card picture {
+      display: block;
+      width: 100%;
+    }
+
     .shot-card img {
       width: 100%;
+      height: auto;
       border-radius: 14px;
       margin-bottom: 12px;
     }
@@ -1038,6 +1210,230 @@
       font-weight: 600;
     }
 
+    /* Overview, Guides, FAQ & Medical Trust */
+    .overview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 34px;
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .overview-copy h2 {
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-weight: 700;
+      line-height: 1.26;
+      margin-bottom: 12px;
+    }
+
+    .overview-copy p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    .overview-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .overview-stat {
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .overview-stat strong {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary-deep);
+      margin-bottom: 4px;
+    }
+
+    .overview-stat span {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      display: block;
+    }
+
+    .feature-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--primary-deep);
+    }
+
+    .feature-link:hover {
+      text-decoration: underline;
+    }
+
+    .guides-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .guide-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .guide-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(139, 92, 246, 0.45);
+    }
+
+    .guide-card h3 {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .guide-card p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .guide-cta {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary-deep);
+    }
+
+    .faq-list {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .faq-item summary {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary::after {
+      content: '+';
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--primary-deep);
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] summary::after {
+      content: '−';
+    }
+
+    .faq-item p {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.91rem;
+      color: var(--text-secondary);
+      line-height: 1.62;
+    }
+
+    .disclaimer-box {
+      background: var(--warning-tint);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-xl);
+      padding: 28px 32px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .disclaimer-box h2 {
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .disclaimer-box p {
+      font-size: 0.91rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 10px;
+    }
+
+    .disclaimer-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .disclaimer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .disclaimer-links a {
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--primary-deep);
+      text-decoration: underline;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 20px;
+      margin: 14px auto 16px;
+      max-width: 820px;
+    }
+
+    .footer-links a {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .footer-links a:hover {
+      color: var(--primary-deep);
+      text-decoration: underline;
+    }
+
     /* Footer */
     .footer {
       padding: 36px 0 48px;
@@ -1083,8 +1479,12 @@
         display: none;
       }
       .features-grid,
-      .steps-grid {
+      .steps-grid,
+      .guides-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .overview-card {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -1110,7 +1510,11 @@
       }
       .features-grid,
       .steps-grid,
+      .guides-grid,
       .release-grid {
+        grid-template-columns: 1fr;
+      }
+      .overview-stats {
         grid-template-columns: 1fr;
       }
       .gallery-grid {
@@ -1133,15 +1537,16 @@
 <body>
   <nav class="navbar">
     <div class="container navbar-inner">
-      <a class="brand" href="#top">
-        <img src="assets/app_logo_rounded.png" alt="MediVault AI Logo" />
+      <a class="brand" href="./" aria-label="MediVault AI Home">
+        <img src="assets/app_logo_rounded.png" alt="MediVault AI App Logo" width="40" height="40" />
         <span class="brand-title">MediVault AI</span>
       </a>
       <ul class="nav-links">
         <li><a href="#features">Features</a></li>
         <li><a href="#how-it-works">How It Works</a></li>
-        <li><a href="#screenshots">Screenshots</a></li>
-        <li><a href="#download">Changelog</a></li>
+        <li><a href="#guides">Guides</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#download">Download</a></li>
       </ul>
       <a class="btn btn-primary btn-sm" href="#download">Download APK</a>
     </div>
@@ -1157,9 +1562,9 @@
           <span>AI Medical Assistant</span>
         </div>
 
-        <h1>Understand Any <span>Prescription &amp; Lab Report</span> in Seconds</h1>
+        <h1>AI Prescription Scanner &amp; <span>Medical Records</span> Assistant</h1>
         <p class="hero-subtitle">
-          MediVault AI decodes handwritten prescriptions and diagnostic PDFs into plain-language summaries, highlights medicine body-risk alerts, translates insights into 10 languages, schedules follow-up reminders in your calendar, and keeps every report saved offline.
+          MediVault AI helps patients and caregivers scan handwritten or printed prescriptions and lab PDFs into clear, structured summaries, inspect medicine packaging, highlight safety alerts, save checkup reminders in your calendar, and store reports offline across 10 languages.
         </p>
 
         <div class="hero-actions">
@@ -1199,12 +1604,22 @@
               class="hero-device side-left"
               role="button"
               tabindex="0"
-              data-lightbox-src="assets/screenshots/individual/01_home.png"
+              aria-label="Preview Home Dashboard screenshot"
+              data-lightbox-src="assets/screenshots/individual/01_home.webp"
               data-lightbox-caption="Home Dashboard — Quick Upload & Smart Recent Reports"
             >
               <div class="hero-device-inner">
                 <div class="hero-device-screen">
-                  <img src="assets/screens/home.png" alt="MediVault AI Home Screen" />
+                  <picture>
+                    <source type="image/webp" srcset="assets/screens/home.webp" />
+                    <img
+                      src="assets/screens/home.png"
+                      alt="MediVault AI Home Dashboard showing upload shortcut and offline medical report vault"
+                      width="540"
+                      height="1230"
+                      decoding="async"
+                    />
+                  </picture>
                 </div>
               </div>
             </div>
@@ -1213,12 +1628,23 @@
               class="hero-device center-focus"
               role="button"
               tabindex="0"
-              data-lightbox-src="assets/screenshots/individual/02_analysis_result.png"
+              aria-label="Preview Analysis Result screenshot"
+              data-lightbox-src="assets/screenshots/individual/02_analysis_result.webp"
               data-lightbox-caption="Analysis Result — Structured Summary, Checkup Reminder & Clinic Call"
             >
               <div class="hero-device-inner">
                 <div class="hero-device-screen">
-                  <img src="assets/screens/analysis.png" alt="MediVault AI Analysis Result Screen" />
+                  <picture>
+                    <source type="image/webp" srcset="assets/screens/analysis.webp" />
+                    <img
+                      src="assets/screens/analysis.png"
+                      alt="MediVault AI prescription analysis result screen showing medicine schedules, checkup calendar reminder, and clinic call button"
+                      width="540"
+                      height="1230"
+                      fetchpriority="high"
+                      decoding="async"
+                    />
+                  </picture>
                 </div>
               </div>
             </div>
@@ -1227,14 +1653,59 @@
               class="hero-device side-right"
               role="button"
               tabindex="0"
-              data-lightbox-src="assets/screenshots/individual/03_multilingual_risk_alerts.png"
+              aria-label="Preview Multilingual Body Risk Alerts screenshot"
+              data-lightbox-src="assets/screenshots/individual/03_multilingual_risk_alerts.webp"
               data-lightbox-caption="Multilingual AI & Body Risk Alerts — Translated Clinical Safety Warnings"
             >
               <div class="hero-device-inner">
                 <div class="hero-device-screen">
-                  <img src="assets/screens/risk_alerts.png" alt="MediVault AI Multilingual & Risk Alert Screen" />
+                  <picture>
+                    <source type="image/webp" srcset="assets/screens/risk_alerts.webp" />
+                    <img
+                      src="assets/screens/risk_alerts.png"
+                      alt="MediVault AI multilingual output and medicine body risk safety warning screen"
+                      width="540"
+                      height="1230"
+                      decoding="async"
+                    />
+                  </picture>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="what-is-medivault">
+      <div class="container">
+        <div class="overview-card">
+          <div class="overview-copy">
+            <span class="section-eyebrow">What Is MediVault AI?</span>
+            <h2>A Digital Prescription Reader &amp; Offline Medical Record Organizer</h2>
+            <p>
+              <strong>MediVault AI</strong> is a mobile Android health assistant designed for patients, parents, and caregivers in India and worldwide who want to understand doctor prescriptions, medicine labels, and diagnostic lab PDFs without struggling through medical shorthand or cluttered paper folders.
+            </p>
+            <p>
+              Upload a prescription image, multi-side medicine box photo, or pathology PDF and MediVault AI generates structured, plain-language explanations in your chosen language while organizing reports locally in an offline vault on your device.
+            </p>
+          </div>
+          <div class="overview-stats">
+            <div class="overview-stat">
+              <strong>Photos &amp; PDFs</strong>
+              <span>Scan prescriptions, lab reports, discharge notes up to 15 MB, or 2–4 medicine pack sides.</span>
+            </div>
+            <div class="overview-stat">
+              <strong>10 Languages</strong>
+              <span>Read summaries in English, Hindi, Gujarati, Bengali, Marathi, Tamil, Telugu, Kannada, Punjabi, or Urdu.</span>
+            </div>
+            <div class="overview-stat">
+              <strong>Offline SQLite Vault</strong>
+              <span>Open saved reports and smart titles on your phone anytime without needing internet access.</span>
+            </div>
+            <div class="overview-stat">
+              <strong>Zero Embedded Keys</strong>
+              <span>Requests run through a dedicated encrypted server proxy; daily quotas reset automatically at midnight.</span>
             </div>
           </div>
         </div>
@@ -1244,10 +1715,10 @@
     <section class="section" id="features">
       <div class="container">
         <div class="section-head">
-          <span class="section-eyebrow">Core Features</span>
-          <h2>Everything You Need to Read Medical Documents Safely</h2>
+          <span class="section-eyebrow">Core Capabilities</span>
+          <h2>Prescription Reading, Medicine Safety &amp; Medical Records in One App</h2>
           <p>
-            Designed around clarity, patient safety, and effortless follow-up without medical jargon.
+            Built for practical clarity, responsible patient review, and structured follow-up.
           </p>
         </div>
 
@@ -1261,10 +1732,11 @@
                 <line x1="9" y1="15" x2="15" y2="15" />
               </svg>
             </div>
-            <h3>AI Document &amp; PDF Analysis</h3>
+            <h3>AI Prescription Scanner</h3>
             <p>
-              Scan or upload prescriptions, lab reports, discharge summaries, and radiology documents as photos or PDFs for clear, structured summaries and smart report titles.
+              Convert printed or handwritten prescriptions and diagnostic PDFs into readable clinical summaries, abnormal lab test flags, unclear handwriting notes, and helpful doctor consultation questions.
             </p>
+            <a class="feature-link" href="ai-prescription-scanner/">Read AI Prescription Scanner guide &rarr;</a>
           </article>
 
           <article class="feature-card">
@@ -1275,10 +1747,55 @@
                 <line x1="12" y1="17" x2="12.01" y2="17" />
               </svg>
             </div>
-            <h3>Body Risk Alerts &amp; Lab Flags</h3>
+            <h3>AI Medicine Information</h3>
             <p>
-              Extracts medicine dosage, frequency, usage, and side effects while flagging high-risk medications with a prominent Body Risk Alert and marking abnormal test values.
+              Photograph 2 to 4 sides of any medicine strip, box, bottle, or tube to inspect active ingredients, purpose, treated conditions, application route, general usage, side effects, and Body Risk Alerts.
             </p>
+            <a class="feature-link" href="ai-medicine-scanner/">Explore AI Medicine Scanner &rarr;</a>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon tint-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
+            </div>
+            <h3>Digital Medical Records</h3>
+            <p>
+              Keep every analyzed prescription, lab report, and medicine scan saved locally in an offline SQLite medical vault with automatic smart report titles and file/photo duplicate detection.
+            </p>
+            <a class="feature-link" href="medical-records/">Manage Digital Medical Records &rarr;</a>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon tint-success">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </div>
+            <h3>Medicine Schedules &amp; Reminders</h3>
+            <p>
+              Breaks prescribed medications down into structured dosage, frequency, duration, and usage cards, helping families review schedules clearly and coordinate reminders without guesswork.
+            </p>
+            <a class="feature-link" href="medicine-reminder/">View Medicine Reminder guide &rarr;</a>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon tint-warning">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </div>
+            <h3>Next Checkup &amp; Doctor Information</h3>
+            <p>
+              Extracts patient name, prescribing doctor, hospital or clinic facility, next checkup date, and clinic phone numbers so you can save checkup events to your calendar or dial the clinic in one tap.
+            </p>
+            <a class="feature-link" href="prescription-reader/">Read Prescription Reader guide &rarr;</a>
           </article>
 
           <article class="feature-card">
@@ -1289,51 +1806,11 @@
                 <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
               </svg>
             </div>
-            <h3>10-Language Output Support</h3>
+            <h3>Multilingual Healthcare Support</h3>
             <p>
-              Understand prescriptions written in any language with explanations automatically translated into your chosen output language while preserving accurate dosages.
+              Bridge language barriers in healthcare by reading explanations across 10 languages in plain, accessible terms while preserving exact medicine names and prescribed dosage values.
             </p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon tint-success">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-            </div>
-            <h3>Checkup Reminders &amp; One-Tap Call</h3>
-            <p>
-              Finds next checkup dates and clinic contact numbers right on the prescription so you can save reminders to any calendar app or open your dialer immediately.
-            </p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon tint-warning">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="8" y="8" width="12" height="12" rx="2" />
-                <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
-              </svg>
-            </div>
-            <h3>Duplicate Scan Protection</h3>
-            <p>
-              Detects previously analyzed PDFs and retaken photos of the same prescription automatically, letting you open the saved analysis instantly instead of waiting again.
-            </p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon tint-primary">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-              </svg>
-            </div>
-            <h3>Offline History &amp; Live Alerts</h3>
-            <p>
-              All analyzed reports stay organized on your device for instant offline access, paired with smart analysis alerts and live notification controls in Settings.
-            </p>
+            <a class="feature-link" href="health-record-manager/">Open Health Record Manager guide &rarr;</a>
           </article>
         </div>
       </div>
@@ -1376,8 +1853,8 @@
     <section class="section" id="languages">
       <div class="container">
         <div class="languages-box">
-          <span class="section-eyebrow">Inclusive Healthcare Clarity</span>
-          <h3>Read Medical Insights in 10 Languages</h3>
+          <span class="section-eyebrow">Multilingual Healthcare Support</span>
+          <h2>Read Medical Insights in 10 Languages</h2>
           <p>
             Pick your preferred report language during onboarding or switch anytime in Settings to read every explanation clearly.
           </p>
@@ -1410,10 +1887,14 @@
             class="shot-card"
             role="button"
             tabindex="0"
-            data-lightbox-src="assets/screenshots/individual/01_home.png"
+            aria-label="Inspect Home Dashboard screenshot full screen"
+            data-lightbox-src="assets/screenshots/individual/01_home.webp"
             data-lightbox-caption="Home Dashboard — Quick Upload & Smart Recent Reports"
           >
-            <img src="assets/screenshots/individual/01_home.png" alt="MediVault AI Home Screen" loading="lazy" />
+            <picture>
+              <source type="image/webp" srcset="assets/screenshots/individual/01_home.webp" />
+              <img src="assets/screenshots/individual/01_home.png" alt="MediVault AI home dashboard displaying upload button and recent saved prescriptions" width="720" height="1188" loading="lazy" decoding="async" />
+            </picture>
             <h3>Home Dashboard</h3>
             <p>Quick report upload, recent report titles, and instant risk indicators.</p>
           </article>
@@ -1422,10 +1903,14 @@
             class="shot-card"
             role="button"
             tabindex="0"
-            data-lightbox-src="assets/screenshots/individual/02_analysis_result.png"
+            aria-label="Inspect Analysis Result screenshot full screen"
+            data-lightbox-src="assets/screenshots/individual/02_analysis_result.webp"
             data-lightbox-caption="Analysis Result — Structured Summary, Checkup Reminder & Clinic Call"
           >
-            <img src="assets/screenshots/individual/02_analysis_result.png" alt="MediVault AI Analysis Result Screen" loading="lazy" />
+            <picture>
+              <source type="image/webp" srcset="assets/screenshots/individual/02_analysis_result.webp" />
+              <img src="assets/screenshots/individual/02_analysis_result.png" alt="MediVault AI analysis view with patient info, medicines list, checkup calendar reminder, and clinic call action" width="720" height="1188" loading="lazy" decoding="async" />
+            </picture>
             <h3>Analysis &amp; Reminders</h3>
             <p>Patient details, medicine cards, calendar checkup reminder, and one-tap call.</p>
           </article>
@@ -1434,10 +1919,14 @@
             class="shot-card"
             role="button"
             tabindex="0"
-            data-lightbox-src="assets/screenshots/individual/03_multilingual_risk_alerts.png"
+            aria-label="Inspect Multilingual & Body Risk Alerts screenshot full screen"
+            data-lightbox-src="assets/screenshots/individual/03_multilingual_risk_alerts.webp"
             data-lightbox-caption="Multilingual AI & Body Risk Alerts — Translated Clinical Safety Warnings"
           >
-            <img src="assets/screenshots/individual/03_multilingual_risk_alerts.png" alt="MediVault AI Multilingual & Body Risk Alert Screen" loading="lazy" />
+            <picture>
+              <source type="image/webp" srcset="assets/screenshots/individual/03_multilingual_risk_alerts.webp" />
+              <img src="assets/screenshots/individual/03_multilingual_risk_alerts.png" alt="MediVault AI translated prescription insights and Body Risk Alert badges" width="720" height="1188" loading="lazy" decoding="async" />
+            </picture>
             <h3>Risk Alerts &amp; Languages</h3>
             <p>High-risk medicine warnings translated into your selected language.</p>
           </article>
@@ -1446,10 +1935,14 @@
             class="shot-card"
             role="button"
             tabindex="0"
-            data-lightbox-src="assets/screenshots/individual/04_report_history.png"
+            aria-label="Inspect Report History screenshot full screen"
+            data-lightbox-src="assets/screenshots/individual/04_report_history.webp"
             data-lightbox-caption="Report History — Offline Medical Report Vault"
           >
-            <img src="assets/screenshots/individual/04_report_history.png" alt="MediVault AI Report History Screen" loading="lazy" />
+            <picture>
+              <source type="image/webp" srcset="assets/screenshots/individual/04_report_history.webp" />
+              <img src="assets/screenshots/individual/04_report_history.png" alt="MediVault AI offline medical report history list with labeled documents and warnings" width="720" height="1188" loading="lazy" decoding="async" />
+            </picture>
             <h3>Report History</h3>
             <p>Saved device history with meaningful report titles and risk badges.</p>
           </article>
@@ -1458,13 +1951,152 @@
             class="shot-card"
             role="button"
             tabindex="0"
-            data-lightbox-src="assets/screenshots/individual/05_settings.png"
+            aria-label="Inspect Settings screenshot full screen"
+            data-lightbox-src="assets/screenshots/individual/05_settings.webp"
             data-lightbox-caption="Settings — Language Switcher, Live Notification Status & Saved Count"
           >
-            <img src="assets/screenshots/individual/05_settings.png" alt="MediVault AI Settings Screen" loading="lazy" />
+            <picture>
+              <source type="image/webp" srcset="assets/screenshots/individual/05_settings.webp" />
+              <img src="assets/screenshots/individual/05_settings.png" alt="MediVault AI Settings showing 10-language selector, daily scan usage, notifications, and app updates" width="720" height="1188" loading="lazy" decoding="async" />
+            </picture>
             <h3>Settings</h3>
-            <p>Output language selection, live notification controls, and report vault.</p>
+            <p>Output language selection, live notification controls, daily scan limits, and updates.</p>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="guides">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Detailed Feature Guides</span>
+          <h2>Learn How MediVault AI Handles Every Healthcare Workflow</h2>
+          <p>
+            Explore dedicated guides for scanning prescriptions, reading medicine labels, saving medical records, and coordinating checkup reminders.
+          </p>
+        </div>
+
+        <div class="guides-grid">
+          <a class="guide-card" href="ai-prescription-scanner/">
+            <div>
+              <h3>AI Prescription Scanner</h3>
+              <p>How vision AI extracts medication names, dosages, lab results, unclear handwriting warnings, and follow-up dates from paper scripts.</p>
+            </div>
+            <span class="guide-cta">Explore AI Prescription Scanner &rarr;</span>
+          </a>
+
+          <a class="guide-card" href="prescription-reader/">
+            <div>
+              <h3>Prescription Reader from Image</h3>
+              <p>Turn cursive handwriting, abbreviations like BD or TDS, and diagnostic PDF reports into clear plain-language explanations.</p>
+            </div>
+            <span class="guide-cta">Read Prescription Reader guide &rarr;</span>
+          </a>
+
+          <a class="guide-card" href="ai-medicine-scanner/">
+            <div>
+              <h3>AI Medicine Package Scanner</h3>
+              <p>Capture front and back angles of medicine strips, boxes, bottles, or tubes to view purpose, usage route, side effects, and precautions.</p>
+            </div>
+            <span class="guide-cta">Explore AI Medicine Scanner &rarr;</span>
+          </a>
+
+          <a class="guide-card" href="medicine-reminder/">
+            <div>
+              <h3>Medicine Schedule &amp; Checkup Reminders</h3>
+              <p>Review structured medication frequency and duration tables and add doctor-prescribed follow-up checkups directly into your device calendar.</p>
+            </div>
+            <span class="guide-cta">View Medicine Reminder guide &rarr;</span>
+          </a>
+
+          <a class="guide-card" href="medical-records/">
+            <div>
+              <h3>Digital Medical Records Vault</h3>
+              <p>Build an offline SQLite medical vault on your Android phone with smart report naming and automatic duplicate scan protection.</p>
+            </div>
+            <span class="guide-cta">Explore Medical Records Vault &rarr;</span>
+          </a>
+
+          <a class="guide-card" href="health-record-manager/">
+            <div>
+              <h3>Health Record Management</h3>
+              <p>Keep doctor contact details, pathology values, family prescriptions, and warning badges organized before your next clinic visit.</p>
+            </div>
+            <span class="guide-cta">Open Health Record Manager &rarr;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow">Frequently Asked Questions</span>
+          <h2>Common Questions About MediVault AI</h2>
+          <p>Clear answers on accuracy, local storage privacy, languages, and safe medical use.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Can MediVault AI read handwritten doctor prescriptions?</summary>
+            <p>
+              MediVault AI uses vision-capable AI to analyze handwritten and printed prescriptions as well as diagnostic PDF reports. Because clinical handwriting varies, unclear or hard-to-read sections are separated into an Unclear Information section so you know what to confirm with your doctor or pharmacist.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>How accurate is AI prescription scanning?</summary>
+            <p>
+              AI explanations are designed to make complex documents easier to read, not to act as a final medical judgment. Poor lighting, cropped corners, or illegible script can introduce errors, so always verify every medicine name, strength, and instruction with a qualified healthcare professional.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Where are my scanned prescriptions and medical reports saved?</summary>
+            <p>
+              All analyzed reports, smart titles, and extracted summaries are stored locally inside an offline SQLite database on your Android device so you can view your medical history anytime without an internet connection. Document images are sent transiently via our encrypted Cloudflare Worker proxy only during analysis.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>How do next checkup reminders and medicine schedules work?</summary>
+            <p>
+              MediVault AI extracts medicine dosage, frequency, and duration into structured cards for easy review. When a prescription lists a follow-up checkup date or clinic phone number, you can open your device's calendar app pre-filled with the checkup reminder or tap to dial the clinic directly.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Does MediVault AI explain medicine strips, boxes, or bottles?</summary>
+            <p>
+              Yes. In the Medicine Pack mode, you can upload 2 to 4 photos (front, back, and additional angles) of a medicine strip, bottle, box, or tube to inspect active ingredients, general purpose, treated conditions, application area, how to use, common side effects, precautions, and Body Risk Alerts.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>How much does MediVault AI cost and what are the daily limits?</summary>
+            <p>
+              The MediVault AI Android app is free to download and use with zero API keys required. Fair-use daily scan quotas include 3 Medical Report scans and 5 Medicine Pack scans per calendar day, refreshing automatically every midnight local time.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="medical-disclaimer" aria-label="Responsible Medical AI Disclaimer and Privacy">
+      <div class="container">
+        <div class="disclaimer-box">
+          <h2>Responsible Medical AI Notice &amp; Disclaimer</h2>
+          <p>
+            MediVault AI provides educational, plain-language document summaries and structural extractions from user-uploaded medical documents and packaging images. It does <strong>not</strong> provide medical diagnoses, clinical treatment decisions, emergency triage, or medical device certification.
+          </p>
+          <p>
+            AI-generated outputs may contain transcription or interpretation errors—especially with handwritten prescriptions, folded strips, or low-light photos. Always confirm medications, dosages, side effects, and laboratory findings with a licensed doctor or pharmacist before starting, changing, or stopping any medication.
+          </p>
+          <div class="disclaimer-links">
+            <a href="https://github.com/nikhilxrstudio-ctrl/MediScan-AI-/blob/main/README.md#security--privacy-notes" rel="noopener">Security &amp; Privacy Architecture</a>
+            <a href="https://github.com/nikhilxrstudio-ctrl/MediScan-AI-/blob/main/CHANGELOG.md" rel="noopener">Release Changelog</a>
+            <a href="https://github.com/nikhilxrstudio-ctrl/MediScan-AI-/issues" rel="noopener">Report Issue / Contact Support</a>
+          </div>
         </div>
       </div>
     </section>
@@ -1480,7 +2112,7 @@
         <div class="release-grid">
           <article class="download-card">
             <div class="download-top">
-              <img src="assets/app_logo_rounded.png" alt="MediVault AI Logo" />
+              <img src="assets/app_logo_rounded.png" alt="MediVault AI Android app icon" width="54" height="54" loading="lazy" decoding="async" />
               <div>
                 <span class="release-tag-pill">Tag: v1.0.7+8 &bull; Latest Release</span>
                 <h3>MediVault AI Android APK</h3>
@@ -1589,11 +2221,21 @@
   <footer class="footer">
     <div class="container">
       <div class="footer-brand">
-        <img src="assets/app_logo_rounded.png" alt="MediVault AI Logo" />
+        <img src="assets/app_logo_rounded.png" alt="MediVault AI Logo" width="30" height="30" loading="lazy" decoding="async" />
         <span>MediVault AI</span>
       </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="ai-prescription-scanner/">AI Prescription Scanner</a>
+        <a href="prescription-reader/">Prescription Reader</a>
+        <a href="ai-medicine-scanner/">AI Medicine Scanner</a>
+        <a href="medicine-reminder/">Medicine Reminders</a>
+        <a href="medical-records/">Medical Records</a>
+        <a href="health-record-manager/">Health Record Manager</a>
+        <a href="https://github.com/nikhilxrstudio-ctrl/MediScan-AI-/blob/main/README.md#security--privacy-notes" rel="noopener">Privacy &amp; Security</a>
+        <a href="https://github.com/nikhilxrstudio-ctrl/MediScan-AI-/issues" rel="noopener">Contact &amp; Support</a>
+      </nav>
       <p>
-        AI-powered prescription and medical report reading assistant. Summaries are educational only and do not replace professional medical advice or diagnosis.
+        Educational AI medical document &amp; prescription assistant. Summaries do not replace qualified medical advice, clinical diagnosis, or pharmacist verification.
       </p>
     </div>
   </footer>
@@ -1628,23 +2270,23 @@
     (function () {
       const slides = [
         {
-          src: 'assets/screenshots/individual/01_home.png',
+          src: 'assets/screenshots/individual/01_home.webp',
           caption: 'Home Dashboard — Quick Upload & Smart Recent Reports',
         },
         {
-          src: 'assets/screenshots/individual/02_analysis_result.png',
+          src: 'assets/screenshots/individual/02_analysis_result.webp',
           caption: 'Analysis Result — Structured Summary, Checkup Reminder & Clinic Call',
         },
         {
-          src: 'assets/screenshots/individual/03_multilingual_risk_alerts.png',
+          src: 'assets/screenshots/individual/03_multilingual_risk_alerts.webp',
           caption: 'Multilingual AI & Body Risk Alerts — Translated Clinical Safety Warnings',
         },
         {
-          src: 'assets/screenshots/individual/04_report_history.png',
+          src: 'assets/screenshots/individual/04_report_history.webp',
           caption: 'Report History — Offline Medical Report Vault',
         },
         {
-          src: 'assets/screenshots/individual/05_settings.png',
+          src: 'assets/screenshots/individual/05_settings.webp',
           caption: 'Settings — Language Switcher, Live Notification Status & Saved Count',
         },
       ];
@@ -1833,7 +2475,7 @@
     })();
 
     (function () {
-      const KNOWN_APK_BYTES = 17851684;
+      const KNOWN_APK_BYTES = 17890260;
       const downloadButtons = Array.prototype.slice.call(
         document.querySelectorAll('.js-apk-download')
       );
