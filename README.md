@@ -101,7 +101,7 @@ Download the compact, R8-optimized Android release APK (`arm64-v8a`):
 
 - **Website Direct Download:** `https://nikhilxrstudio-ctrl.github.io/MediScan-AI-/downloads/MediScan-AI-v1.0.2.apk`
 - **Release Notes:** See [CHANGELOG.md](CHANGELOG.md) or the **Changelog** section on the showcase website.
-- **Note:** The public release APK keeps the developer's Gemini API key private. Simply enter your own free Google Gemini API key once in **Settings -> Gemini API Key** (or when prompted on your first report scan) — it is encrypted on-device with `FlutterSecureStorage` and never shared publicly.
+- **Note:** On app launch, the configured Gemini API key is persisted in encrypted on-device storage (`FlutterSecureStorage`) without requiring any manual API key entry in Settings. Build from source with `--dart-define=GEMINI_API_KEY=...` or gitignored `lib/core/config/ai_secrets.dart` to supply your own key cleanly.
 
 ---
 

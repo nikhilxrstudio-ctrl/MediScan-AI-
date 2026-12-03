@@ -14,7 +14,6 @@ import '../../../common/widgets/common_image_picker.dart';
 import '../../../common/widgets/common_svg_icon.dart';
 import '../../../common/widgets/common_text.dart';
 import '../../../common/widgets/common_top_backdrop.dart';
-import '../../../common/widgets/gemini_api_key_bottom_sheet.dart';
 import '../../../core/constants/asset_constants.dart';
 import '../../../data/models/medical_report_model.dart';
 import '../controllers/upload_controller.dart';
@@ -214,7 +213,6 @@ class UploadScreen extends GetView<UploadController> {
                 isEnabled: canSubmit,
                 onPressed: () => controller.analyzeReport(
                   onDuplicateFound: _showDuplicateReportSheet,
-                  onApiKeyRequired: _showApiKeySheet,
                 ),
               );
             }),
@@ -229,17 +227,6 @@ class UploadScreen extends GetView<UploadController> {
       report: existingReport,
       languageLabel: controller.selectedLanguageLabel,
       onViewReport: () => controller.openExistingReport(existingReport),
-    );
-  }
-
-  Future<bool> _showApiKeySheet({String? reason}) {
-    final hasUserKey = controller.hasUserGeminiApiKey;
-    return GeminiApiKeyBottomSheet.show(
-      hasUserKey: hasUserKey,
-      maskedCurrentKey: controller.maskedGeminiApiKey,
-      reasonMessage: reason,
-      onSaveKey: controller.saveGeminiApiKey,
-      onClearKey: hasUserKey ? controller.clearGeminiApiKey : null,
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../common/enums/report_language.dart';
+import '../config/ai_config.dart';
 import '../constants/app_constants.dart';
 import '../utils/logger.dart';
 
@@ -12,19 +13,22 @@ import '../utils/logger.dart';
 class StorageService extends GetxService {
   StorageService({
     FlutterSecureStorage? secureStorage,
+    String? bundledApiKey,
   }) : _secureStorage =
            secureStorage ??
            const FlutterSecureStorage(
              aOptions: AndroidOptions(),
-           );
+           ),
+       _bundledApiKey = bundledApiKey;
 
   final FlutterSecureStorage _secureStorage;
+  final String? _bundledApiKey;
   SharedPreferences? _preferences;
   String? _cachedGeminiApiKey;
 
   Future<StorageService> init() async {
     _preferences = await SharedPreferences.getInstance();
-    await loadUserGeminiApiKey();
+    await syncAndLoadGeminiApiKey();
     AppLogger.info('StorageService initialized', tag: 'Storage');
     return this;
   }
@@ -61,45 +65,49 @@ class StorageService extends GetxService {
   Future<void> clearAll() async {
     await _prefs.clear();
     _cachedGeminiApiKey = null;
-    await _secureStorage.deleteAll();
+    try {
+      await _secureStorage.deleteAll();
+    } on MissingPluginException {
+      // Ignore in headless tests without platform channels.
+    } on PlatformException {
+      // Ignore platform channel failures.
+    }
+    await syncAndLoadGeminiApiKey();
   }
 
-  /// Loads any user-supplied Gemini API key from encrypted storage into memory.
-  Future<String> loadUserGeminiApiKey() async {
+  /// Ensures the app's configured Gemini API key is persisted encrypted inside
+  /// [FlutterSecureStorage] and cached in memory for runtime requests.
+  Future<String> syncAndLoadGeminiApiKey() async {
+    final compiledKey = (_bundledApiKey ?? AiConfig.apiKey).trim();
+    String? existing;
+
     try {
-      final stored = await _secureStorage.read(
+      existing = await _secureStorage.read(
         key: AppConstants.geminiApiKeySecureKey,
       );
-      _cachedGeminiApiKey = stored?.trim();
+      if (compiledKey.isNotEmpty) {
+        if (existing?.trim() != compiledKey) {
+          await _secureStorage.write(
+            key: AppConstants.geminiApiKeySecureKey,
+            value: compiledKey,
+          );
+        }
+        _cachedGeminiApiKey = compiledKey;
+      } else {
+        _cachedGeminiApiKey = existing?.trim();
+      }
     } on MissingPluginException {
-      _cachedGeminiApiKey = null;
+      _cachedGeminiApiKey = compiledKey.isNotEmpty ? compiledKey : null;
     } on PlatformException {
-      _cachedGeminiApiKey = null;
+      _cachedGeminiApiKey = compiledKey.isNotEmpty ? compiledKey : null;
     }
+
     return _cachedGeminiApiKey ?? '';
   }
 
-  String getUserGeminiApiKey() => _cachedGeminiApiKey?.trim() ?? '';
+  String getGeminiApiKey() => _cachedGeminiApiKey?.trim() ?? '';
 
-  bool hasUserGeminiApiKey() => getUserGeminiApiKey().isNotEmpty;
-
-  Future<void> saveUserGeminiApiKey(String apiKey) async {
-    final trimmed = apiKey.trim();
-    if (trimmed.isEmpty) {
-      await clearUserGeminiApiKey();
-      return;
-    }
-    await _secureStorage.write(
-      key: AppConstants.geminiApiKeySecureKey,
-      value: trimmed,
-    );
-    _cachedGeminiApiKey = trimmed;
-  }
-
-  Future<void> clearUserGeminiApiKey() async {
-    _cachedGeminiApiKey = null;
-    await _secureStorage.delete(key: AppConstants.geminiApiKeySecureKey);
-  }
+  bool hasGeminiApiKey() => getGeminiApiKey().isNotEmpty;
 
   ReportLanguage getReportLanguage() {
     final code = _prefs.getString(AppConstants.reportLanguageKey);

@@ -40,10 +40,7 @@ abstract final class AppConstants {
   static const String onboardingCompletedKey = 'mediscan_onboarding_completed';
   static const String appNotificationsEnabledKey =
       'mediscan_app_notifications_enabled';
-  static const String geminiApiKeySecureKey = 'mediscan_user_gemini_api_key';
-
-  /// External URL where users can create a free Google Gemini API key.
-  static const String geminiAiStudioUrl = 'https://aistudio.google.com/apikey';
+  static const String geminiApiKeySecureKey = 'mediscan_gemini_api_key_secure';
 
   /// Notification channel identifiers.
   static const String analysisChannelKey = 'mediscan_analysis_channel';

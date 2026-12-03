@@ -14,7 +14,6 @@ import 'package:mediscan_ai/common/enums/report_language.dart';
 import 'package:mediscan_ai/common/enums/upload_scan_mode.dart';
 import 'package:mediscan_ai/common/widgets/common_button.dart';
 import 'package:mediscan_ai/common/widgets/common_card.dart';
-import 'package:mediscan_ai/common/widgets/gemini_api_key_bottom_sheet.dart';
 import 'package:mediscan_ai/core/config/ai_config.dart';
 import 'package:mediscan_ai/core/constants/api_constants.dart';
 import 'package:mediscan_ai/core/constants/app_constants.dart';
@@ -25,6 +24,7 @@ import 'package:mediscan_ai/core/network/api_client.dart';
 import 'package:mediscan_ai/core/network/api_exceptions.dart';
 import 'package:mediscan_ai/core/services/device_action_service.dart';
 import 'package:mediscan_ai/core/services/notification_service.dart';
+import 'package:mediscan_ai/core/services/storage_service.dart';
 import 'package:mediscan_ai/core/utils/checkup_date_utils.dart';
 import 'package:mediscan_ai/core/utils/duplicate_matcher.dart';
 import 'package:mediscan_ai/core/utils/file_utils.dart';
@@ -48,11 +48,11 @@ import 'package:mediscan_ai/features/notification_permission/views/notification_
 import 'package:mediscan_ai/features/onboarding/controllers/onboarding_controller.dart';
 import 'package:mediscan_ai/features/onboarding/views/onboarding_screen.dart';
 import 'package:mediscan_ai/features/settings/controllers/settings_controller.dart';
-import 'package:mediscan_ai/features/settings/views/widgets/settings_api_key_card.dart';
 import 'package:mediscan_ai/features/settings/views/widgets/settings_notification_card.dart';
 import 'package:mediscan_ai/features/upload/controllers/upload_controller.dart';
 import 'package:mediscan_ai/features/upload/views/widgets/medicine_sides_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('FileUtils resolves image and PDF MIME types accurately', () {
@@ -989,109 +989,73 @@ void main() {
     },
   );
 
-  test('AiConfig resolves user key priority and masks sensitive values', () {
+  test('AiConfig resolves secure storage key cleanly with fallback', () {
     expect(
-      AiConfig.resolveApiKey('  AIzaUserCustomKey1234567890  '),
-      'AIzaUserCustomKey1234567890',
+      AiConfig.resolveApiKey('  AIzaSecureStoredKey1234567890  '),
+      'AIzaSecureStoredKey1234567890',
     );
     expect(AiConfig.resolveApiKey('   '), AiConfig.apiKey.trim());
-    expect(AiConfig.maskApiKey('AIzaSyD-1234567890-WXYZ'), 'AIza••••••WXYZ');
-    expect(AiConfig.maskApiKey('shortkey'), '••••••••');
-    expect(AiConfig.maskApiKey('   '), '');
   });
 
-  testWidgets('SettingsApiKeyCard renders configured, built-in, and missing states', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      ScreenUtilInit(
-        designSize: AppConstants.designSize,
-        builder: (_, _) => MaterialApp(
-          theme: AppTheme.lightTheme,
-          home: Scaffold(
-            body: Column(
-              children: <Widget>[
-                SettingsApiKeyCard(
-                  hasUserKey: false,
-                  hasConfiguredKey: false,
-                  maskedKey: '',
-                  onTap: () {},
-                ),
-                SettingsApiKeyCard(
-                  hasUserKey: false,
-                  hasConfiguredKey: true,
-                  maskedKey: '',
-                  onTap: () {},
-                ),
-                SettingsApiKeyCard(
-                  hasUserKey: true,
-                  hasConfiguredKey: true,
-                  maskedKey: 'AIza••••••••WXYZ',
-                  onTap: () {},
-                ),
-              ],
-            ),
-          ),
+  testWidgets(
+    'StorageService persists configured API key in FlutterSecureStorage and uses it without UI prompts',
+    (tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final secureVault = <String, String>{};
+      const secureChannel = MethodChannel(
+        'plugins.it_nomads.com/flutter_secure_storage',
+      );
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        secureChannel,
+        (MethodCall call) async {
+          final args = Map<String, dynamic>.from(call.arguments as Map? ?? {});
+          switch (call.method) {
+            case 'read':
+              return secureVault[args['key'] as String?];
+            case 'write':
+              secureVault[args['key'] as String] = args['value'] as String;
+              return null;
+            case 'delete':
+              secureVault.remove(args['key'] as String?);
+              return null;
+            case 'deleteAll':
+              secureVault.clear();
+              return null;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          secureChannel,
+          null,
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
 
-    expect(find.text('Not configured — tap to add API key'), findsOneWidget);
-    expect(find.text('Using built-in developer key'), findsOneWidget);
-    expect(find.text('Custom key saved (AIza••••••••WXYZ)'), findsOneWidget);
-  });
+      final storage = StorageService(
+        bundledApiKey: 'AIzaTestBundledKeyForSecureStorage',
+      );
+      await storage.init();
 
-  testWidgets('GeminiApiKeyBottomSheet validates and saves trimmed API key', (
-    tester,
-  ) async {
-    var savedKey = '';
-    var openedStudio = false;
+      expect(
+        secureVault[AppConstants.geminiApiKeySecureKey],
+        'AIzaTestBundledKeyForSecureStorage',
+      );
+      expect(storage.hasGeminiApiKey(), isTrue);
+      expect(storage.getGeminiApiKey(), 'AIzaTestBundledKeyForSecureStorage');
 
-    await tester.pumpWidget(
-      ScreenUtilInit(
-        designSize: AppConstants.designSize,
-        builder: (_, _) => GetMaterialApp(
-          theme: AppTheme.lightTheme,
-          home: Scaffold(
-            body: GeminiApiKeyBottomSheet(
-              onSaveKey: (key) async => savedKey = key,
-              onOpenAiStudio: () async => openedStudio = true,
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Save & Continue'));
-    await tester.pump();
-    expect(find.text('Please enter your Gemini API key.'), findsOneWidget);
-    expect(savedKey, isEmpty);
-
-    await tester.enterText(find.byType(TextFormField), '  short  ');
-    await tester.tap(find.text('Save & Continue'));
-    await tester.pump();
-    expect(
-      find.text('Enter a valid Gemini API key without spaces.'),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.text('Get a free Gemini API key in Google AI Studio'));
-    await tester.pump();
-    expect(openedStudio, isTrue);
-
-    await tester.enterText(
-      find.byType(TextFormField),
-      '  AIzaSyTestCustomGeminiKey123456  ',
-    );
-    await tester.tap(find.text('Save & Continue'));
-    await tester.pumpAndSettle();
-    expect(savedKey, 'AIzaSyTestCustomGeminiKey123456');
-  });
+      // Re-reading on subsequent launches when bundledKey matches or defaults preserves key.
+      await storage.clearAll();
+      expect(
+        secureVault[AppConstants.geminiApiKeySecureKey],
+        'AIzaTestBundledKeyForSecureStorage',
+      );
+      expect(storage.getGeminiApiKey(), 'AIzaTestBundledKeyForSecureStorage');
+    },
+  );
 
   test(
-    'UploadController prompts for missing API key, retries on auth failure, and resumes analysis',
+    'UploadController runs document analysis directly without prompting user for API key',
     () async {
       TestWidgetsFlutterBinding.ensureInitialized();
       Get.testMode = true;
@@ -1102,10 +1066,7 @@ void main() {
       await sampleImage.writeAsBytes(img.encodePng(canvas));
 
       try {
-        final repo = _FakeUploadApiKeyRepository(
-          initialHasKey: false,
-          failFirstWithUnauthorized: true,
-        );
+        final repo = _FakeUploadApiKeyRepository(initialHasKey: true);
         final notifications = _FakeUploadNotificationService();
         final controller = UploadController(
           repository: repo,
@@ -1113,37 +1074,9 @@ void main() {
         );
         controller.selectedFilePath.value = sampleImage.path;
 
-        // 1. User dismisses API key prompt -> returns cleanly without failing.
-        var promptCount = 0;
-        await controller.analyzeReport(
-          onApiKeyRequired: ({reason}) async {
-            promptCount++;
-            return false;
-          },
-        );
-        expect(promptCount, 1);
-        expect(controller.status.value, AppStatus.initial);
-        expect(repo.analyzeCalls, 0);
+        await controller.analyzeReport();
 
-        // 2. User provides a key on prompt -> hits UnauthorizedException once ->
-        // re-prompts with error reason -> saves new key -> analysis completes.
-        String? capturedReason;
-        await controller.analyzeReport(
-          onApiKeyRequired: ({reason}) async {
-            promptCount++;
-            capturedReason = reason;
-            await repo.saveUserGeminiApiKey(
-              reason == null
-                  ? 'AIzaSyFirstInvalidKey1234567890'
-                  : 'AIzaSyValidUpdatedKey1234567890',
-            );
-            return true;
-          },
-        );
-
-        expect(promptCount, 3);
-        expect(capturedReason, contains('Invalid key'));
-        expect(repo.analyzeCalls, 2);
+        expect(repo.analyzeCalls, 1);
         expect(controller.status.value, AppStatus.success);
         expect(notifications.completedCount, 1);
       } finally {
@@ -1368,39 +1301,18 @@ class _FakeUploadNotificationService extends NotificationService {
 class _FakeUploadApiKeyRepository extends MedicalReportRepository {
   _FakeUploadApiKeyRepository({
     required bool initialHasKey,
-    this.failFirstWithUnauthorized = false,
   }) : _hasKey = initialHasKey,
        super(
          aiService: AiService(apiClient: ApiClient()),
          documentExtractionService: DocumentExtractionService(),
        );
 
-  bool _hasKey;
-  bool failFirstWithUnauthorized;
+  final bool _hasKey;
   int analyzeCalls = 0;
   int medicineAnalyzeCalls = 0;
-  String _storedKey = '';
 
   @override
   bool hasConfiguredGeminiApiKey() => _hasKey;
-
-  @override
-  bool hasUserGeminiApiKey() => _storedKey.isNotEmpty;
-
-  @override
-  String getMaskedUserGeminiApiKey() => AiConfig.maskApiKey(_storedKey);
-
-  @override
-  Future<void> saveUserGeminiApiKey(String apiKey) async {
-    _storedKey = apiKey.trim();
-    _hasKey = _storedKey.isNotEmpty;
-  }
-
-  @override
-  Future<void> clearUserGeminiApiKey() async {
-    _storedKey = '';
-    _hasKey = false;
-  }
 
   @override
   Future<MedicalReportModel?> findExistingReportForFile({
@@ -1418,10 +1330,6 @@ class _FakeUploadApiKeyRepository extends MedicalReportRepository {
     CancelToken? cancelToken,
   }) async {
     analyzeCalls++;
-    if (failFirstWithUnauthorized) {
-      failFirstWithUnauthorized = false;
-      throw UnauthorizedException(message: 'Invalid key — check Gemini API key');
-    }
 
     final report = MedicalReportModel(
       id: 'fake-report-1',

@@ -48,7 +48,6 @@ class MedicalReportRepository {
   final Uuid _uuid;
   final List<MedicalReportModel> _fallbackReports = <MedicalReportModel>[];
   final RxInt reportsVersion = 0.obs;
-  final RxInt apiKeyVersion = 0.obs;
 
   ReportLanguage getSelectedReportLanguage() {
     return _storageService?.getReportLanguage() ?? ReportLanguage.english;
@@ -58,31 +57,10 @@ class MedicalReportRepository {
     await _storageService?.setReportLanguage(language);
   }
 
-  bool hasConfiguredGeminiApiKey() {
-    final userKey = _storageService?.getUserGeminiApiKey();
-    return AiConfig.resolveApiKey(userKey).isNotEmpty;
-  }
+  String _resolveApiKey() =>
+      AiConfig.resolveApiKey(_storageService?.getGeminiApiKey());
 
-  bool hasUserGeminiApiKey() {
-    return _storageService?.hasUserGeminiApiKey() ?? false;
-  }
-
-  bool get hasBuiltInDeveloperApiKey => AiConfig.isConfigured;
-
-  String getMaskedUserGeminiApiKey() {
-    final userKey = _storageService?.getUserGeminiApiKey() ?? '';
-    return AiConfig.maskApiKey(userKey);
-  }
-
-  Future<void> saveUserGeminiApiKey(String apiKey) async {
-    await _storageService?.saveUserGeminiApiKey(apiKey);
-    apiKeyVersion.value++;
-  }
-
-  Future<void> clearUserGeminiApiKey() async {
-    await _storageService?.clearUserGeminiApiKey();
-    apiKeyVersion.value++;
-  }
+  bool hasConfiguredGeminiApiKey() => _resolveApiKey().isNotEmpty;
 
   /// Pre-AI duplicate check extracting recipe text & document region locally
   /// (plus exact file SHA-256) before calling Gemini AI.
@@ -152,7 +130,7 @@ class MedicalReportRepository {
         filePath: filePath,
         mimeType: mimeType,
         outputLanguage: targetLanguage,
-        apiKey: _storageService?.getUserGeminiApiKey(),
+        apiKey: _resolveApiKey(),
         onSendProgress: onUploadProgress,
         cancelToken: cancelToken,
       );
@@ -299,7 +277,7 @@ class MedicalReportRepository {
       final analysis = await _aiService.analyzeMedicineImages(
         images: imageInputs,
         outputLanguage: targetLanguage,
-        apiKey: _storageService?.getUserGeminiApiKey(),
+        apiKey: _resolveApiKey(),
         onSendProgress: onUploadProgress,
         cancelToken: cancelToken,
       );
